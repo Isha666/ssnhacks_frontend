@@ -1,0 +1,976 @@
+import { lazy, useEffect, useState, type FormEvent } from 'react';
+import { Navbar } from './components/Navbar';
+import { FluidBackdrop } from './components/FluidBackdrop';
+import { LightStream } from './components/LightStream';
+import {
+  ABOUT_PILLARS,
+  CONTACT,
+  EVENT_META,
+  FAQS,
+  MILESTONES,
+  PRIZE_CARDS,
+  SUBMISSION_STEPS,
+  TRACKS,
+} from './content/event';
+import { ViewportProp } from './scene/ViewportProp';
+
+const AboutProp = lazy(() =>
+  import('./scene/AboutProp').then((m) => ({ default: m.AboutProp })),
+);
+const PrizeProp = lazy(() =>
+  import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
+);
+const TracksProp = lazy(() =>
+  import('./scene/TracksProp').then((m) => ({ default: m.TracksProp })),
+);
+const TimelineProp = lazy(() =>
+  import('./scene/TimelineProp').then((m) => ({ default: m.TimelineProp })),
+);
+const RegistrationProp = lazy(() =>
+  import('./scene/RegistrationProp').then((m) => ({
+    default: m.RegistrationProp,
+  })),
+);
+const UplinkProp = lazy(() =>
+  import('./scene/UplinkProp').then((m) => ({ default: m.UplinkProp })),
+);
+const OracleProp = lazy(() =>
+  import('./scene/OracleProp').then((m) => ({ default: m.OracleProp })),
+);
+const SignalProp = lazy(() =>
+  import('./scene/SignalProp').then((m) => ({ default: m.SignalProp })),
+);
+
+function useCountdown(targetIso: string) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const diff = Math.max(0, new Date(targetIso).getTime() - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+
+  const istTime = new Intl.DateTimeFormat('en-IN', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).format(now);
+
+  return {
+    days: String(days).padStart(2, '0'),
+    hours: String(hours).padStart(2, '0'),
+    minutes: String(minutes).padStart(2, '0'),
+    seconds: String(seconds).padStart(2, '0'),
+    istTime,
+  };
+}
+
+function PrizeIcon({ id }: { id: string }) {
+  if (id === 'pool') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+        <path d="M4 22h16" />
+        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+      </svg>
+    );
+  }
+  if (id === 'recognitions') {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+        <circle cx="12" cy="8" r="6" />
+        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
+      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
+      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
+      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
+    </svg>
+  );
+}
+
+function TrackIcon({ id }: { id: string }) {
+  switch (id) {
+    case 'ai-ml':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Z" />
+          <path d="m3 12 9 4.5 9-4.5" />
+          <path d="m3 17.5 9 4.5 9-4.5" />
+        </svg>
+      );
+    case 'dev-tools':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+          <line x1="14" x2="10" y1="4" y2="20" />
+        </svg>
+      );
+    case 'web3':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M12 2 4 7v10l8 5 8-5V7l-8-5Z" />
+          <path d="m4 7 8 5 8-5" />
+          <path d="M12 22V12" />
+        </svg>
+      );
+    case 'sustainability':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
+          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <rect width="20" height="12" x="2" y="6" rx="6" />
+          <path d="M6 12h4" />
+          <path d="M8 10v4" />
+          <circle cx="15" cy="13" r="1" />
+          <circle cx="18" cy="11" r="1" />
+        </svg>
+      );
+  }
+}
+
+export function App() {
+  const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
+  const [brochureOpen, setBrochureOpen] = useState(false);
+  const [activeMilestone, setActiveMilestone] = useState(2);
+  const [regSubmitted, setRegSubmitted] = useState(false);
+  const [regTeam, setRegTeam] = useState('');
+  const [submissionStep, setSubmissionStep] = useState(0);
+  const [submittedBuild, setSubmittedBuild] = useState(false);
+  const [openFaq, setOpenFaq] = useState(0);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const countdown = useCountdown(EVENT_META.eventStartAt);
+
+  const handleRegister = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setRegSubmitted(true);
+  };
+
+  const handleSubmission = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmissionStep(3);
+    setSubmittedBuild(true);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT.email);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      setCopiedEmail(false);
+    }
+  };
+
+  return (
+    <div className="page-shell">
+      <FluidBackdrop />
+      <Navbar />
+
+      <main className="page-main">
+        <LightStream />
+
+        {/* 01 — Hero: The Impossible Factory */}
+        <section id="hero" className="section section-hero">
+          <div className="section-grid hero-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-cyan">
+                <span className="eyebrow-line" aria-hidden="true" />
+                The Impossible Factory
+              </div>
+
+              <h1 className="hero-title">
+                Build the
+                <br />
+                <span>impossible.</span>
+              </h1>
+
+              <p className="section-subtitle">
+                A 24-hour national-level hackathon at{' '}
+                <strong>{EVENT_META.venue}</strong>.
+              </p>
+
+              <div className="hero-meta-row">
+                <span>{EVENT_META.dates}</span>
+                <span>·</span>
+                <span>{EVENT_META.finalists}</span>
+                <span>·</span>
+                <span>{EVENT_META.prizePool} Pool</span>
+              </div>
+
+              <div className="section-actions">
+                <a href="#register" className="btn btn-lavender">
+                  Register Now <span aria-hidden="true">↗</span>
+                </a>
+                <a href="#about" className="btn btn-ghost">
+                  Explore the Event
+                </a>
+              </div>
+            </div>
+
+            <div className="hero-logo-stage">
+              <div className="hero-logo-ring" aria-hidden="true">
+                <svg viewBox="0 0 240 240" className="hero-logo-svg">
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r="96"
+                    className="logo-draw-circle"
+                  />
+                  <path
+                    d="M120 42 L140 100 L198 120 L140 140 L120 198 L100 140 L42 120 L100 100 Z"
+                    className="logo-draw-star"
+                  />
+                </svg>
+                <span className="hero-logo-caption">
+                  OFFICIAL LOGO (COMING SOON)
+                </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 02 — About: The Build */}
+        <section id="about" className="section">
+          <div className="section-grid about-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-lavender">
+                <span className="eyebrow-line" aria-hidden="true" />
+                About the Impossible.
+              </div>
+
+              <h2 className="section-title">
+                A platform to develop,
+                <br />
+                build and ship <span className="accent-lavender">bold ideas.</span>
+              </h2>
+
+              <p className="section-subtitle">
+                SSN HACKS is the flagship hackathon of SSN College of
+                Engineering — a 24-hour platform for builders, designers and
+                problem-solvers to push the boundaries of what&apos;s possible.
+              </p>
+
+              <div className="about-pillars-row">
+                {ABOUT_PILLARS.map((item) => (
+                  <div key={item.id} className="about-pillar">
+                    <strong className="about-pillar-title">{item.title}</strong>
+                    <p className="about-pillar-desc">{item.description}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="section-actions">
+                <a href="#brochure" className="btn btn-lavender">
+                  Learn More About SSN HACKS <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.1, 4.8]}
+                fov={36}
+                className="about-viewport"
+                label="3D chrome helix around chandelier crown and glass city globe"
+              >
+                <AboutProp />
+              </ViewportProp>
+            </div>
+          </div>
+        </section>
+
+        {/* 03 — Brochure */}
+        <section id="brochure" className="section">
+          <div className="section-grid brochure-grid">
+            <div className="section-visual">
+              <div
+                className="brochure-folio"
+                role="region"
+                aria-label="Sponsorship brochure"
+              >
+                <div className="folio-cover">
+                  <span className="folio-tag">SSN HACKS 1.0</span>
+                  <div className="folio-crest" aria-hidden="true">
+                    ✦
+                  </div>
+                  <span className="folio-date">{EVENT_META.dates}</span>
+                </div>
+                <div className="folio-page">
+                  <span className="folio-eyebrow">SSN HACKS 1.0</span>
+                  <h3>Sponsorship brochure</h3>
+                  <button
+                    type="button"
+                    className="btn btn-rose"
+                    onClick={() => setBrochureOpen(true)}
+                  >
+                    View Brochure ↗
+                  </button>
+                  <a
+                    href={EVENT_META.brochureUrl}
+                    download
+                    className="folio-download-link"
+                  >
+                    Download PDF
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-rose">
+                <span className="eyebrow-line" aria-hidden="true" />
+                Sponsorship Brochure
+              </div>
+
+              <h2 className="section-title">
+                Partner with
+                <br />
+                SSN HACKS 1.0
+              </h2>
+
+              <p className="section-subtitle">
+                Explore sponsorship opportunities, audience reach, branding
+                benefits and more in our detailed brochure.
+              </p>
+
+              <div className="section-actions">
+                <button
+                  type="button"
+                  className="btn btn-rose"
+                  onClick={() => setBrochureOpen(true)}
+                >
+                  View Brochure <span aria-hidden="true">↗</span>
+                </button>
+                <a
+                  href={EVENT_META.brochureUrl}
+                  download
+                  className="btn btn-ghost"
+                >
+                  Download PDF
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 04 — Prizes: The Reward */}
+        <section id="prizes" className="section">
+          <div className="section-grid prizes-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-gold">
+                <span className="eyebrow-line" aria-hidden="true" />
+                Prizes &amp; Recognition
+              </div>
+
+              <h2 className="section-title">
+                Rewards for
+                <br />
+                bold ideas.
+              </h2>
+
+              <p className="section-subtitle">
+                Exciting prizes, prestigious recognitions, and real
+                opportunities to take your ideas further.
+              </p>
+
+              <div className="prize-cards-row">
+                {PRIZE_CARDS.map((card) => (
+                  <article key={card.id} className="glass-card prize-card">
+                    <div className="card-icon icon-gold" aria-hidden="true">
+                      <PrizeIcon id={card.id} />
+                    </div>
+                    <span className="card-eyebrow">{card.eyebrow}</span>
+                    <strong className="card-value">{card.value}</strong>
+                    <p className="card-desc">{card.description}</p>
+                  </article>
+                ))}
+              </div>
+
+              <div className="section-actions">
+                <a href="#tracks" className="btn btn-gold">
+                  View Prize Details <span aria-hidden="true">↗</span>
+                </a>
+                <button type="button" className="btn btn-ghost">
+                  Past Winners
+                </button>
+              </div>
+            </div>
+
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.15, 5.2]}
+                fov={34}
+                className="prize-viewport"
+                label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
+              >
+                <PrizeProp />
+              </ViewportProp>
+            </div>
+          </div>
+        </section>
+
+        {/* 05 — Tracks: The Next Frontier */}
+        <section id="tracks" className="section">
+          <div className="section-grid tracks-grid">
+            <div className="section-visual tracks-left-col">
+              <div className="section-eyebrow eyebrow-cyan">
+                <span className="eyebrow-line" aria-hidden="true" />
+                Explore the Tracks
+              </div>
+
+              <h2 className="section-title">
+                Find your
+                <br />
+                next frontier.
+              </h2>
+
+              <p className="section-subtitle">
+                Five directions. One impossible build. Explore the tracks, pick
+                your focus, and build a solution that creates real-world impact.
+              </p>
+
+              <ViewportProp
+                cameraPosition={[0, 0.15, 5.8]}
+                fov={38}
+                className="tracks-viewport"
+                label="3D five-capsule laboratory gallery"
+              >
+                <TracksProp activeIndex={selectedTrackIndex} />
+              </ViewportProp>
+
+              <div className="section-actions">
+                <a href="#timeline" className="btn btn-cyan">
+                  Explore All Tracks <span aria-hidden="true">↗</span>
+                </a>
+                <button type="button" className="btn btn-ghost">
+                  Track Guidelines
+                </button>
+              </div>
+            </div>
+
+            <div className="tracks-cards-wrap" role="list">
+              {TRACKS.map((track, idx) => {
+                const isActive = idx === selectedTrackIndex;
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    role="listitem"
+                    aria-pressed={isActive}
+                    onClick={() => setSelectedTrackIndex(idx)}
+                    className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
+                      idx >= 3 ? 'track-card-wide' : ''
+                    }`}
+                  >
+                    <div className="card-icon icon-cyan" aria-hidden="true">
+                      <TrackIcon id={track.id} />
+                    </div>
+                    <h3 className="track-title">{track.title}</h3>
+                    <p className="track-desc">{track.description}</p>
+                    <span className="track-arrow-pill" aria-hidden="true">
+                      →
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* 06 — Timeline: The Time Engine */}
+        <section id="timeline" className="section">
+          <div className="section-grid timeline-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-red">
+                <span className="eyebrow-line" aria-hidden="true" />
+                Timeline / Live Clock
+              </div>
+
+              <h2 className="section-title">
+                Make every
+                <br />
+                moment count.
+              </h2>
+
+              <p className="section-subtitle">
+                {EVENT_META.name} · {EVENT_META.dates}
+              </p>
+
+              <span className="countdown-label">
+                COUNTDOWN TO 09 JAN 2027 · 00:00 IST
+              </span>
+              <div className="countdown-strip" aria-label="Event countdown">
+                <div>
+                  <strong>{countdown.days}</strong>
+                  <span>Days</span>
+                </div>
+                <span className="countdown-sep" aria-hidden="true">
+                  :
+                </span>
+                <div>
+                  <strong>{countdown.hours}</strong>
+                  <span>Hours</span>
+                </div>
+                <span className="countdown-sep" aria-hidden="true">
+                  :
+                </span>
+                <div>
+                  <strong>{countdown.minutes}</strong>
+                  <span>Minutes</span>
+                </div>
+                <span className="countdown-sep" aria-hidden="true">
+                  :
+                </span>
+                <div>
+                  <strong>{countdown.seconds}</strong>
+                  <span>Seconds</span>
+                </div>
+              </div>
+              <p className="ist-clock">
+                LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
+              </p>
+
+              <div className="section-actions">
+                <a href="#register" className="btn btn-red">
+                  Add to Calendar <span aria-hidden="true">↗</span>
+                </a>
+                <button type="button" className="btn btn-ghost">
+                  Event Guide
+                </button>
+              </div>
+            </div>
+
+            <div className="milestones-col">
+              <span className="milestones-heading">EVENT MILESTONES</span>
+              <ul className="milestones-rail">
+                {MILESTONES.map((m, idx) => {
+                  const isActive = idx === activeMilestone;
+                  return (
+                    <li key={m.id}>
+                      <button
+                        type="button"
+                        onClick={() => setActiveMilestone(idx)}
+                        className={`milestone-btn ${isActive ? 'is-active' : ''}`}
+                      >
+                        <span className="milestone-dot" aria-hidden="true" />
+                        <span className="milestone-name">{m.label}</span>
+                        <span className="milestone-date">{m.date}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.15, 5.2]}
+                fov={36}
+                className="timeline-viewport"
+                label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
+              >
+                <TimelineProp activeMilestone={activeMilestone} />
+              </ViewportProp>
+            </div>
+          </div>
+        </section>
+
+        {/* 07 — Registration */}
+        <section id="register" className="section">
+          <div className="section-grid register-grid">
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.25, 4.8]}
+                fov={36}
+                className="register-viewport"
+                label="3D emerald ink reservoir and receipt printer"
+              >
+                <RegistrationProp printed={regSubmitted} />
+              </ViewportProp>
+            </div>
+
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-mint">
+                <span className="eyebrow-line" aria-hidden="true" />
+                Let&apos;s Register.
+              </div>
+
+              <h2 className="section-title">Make it official.</h2>
+              <p className="section-subtitle">
+                Your journey to SSN Hacks 1.0 starts here.
+              </p>
+
+              <form className="glass-card form-card-mint" onSubmit={handleRegister}>
+                <span className="form-card-eyebrow">TEAM REGISTRATION</span>
+
+                <label className="form-field">
+                  <span>Team name *</span>
+                  <input
+                    type="text"
+                    required
+                    value={regTeam}
+                    onChange={(e) => setRegTeam(e.target.value)}
+                    placeholder="e.g. Team Astra"
+                  />
+                </label>
+
+                <div className="form-two-col">
+                  <label className="form-field">
+                    <span>Team leader name *</span>
+                    <input type="text" required placeholder="Full name" />
+                  </label>
+                  <label className="form-field">
+                    <span>Phone number *</span>
+                    <input type="tel" required placeholder="+91 98765 43210" />
+                  </label>
+                </div>
+
+                <div className="form-two-col">
+                  <label className="form-field">
+                    <span>Team leader email *</span>
+                    <input type="email" required placeholder="name@example.com" />
+                  </label>
+                  <label className="form-field">
+                    <span>College / Institution *</span>
+                    <input type="text" required placeholder="Your institution" />
+                  </label>
+                </div>
+
+                <div className="form-two-col">
+                  <label className="form-field">
+                    <span>Track *</span>
+                    <select defaultValue={TRACKS[0].id}>
+                      {TRACKS.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.number} · {t.title}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="form-field">
+                    <span>Members *</span>
+                    <select defaultValue="3">
+                      <option value="2">2 / 4 (Members)</option>
+                      <option value="3">3 / 4 (Members)</option>
+                      <option value="4">4 / 4 (Members)</option>
+                    </select>
+                  </label>
+                </div>
+
+                <div className="form-submit-row">
+                  <button type="submit" className="btn btn-mint">
+                    {regSubmitted ? 'Slip Printed ✓' : 'Register team →'}
+                  </button>
+                  {regSubmitted && (
+                    <span className="mint-status">
+                      Preview slip printed for {regTeam || 'your team'}.
+                    </span>
+                  )}
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        {/* 08 — Submission: The Uplink */}
+        <section id="submit" className="section">
+          <div className="section-grid submit-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-turquoise">
+                <span className="eyebrow-line" aria-hidden="true" />
+                The Uplink · Submission
+              </div>
+
+              <h2 className="section-title">Transmit your build.</h2>
+              <p className="section-subtitle">
+                Sign in, charge the capsule with your build and proof, then send
+                it to the judges. (Frontend preview — nothing is uploaded.)
+              </p>
+
+              <div className="submit-body-grid">
+                <div className="submit-steps-list" role="list">
+                  {SUBMISSION_STEPS.map((step, idx) => {
+                    const isLit = idx <= submissionStep;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        role="listitem"
+                        onClick={() => setSubmissionStep(idx)}
+                        className={`submit-step-btn ${isLit ? 'is-lit' : ''}`}
+                      >
+                        <span className="submit-step-badge">{step.num}</span>
+                        <div>
+                          <strong>{step.title}</strong>
+                          <p>{step.desc}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <form
+                  className="glass-card form-card-turquoise"
+                  onSubmit={handleSubmission}
+                >
+                  <span className="form-card-eyebrow eyebrow-tq">
+                    SUBMISSION · PROJECT DETAILS
+                  </span>
+
+                  <div className="form-two-col">
+                    <label className="form-field">
+                      <span>Team name</span>
+                      <input type="text" defaultValue="Team Astra" required />
+                    </label>
+                    <label className="form-field">
+                      <span>Track</span>
+                      <select defaultValue={TRACKS[0].id}>
+                        {TRACKS.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.number} · {t.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+
+                  <label className="form-field">
+                    <span>Project title *</span>
+                    <input
+                      type="text"
+                      placeholder="e.g. Campus Assist AI"
+                      required
+                    />
+                  </label>
+
+                  <div className="dropzone-box">
+                    <span>
+                      Drag &amp; drop your build (ZIP, ≤ 2 GB) or click to
+                      attach
+                    </span>
+                  </div>
+
+                  <button type="submit" className="btn btn-turquoise">
+                    {submittedBuild ? 'Build Transmitted ✓' : 'Submit project →'}
+                  </button>
+                </form>
+              </div>
+            </div>
+
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.1, 4.8]}
+                fov={36}
+                className="submit-viewport"
+                label="3D blue uplink forge capsule with orbital gyroscope rings"
+              >
+                <UplinkProp step={submissionStep} />
+              </ViewportProp>
+            </div>
+          </div>
+        </section>
+
+        {/* 09 — FAQ: The Oracle */}
+        <section id="faq" className="section">
+          <div className="section-grid faq-grid">
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.1, 4.6]}
+                fov={36}
+                className="oracle-viewport"
+                label="3D metallic silver armillary oracle crystal"
+              >
+                <OracleProp activeFaq={openFaq} />
+              </ViewportProp>
+            </div>
+
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-silver">
+                <span className="eyebrow-line" aria-hidden="true" />
+                The Oracle · FAQ
+              </div>
+
+              <h2 className="section-title">Questions, answered.</h2>
+              <p className="section-subtitle">
+                Find quick answers about registration, eligibility, team
+                formation, problem statements and everything else about SSN HACKS
+                1.0.
+              </p>
+
+              <div className="faq-accordion">
+                {FAQS.map((item, idx) => {
+                  const isOpen = idx === openFaq;
+                  return (
+                    <div
+                      key={item.question}
+                      className={`glass-card faq-card ${isOpen ? 'is-open' : ''}`}
+                    >
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                        className="faq-trigger"
+                      >
+                        <span>{item.question}</span>
+                        <span aria-hidden="true">{isOpen ? '⌃' : '⌄'}</span>
+                      </button>
+                      {isOpen && <p className="faq-answer">{item.answer}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 10 — Contact: The Signal */}
+        <section id="contact" className="section">
+          <div className="section-grid contact-grid">
+            <div className="section-content">
+              <div className="section-eyebrow eyebrow-blue">
+                <span className="eyebrow-line" aria-hidden="true" />
+                The Signal · Contact
+              </div>
+
+              <h2 className="section-title">
+                Let&apos;s make
+                <br />
+                contact.
+              </h2>
+
+              <p className="section-subtitle">
+                Have a question, a partnership idea or need more details? Write
+                to us — we&apos;d love to hear from you.
+              </p>
+
+              <div className="contact-list">
+                <div className="contact-item">
+                  <span className="contact-icon" aria-hidden="true">
+                    ✉
+                  </span>
+                  <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+                  <button
+                    type="button"
+                    className="copy-pill"
+                    onClick={handleCopyEmail}
+                  >
+                    {copiedEmail ? 'Copied ✓' : 'Copy'}
+                  </button>
+                </div>
+
+                {CONTACT.organisers.map((org) => (
+                  <div key={org.name} className="contact-item">
+                    <span className="contact-icon" aria-hidden="true">
+                      ☎
+                    </span>
+                    <span className="contact-name">{org.name}</span>
+                    <strong>{org.phone}</strong>
+                  </div>
+                ))}
+
+                <div className="contact-item">
+                  <span className="contact-icon" aria-hidden="true">
+                    ⌖
+                  </span>
+                  <strong>{CONTACT.venue}</strong>
+                </div>
+              </div>
+
+              <div className="section-actions">
+                <a href={`mailto:${CONTACT.email}`} className="btn btn-blue">
+                  Email organisers <span aria-hidden="true">↗</span>
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  onClick={() => setBrochureOpen(true)}
+                >
+                  View brochure
+                </button>
+              </div>
+            </div>
+
+            <div className="section-visual">
+              <ViewportProp
+                cameraPosition={[0, 0.2, 5.8]}
+                fov={36}
+                className="signal-viewport"
+                label="3D electric blue infinity signal beacon"
+              >
+                <SignalProp />
+              </ViewportProp>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <span>
+          {EVENT_META.name} {EVENT_META.version} · ORGANISED BY {CONTACT.club.toUpperCase()}
+        </span>
+        <span>{EVENT_META.dates}</span>
+      </footer>
+
+      {brochureOpen && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sponsorship Brochure"
+        >
+          <div className="modal-panel">
+            <div className="modal-header">
+              <strong>SSN Hacks 1.0 — Sponsorship Brochure</strong>
+              <div className="modal-actions">
+                <a
+                  href={EVENT_META.brochureUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-ghost"
+                >
+                  Open Tab ↗
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-rose"
+                  onClick={() => setBrochureOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={EVENT_META.brochureUrl}
+              title="SSN Hacks 1.0 Sponsorship Brochure"
+              className="modal-pdf"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default App;
