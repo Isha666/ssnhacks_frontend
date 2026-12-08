@@ -11,8 +11,8 @@ interface ViewportPropProps {
 }
 
 /**
- * Lazy-loads both the R3F Canvas runtime and each section's 3D prop only when
- * approaching the viewport, keeping the initial JS bundle free of Three.js.
+ * Lazy-loads each section's 3D CanvasHost ahead of entering the viewport and
+ * unmounts distant off-screen props so at most 2-3 WebGL contexts exist at once.
  */
 export function ViewportProp({
   children,
@@ -29,27 +29,25 @@ export function ViewportProp({
     const el = hostRef.current;
     if (!el) return;
 
-    const mountObserver = new IntersectionObserver(
+    const poolObserver = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setShouldMount(true);
-        }
+        setShouldMount(entry.isIntersecting);
       },
-      { rootMargin: '240px 0px' },
+      { rootMargin: '850px 0px' },
     );
 
     const activeObserver = new IntersectionObserver(
       ([entry]) => {
         setInView(entry.isIntersecting);
       },
-      { threshold: 0.05 },
+      { threshold: 0.04 },
     );
 
-    mountObserver.observe(el);
+    poolObserver.observe(el);
     activeObserver.observe(el);
 
     return () => {
-      mountObserver.disconnect();
+      poolObserver.disconnect();
       activeObserver.disconnect();
     };
   }, []);

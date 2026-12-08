@@ -16,10 +16,10 @@ export default function CanvasHost({
 }: CanvasHostProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, 1.35]}
       frameloop={inView ? 'always' : 'demand'}
       camera={{ position: cameraPosition, fov }}
-      gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
+      gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
     >
       <Suspense fallback={null}>{children}</Suspense>
     </Canvas>

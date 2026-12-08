@@ -15,10 +15,23 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const navigateTo = (href: string) => {
+    setMenuOpen(false);
+    const id = href.replace('#', '');
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <header className="site-nav">
       <div className="site-nav-inner">
-        <a href="#hero" className="nav-brand" onClick={() => setMenuOpen(false)}>
+        <a
+          href="#hero"
+          className="nav-brand"
+          onClick={(e) => {
+            e.preventDefault();
+            navigateTo('#hero');
+          }}
+        >
           <span className="nav-brand-mark" aria-hidden="true">
             ✦
           </span>
@@ -28,17 +41,38 @@ export function Navbar() {
 
         <nav className="nav-links" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
-            <a key={item.href} href={item.href}>
+            <a
+              key={item.href}
+              href={item.href}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(item.href);
+              }}
+            >
               {item.label}
             </a>
           ))}
-          <a href="#register" className="nav-cta">
+          <a
+            href="#register"
+            className="nav-cta"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('#register');
+            }}
+          >
             Register
           </a>
         </nav>
 
         <div className="nav-mobile-actions">
-          <a href="#register" className="nav-cta">
+          <a
+            href="#register"
+            className="nav-cta"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('#register');
+            }}
+          >
             Register
           </a>
           <button
@@ -59,7 +93,10 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
-              onClick={() => setMenuOpen(false)}
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo(item.href);
+              }}
             >
               {item.label}
             </a>
