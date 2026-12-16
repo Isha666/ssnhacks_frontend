@@ -322,7 +322,7 @@ export function createRegistrationPrinter(f: Finishes) {
     side: T.DoubleSide,
     uniforms: {
       uTime: { value: 0 },
-      uFill: { value: 0.55 },
+      uFill: { value: 0.86 },
       uActive: { value: 0 },
     },
     vertexShader: `
@@ -389,7 +389,7 @@ export function createRegistrationPrinter(f: Finishes) {
     blending: T.AdditiveBlending,
     uniforms: {
       uTime: { value: 0 },
-      uFill: { value: 0.55 },
+      uFill: { value: 0.86 },
     },
     vertexShader: `
       attribute vec3 aSeed;

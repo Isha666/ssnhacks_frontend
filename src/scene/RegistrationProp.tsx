@@ -3,12 +3,14 @@ import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import { materials } from './builders';
 import { createRegistrationPrinter } from './RegistrationPrinter';
+import { printerCycle } from './PrinterCycle';
 
 /**
  * Scaled-down real 3D Ink Reservoir & Receipt Printer from Registration.ts.
  */
-export function RegistrationProp({ printed }: { printed: boolean }) {
+export function RegistrationProp({ printed, printSequence }: { printed: boolean; printSequence: number }) {
   const hostRef = useRef<T.Group>(null);
+  const cycle = useRef({ sequence: printSequence, elapsed: 4 });
 
   const machine = useMemo(() => {
     const f = materials();
@@ -26,32 +28,29 @@ export function RegistrationProp({ printed }: { printed: boolean }) {
     };
   }, [machine]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
+    if (cycle.current.sequence !== printSequence) {
+      cycle.current.sequence = printSequence;
+      cycle.current.elapsed = 0;
+    }
+    cycle.current.elapsed = Math.min(4, cycle.current.elapsed + Math.min(delta, 0.1));
+    const { fill, progress, printing } = printerCycle(cycle.current.elapsed);
     machine.liquidMat.uniforms.uTime.value = t;
-    machine.liquidMat.uniforms.uFill.value = printed ? 0.86 : 0.55;
-    machine.liquidMat.uniforms.uActive.value = printed ? 1 : 0.25;
+    machine.liquidMat.uniforms.uFill.value = fill;
+    machine.liquidMat.uniforms.uActive.value = printing ? 1 : 0.25;
     machine.bubbleMat.uniforms.uTime.value = t;
-    machine.bubbleMat.uniforms.uFill.value = printed ? 0.86 : 0.55;
+    machine.bubbleMat.uniforms.uFill.value = fill;
     machine.pipeFlowMat.uniforms.uTime.value = t;
-    machine.pipeFlowMat.uniforms.uBoost.value = printed ? 1 : 0;
+    machine.pipeFlowMat.uniforms.uBoost.value = printing ? 1 : 0;
 
-    machine.roller.rotation.x = t * (printed ? 2.4 : 0.35);
+    machine.roller.rotation.x += delta * (printing ? 2.4 : 0.35);
     machine.internalGears.forEach((cog) => {
-      cog.rotation.x = t * Number(cog.userData.dir ?? 1) * (printed ? 1.8 : 0.4);
+      cog.rotation.x += delta * Number(cog.userData.dir ?? 1) * (printing ? 1.8 : 0.4);
     });
 
-    const targetY = printed ? -0.92 : -0.25;
-    machine.receipt.position.y = T.MathUtils.lerp(
-      machine.receipt.position.y,
-      targetY,
-      0.08,
-    );
-    machine.receipt.position.z = T.MathUtils.lerp(
-      machine.receipt.position.z,
-      printed ? 1.38 : 1.02,
-      0.08,
-    );
+    machine.receipt.position.y = T.MathUtils.lerp(-0.25, -0.92, printed ? progress : 0);
+    machine.receipt.position.z = T.MathUtils.lerp(1.02, 1.38, printed ? progress : 0);
 
     if (hostRef.current) {
       hostRef.current.rotation.y = Math.sin(t * 0.32) * 0.14 + 0.24;

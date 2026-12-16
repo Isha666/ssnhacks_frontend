@@ -154,6 +154,7 @@ export function App() {
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(2);
   const [regSubmitted, setRegSubmitted] = useState(false);
+  const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
   const [submissionStep, setSubmissionStep] = useState(0);
   const [submittedBuild, setSubmittedBuild] = useState(false);
@@ -282,6 +283,7 @@ export function App() {
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setRegSubmitted(true);
+    setPrintSequence((sequence) => sequence + 1);
   };
 
   const handleSubmission = (e: FormEvent<HTMLFormElement>) => {
@@ -772,7 +774,7 @@ export function App() {
                 className="register-viewport"
                 label="3D emerald ink reservoir and receipt printer"
               >
-                <RegistrationProp printed={regSubmitted} />
+                <RegistrationProp printed={regSubmitted} printSequence={printSequence} />
               </ViewportProp>
             </div>
 
