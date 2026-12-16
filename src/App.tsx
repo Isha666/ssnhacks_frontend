@@ -162,6 +162,37 @@ export function App() {
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const registrationForm = useRef<HTMLFormElement>(null);
+  const brochureFolio = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const book = brochureFolio.current;
+    if (!book) return;
+    const page = book.querySelector<HTMLElement>('.folio-page')!;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const top = book.getBoundingClientRect().top;
+      const progress = motion.matches ? 1 : Math.max(0, Math.min(1, (innerHeight * .88 - top) / (innerHeight * .6)));
+      const eased = progress * progress * (3 - 2 * progress);
+      book.style.setProperty('--book-open', String(eased));
+      page.inert = eased < .82;
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    motion.addEventListener('change', schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(document.body);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      motion.removeEventListener('change', schedule);
+    };
+  }, []);
 
   useEffect(() => {
     const form = registrationForm.current;
@@ -426,6 +457,7 @@ export function App() {
             <div className="section-visual">
               <div
                 className="brochure-folio"
+                ref={brochureFolio}
                 role="region"
                 aria-label="Sponsorship brochure"
               >
