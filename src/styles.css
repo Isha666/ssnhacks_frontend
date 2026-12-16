@@ -2632,3 +2632,486 @@ body {
     font-size: 0.72rem;
   }
 }
+
+
+/* 04 — Prizes Section: Dual-Tube Electric Current Ring + 2D Golden Prize Details */
+.prizes-section .prizes-grid {
+  grid-template-columns: minmax(0, 1.38fr) minmax(300px, 0.92fr);
+  gap: 1.4rem;
+  align-items: center;
+}
+
+.prizes-content-col {
+  position: relative;
+  min-width: 0;
+}
+
+.prizes-orbital-enclosure {
+  position: relative;
+  width: min(100%, 700px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  padding: 4.5rem 5.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.prizes-dual-tube-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+/* Electric Current Flowing Between the Two Concentric Gold Tubes */
+.prize-current-aura {
+  fill: none;
+  stroke: rgba(255, 200, 72, 0.45);
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 240 760;
+  animation: prizeCurrentLoop 5.6s linear infinite;
+}
+
+.prize-current-arc-primary {
+  fill: none;
+  stroke: #fff6d4;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 155 845;
+  animation: prizeCurrentLoop 5.6s linear infinite;
+}
+
+.prize-current-arc-secondary {
+  fill: none;
+  stroke: #ffb726;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-dasharray: 115 885;
+  animation: prizeCurrentLoopReverse 7.2s linear infinite;
+}
+
+.prize-electric-spark-wire {
+  fill: none;
+  stroke: #fff8e1;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 76 924;
+  animation: prizeCurrentLoop 3.4s linear infinite;
+}
+
+@keyframes prizeCurrentLoop {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes prizeCurrentLoopReverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1000;
+  }
+}
+
+.prizes-circle-body {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 454px;
+  margin: 0 auto;
+}
+
+.prizes-eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.prizes-title {
+  font-size: clamp(1.85rem, 2.9vw, 2.72rem);
+  line-height: 1.03;
+  margin-bottom: 0.6rem;
+  color: #ffffff;
+}
+
+.text-gold-accent {
+  color: #ffd04f;
+  text-shadow: 0 0 24px rgba(255, 198, 62, 0.34);
+}
+
+.prizes-lead {
+  margin: 0 0 1.25rem;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: #f0e8d4;
+  max-width: 44ch;
+}
+
+/* 2D Total Prize Pool Hero Emblem (Crystal Spires + Ribbon Wave + Wreath Plate) */
+.prize-pool-hero-wrap {
+  position: relative;
+  margin: 0 auto 1.3rem;
+}
+
+.prize-hero-ribbon-svg {
+  position: absolute;
+  inset: -14px -10px;
+  width: calc(100% + 20px);
+  height: calc(100% + 28px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prize-pool-badge {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.88rem 1.35rem 1.05rem;
+  background: linear-gradient(
+    158deg,
+    rgba(196, 144, 38, 0.24) 0%,
+    rgba(28, 18, 4, 0.93) 54%,
+    rgba(104, 68, 12, 0.78) 100%
+  );
+  border: 1.4px solid rgba(255, 212, 102, 0.68);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 208, 0.45),
+    inset 0 -14px 28px rgba(255, 186, 48, 0.14),
+    0 14px 28px rgba(8, 5, 0, 0.62);
+  clip-path: polygon(
+    16px 0,
+    calc(100% - 16px) 0,
+    100% 16px,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    16px 100%,
+    0 calc(100% - 16px),
+    0 16px
+  );
+}
+
+.prize-laurel-svg {
+  width: 40px;
+  height: 58px;
+  justify-self: center;
+}
+
+.prize-laurel-svg.is-flipped {
+  transform: scaleX(-1);
+}
+
+.prize-pool-core {
+  text-align: center;
+}
+
+.prize-pool-kicker {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #f8de96;
+  margin-bottom: 0.2rem;
+}
+
+.prize-pool-amount {
+  display: block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2rem, 3vw, 2.55rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #fff6d4;
+  text-shadow: 0 0 22px rgba(255, 202, 74, 0.42);
+}
+
+.prize-badge-hashes {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  gap: 0.28rem;
+}
+
+.prize-badge-hashes span {
+  display: block;
+  width: 10px;
+  height: 4px;
+  background: #ffd159;
+  transform: skewX(-28deg);
+}
+
+/* Three Connected 2D Prize Columns */
+.prize-details-deck {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding-top: 0.35rem;
+}
+
+.prize-wave-connector-svg {
+  position: absolute;
+  top: 2px;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prize-columns-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.prize-detail-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.35rem 0.45rem 0.65rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 220ms ease, background 220ms ease;
+}
+
+.prize-detail-item + .prize-detail-item::before {
+  content: '';
+  position: absolute;
+  left: -0.32rem;
+  top: 34px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, rgba(255, 214, 102, 0.45), transparent);
+  transform: rotate(12deg);
+}
+
+.prize-leaf-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 36px;
+  margin-bottom: 0.5rem;
+  color: #fff5d2;
+  background: linear-gradient(145deg, rgba(255, 212, 92, 0.38), rgba(66, 42, 6, 0.94));
+  border: 1.3px solid rgba(255, 224, 130, 0.78);
+  clip-path: polygon(50% 0%, 100% 34%, 82% 100%, 18% 100%, 0% 34%);
+  box-shadow: 0 0 16px rgba(255, 198, 62, 0.25);
+  transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.prize-leaf-medallion svg {
+  width: 17px;
+  height: 17px;
+}
+
+.prize-detail-heading {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 0.14rem;
+}
+
+.prize-detail-value-tag {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd35c;
+  margin-bottom: 0.26rem;
+}
+
+.prize-detail-desc {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: #e2d9c2;
+}
+
+.prize-detail-item:hover,
+.prize-detail-item:focus-visible,
+.prize-detail-item.is-active {
+  outline: none;
+  transform: translateY(-3px);
+  background: rgba(255, 200, 74, 0.09);
+}
+
+.prize-detail-item:hover .prize-leaf-medallion,
+.prize-detail-item:focus-visible .prize-leaf-medallion,
+.prize-detail-item.is-active .prize-leaf-medallion {
+  transform: scale(1.1);
+  border-color: #ffffff;
+  box-shadow: 0 0 22px rgba(255, 214, 96, 0.56);
+}
+
+/* Bottom CTA Row inside Dual-Tube Ring */
+.prizes-actions-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.btn-gold-angled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.74rem 1.25rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  color: #160f02;
+  background: linear-gradient(125deg, #fff1be 0%, #ffc844 58%, #e29d18 100%);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  box-shadow: 0 8px 22px rgba(255, 190, 48, 0.3);
+  transition: transform 200ms ease, filter 200ms ease;
+}
+
+.btn-gold-angled:hover,
+.btn-gold-angled:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+}
+
+.btn-gold-outline-angled {
+  padding: 0.74rem 1.15rem;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f8e5b2;
+  background: rgba(34, 22, 5, 0.75);
+  border: 1.2px solid rgba(255, 212, 102, 0.52);
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  cursor: pointer;
+  transition: border-color 200ms ease, background 200ms ease, color 200ms ease;
+}
+
+.btn-gold-outline-angled:hover,
+.btn-gold-outline-angled:focus-visible {
+  border-color: #ffe89e;
+  background: rgba(255, 200, 72, 0.14);
+  color: #ffffff;
+}
+
+.prizes-footer-rule {
+  flex: 1;
+  min-width: 68px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prizes-rule-line {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 210, 96, 0.65), rgba(255, 210, 96, 0.12));
+}
+
+.prizes-rule-hashes {
+  display: inline-flex;
+  gap: 0.24rem;
+}
+
+.prizes-rule-hashes i {
+  display: block;
+  width: 8px;
+  height: 4px;
+  background: #ffd159;
+  transform: skewX(-28deg);
+}
+
+/* Pause idle electric current animations off-screen */
+.prizes-section.is-paused .prize-current-aura,
+.prizes-section.is-paused .prize-current-arc-primary,
+.prizes-section.is-paused .prize-current-arc-secondary,
+.prizes-section.is-paused .prize-electric-spark-wire {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prizes-section .prize-current-aura,
+  .prizes-section .prize-current-arc-primary,
+  .prizes-section .prize-current-arc-secondary,
+  .prizes-section .prize-electric-spark-wire {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .prizes-section .prizes-grid {
+    grid-template-columns: 1fr;
+    gap: 1.8rem;
+  }
+
+  .prizes-orbital-enclosure {
+    width: min(100%, 620px);
+    padding: 3.6rem 4rem;
+  }
+}
+
+@media (max-width: 680px) {
+  .prizes-orbital-enclosure {
+    width: 100%;
+    aspect-ratio: auto;
+    padding: 1.8rem 1.25rem;
+    border-radius: 26px;
+    border: 2px solid rgba(255, 214, 102, 0.62);
+    background: radial-gradient(circle at 50% 35%, rgba(44, 28, 6, 0.78), rgba(12, 8, 2, 0.92));
+    box-shadow:
+      inset 0 0 0 6px rgba(255, 196, 62, 0.14),
+      inset 0 0 0 8px rgba(255, 214, 102, 0.42),
+      0 0 28px rgba(255, 190, 48, 0.22);
+  }
+
+  .prizes-dual-tube-svg,
+  .prize-hero-ribbon-svg,
+  .prize-wave-connector-svg,
+  .prizes-footer-rule {
+    display: none;
+  }
+
+  .prize-pool-badge {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    padding: 0.75rem 0.9rem 0.95rem;
+  }
+
+  .prize-laurel-svg {
+    width: 30px;
+    height: 44px;
+  }
+
+  .prize-columns-grid {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .prize-detail-item + .prize-detail-item::before {
+    display: none;
+  }
+}

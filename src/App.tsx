@@ -3,12 +3,12 @@ import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { LightStream } from './components/LightStream';
 import { AboutSection } from './components/AboutSection';
+import { PrizesSection } from './components/PrizesSection';
 import {
   CONTACT,
   EVENT_META,
   FAQS,
   MILESTONES,
-  PRIZE_CARDS,
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
@@ -67,37 +67,6 @@ function useCountdown(targetIso: string) {
     seconds: String(seconds).padStart(2, '0'),
     istTime,
   };
-}
-
-function PrizeIcon({ id }: { id: string }) {
-  if (id === 'pool') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
-        <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
-        <path d="M4 22h16" />
-        <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
-        <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
-        <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
-      </svg>
-    );
-  }
-  if (id === 'recognitions') {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <circle cx="12" cy="8" r="6" />
-        <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-      </svg>
-    );
-  }
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09Z" />
-      <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2Z" />
-      <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0" />
-      <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
-    </svg>
-  );
 }
 
 function TrackIcon({ id }: { id: string }) {
@@ -476,60 +445,18 @@ export function App() {
         </section>
 
         {/* 04 — Prizes: The Reward */}
-        <section id="prizes" className="section">
-          <div className="section-grid prizes-grid">
-            <div className="section-content">
-              <div className="section-eyebrow eyebrow-gold">
-                <span className="eyebrow-line" aria-hidden="true" />
-                Prizes &amp; Recognition
-              </div>
-
-              <h2 className="section-title">
-                Rewards for
-                <br />
-                bold ideas.
-              </h2>
-
-              <p className="section-subtitle">
-                Exciting prizes, prestigious recognitions, and real
-                opportunities to take your ideas further.
-              </p>
-
-              <div className="prize-cards-row">
-                {PRIZE_CARDS.map((card) => (
-                  <article key={card.id} className="glass-card prize-card">
-                    <div className="card-icon icon-gold" aria-hidden="true">
-                      <PrizeIcon id={card.id} />
-                    </div>
-                    <span className="card-eyebrow">{card.eyebrow}</span>
-                    <strong className="card-value">{card.value}</strong>
-                    <p className="card-desc">{card.description}</p>
-                  </article>
-                ))}
-              </div>
-
-              <div className="section-actions">
-                <a href="#tracks" className="btn btn-gold">
-                  View Prize Details <span aria-hidden="true">↗</span>
-                </a>
-                <button type="button" className="btn btn-ghost">
-                  Past Winners
-                </button>
-              </div>
-            </div>
-
-            <div className="section-visual">
-              <ViewportProp
-                cameraPosition={[0, 0.15, 4.6]}
-                fov={34}
-                className="prize-viewport"
-                label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
-              >
-                <PrizeProp />
-              </ViewportProp>
-            </div>
-          </div>
-        </section>
+        <PrizesSection
+          visualSlot={
+            <ViewportProp
+              cameraPosition={[0, 0.15, 4.6]}
+              fov={34}
+              className="prize-viewport"
+              label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
+            >
+              <PrizeProp />
+            </ViewportProp>
+          }
+        />
 
         {/* 05 — Tracks: The Next Frontier */}
         <section id="tracks" className="section">
