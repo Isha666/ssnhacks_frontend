@@ -1519,27 +1519,27 @@ body {
 }
 .timeline-grid .milestone-btn.is-active { background: #4c242bbd; }
 .timeline-grid .timeline-machine::before { display: none; }
+.timeline-grid { position: relative; }
 .roller-current {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: calc(100% - 48px);
-  overflow: visible;
+  height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
   fill: none;
+  overflow: visible;
 }
-.roller-current path { vector-effect: non-scaling-stroke; }
-.current-wire { stroke: #e7a29480; stroke-width: 1; }
+.roller-current path { vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.current-wire { stroke: #f9dcb57a; stroke-width: 3; }
 .current-charge {
-  stroke: #ffdec4;
-  stroke-width: 2;
-  stroke-dasharray: .075 .925;
+  stroke: #fff4da;
+  stroke-width: 5;
+  stroke-dasharray: .23 .77;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 3px #ff6f49);
-  animation: roller-charge 650ms ease-out forwards;
+  filter: drop-shadow(0 0 4px #ffba70);
+  animation: roller-charge 1300ms ease-out 2;
 }
-.roller-current circle { fill: #ffe0c8; }
 @keyframes roller-charge {
   0% { stroke-dashoffset: 1; opacity: 0; }
   12% { opacity: 1; }

@@ -1,4 +1,4 @@
-import { lazy, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { LightStream } from './components/LightStream';
@@ -195,6 +195,45 @@ export function App() {
       stopAnimation?.();
     };
   }, []);
+
+  const timelineGrid = useRef<HTMLDivElement>(null);
+  const timelineWire = useRef<SVGPathElement>(null);
+  const timelineCharge = useRef<SVGPathElement>(null);
+
+  useLayoutEffect(() => {
+    const grid = timelineGrid.current;
+    if (!grid) return;
+    const details = grid.querySelector<HTMLElement>('.milestone-detail')!;
+    const model = grid.querySelector<HTMLElement>('.timeline-viewport')!;
+    let frame = 0;
+    const measure = () => {
+      const host = grid.getBoundingClientRect();
+      const from = details.getBoundingClientRect();
+      const to = model.getBoundingClientRect();
+      const stacked = to.top >= from.bottom;
+      const startX = (stacked ? from.left + from.width * .5 : from.right) - host.left;
+      const startY = (stacked ? from.bottom : from.top + from.height * .5) - host.top;
+      const endX = to.left + to.width * .29 - host.left;
+      const endY = to.top + to.height * .42 - host.top;
+      const bendY = startY + (endY - startY) * .55;
+      const d = stacked
+        ? `M ${startX} ${startY} V ${bendY} Q ${startX} ${bendY + 12} ${startX + 12} ${bendY + 12} H ${endX - 12} Q ${endX} ${bendY + 12} ${endX} ${bendY + 24} V ${endY}`
+        : `M ${startX} ${startY} C ${startX + 45} ${startY}, ${endX - 70} ${endY}, ${endX} ${endY}`;
+      timelineWire.current?.setAttribute('d', d);
+      timelineCharge.current?.setAttribute('d', d);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    const observer = new ResizeObserver(schedule);
+    [grid, details, model].forEach((node) => observer.observe(node));
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+  }, [activeMilestone]);
 
   const countdown = useCountdown(EVENT_META.eventStartAt);
 
@@ -564,7 +603,11 @@ export function App() {
           <header className="timeline-heading">
             <h2 id="timeline-title" className="section-title">Event timeline</h2>
           </header>
-          <div className="section-grid timeline-grid">
+          <div className="section-grid timeline-grid" ref={timelineGrid}>
+            <svg key={activeMilestone} className="roller-current" aria-hidden="true">
+              <path ref={timelineWire} className="current-wire" />
+              <path ref={timelineCharge} className="current-charge" pathLength="1" />
+            </svg>
             <div
               className="section-content"
               style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
@@ -658,11 +701,6 @@ export function App() {
             </div>
 
             <div className="section-visual timeline-machine">
-              <svg key={activeMilestone} className="roller-current" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-                <path className="current-wire" d="M0 80 H12 Q18 80 18 72 V46 Q18 40 25 40 H49"/>
-                <path className="current-charge" d="M0 80 H12 Q18 80 18 72 V46 Q18 40 25 40 H49" pathLength="1"/>
-                <circle cx="49" cy="40" r="1" />
-              </svg>
               <ViewportProp
                 cameraPosition={[0, 0.15, 5.2]}
                 fov={36}
