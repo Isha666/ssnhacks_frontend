@@ -1676,33 +1676,34 @@ body {
   .milestone-detail { padding: .8rem; gap: .5rem; }
 }
 
-/* Neutral dark chrome echoes the rollers; coral carries the active information. */
+/* Reference palette: oxblood, wine, raspberry and soft coral. */
+#timeline { --clock-oxblood: #300b17; --clock-wine: #59071f; --clock-raspberry: #940635; --clock-coral: #fa8294; }
 .alarm-clock {
-  border-color: #a6a0ad91;
-  background: linear-gradient(155deg, #47434c, #25232c 52%, #333039);
-  box-shadow: inset 0 1px 0 #ece7ef40, inset 0 -3px 0 #0d0d142e, 0 9px 18px #08070e55;
+  border-color: #d75e7b99;
+  background: linear-gradient(155deg, #731732, var(--clock-wine) 45%, #3b0c1c);
+  box-shadow: inset 0 1px 0 #ffb3c139, inset 0 -3px 0 #22041050, 0 9px 18px #17020a55;
 }
-.alarm-bells i { border-color: #c5becb; border-bottom-color: #85808c; background: linear-gradient(145deg, #c3bdc8, #797480 60%, #494650); }
-.alarm-clock::before,.alarm-clock::after { background: #8e8796; }
-.alarm-clock .countdown-strip { background: #16151c; border-color: #a19aa833; }
-.alarm-clock .countdown-label { color: #e6dfe8; }
-.alarm-clock .timer-date { color: #bcb6c4; }
-.alarm-clock .countdown-strip strong { color: #ffada7; text-shadow: 0 0 9px #ef71672b; }
-.alarm-clock .countdown-strip > div > span { color: #bcb6c4; }
-.alarm-clock .countdown-strip .countdown-sep { color: #e49995; }
-.alarm-clock .ist-clock { color: #aaa5b4; border-color: #c7bfcb26; }
-.alarm-clock .ist-clock strong { color: #ded8e4; }
-.timer-status { background: #ffafa6; }
+.alarm-bells i { border-color: #ef9cae; border-bottom-color: #7f173d; background: linear-gradient(145deg, #cc567a, #94133f 60%, #5e0a29); }
+.alarm-clock::before,.alarm-clock::after { background: #b84b6e; }
+.alarm-clock .countdown-strip { background: #260913; border-color: #d866852e; }
+.alarm-clock .countdown-label { color: #ffe4eb; }
+.alarm-clock .timer-date { color: #e9b4c3; }
+.alarm-clock .countdown-strip strong { color: #ff9caa; text-shadow: 0 0 9px #e01b5e2b; }
+.alarm-clock .countdown-strip > div > span { color: #e2a9ba; }
+.alarm-clock .countdown-strip .countdown-sep { color: var(--clock-coral); }
+.alarm-clock .ist-clock { color: #d9a2b3; border-color: #ec89a12e; }
+.alarm-clock .ist-clock strong { color: #ffe0e8; }
+.timer-status { background: var(--clock-coral); box-shadow: 0 0 6px #fa829444; }
 .milestone-detail {
-  background: #1e1d26ed;
-  border-color: #a6a0ad70;
-  border-left-color: #bdb7c5;
-  box-shadow: inset 0 1px 0 #ece7ef18, 0 8px 18px #08070e33;
+  background: #390c1bed;
+  border-color: #bb476b80;
+  border-left-color: #d31d5c;
+  box-shadow: inset 0 1px 0 #f99aad20, 0 8px 18px #17020a33;
 }
-.milestone-detail h3 { color: #f4f0f7; }
-.milestone-detail p { color: #c6c0ce; }
-.milestone-number { color: #f19e99; }
-.milestone-detail::after { border-color: #aaa3b3; }
-.milestone-controls { border-color: #c7bfcb26; }
-.milestone-controls .btn { color: #dcd6e5; }
-.milestone-controls .btn:hover { color: #ffb5ad; }
+.milestone-detail h3 { color: #fff0f4; }
+.milestone-detail p { color: #e3b7c4; }
+.milestone-number { color: var(--clock-coral); }
+.milestone-detail::after { border-color: #e78ba6; }
+.milestone-controls { border-color: #ec89a12e; }
+.milestone-controls .btn { color: #f5d5e0; }
+.milestone-controls .btn:hover { color: #ffa5b6; }
