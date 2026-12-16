@@ -1349,8 +1349,8 @@ body {
   position: relative;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: .2rem;
-  margin: 1.5rem 0;
+  gap: 0;
+  margin: .65rem 0 1.5rem;
   padding: 0;
   list-style: none;
 }
@@ -1551,4 +1551,67 @@ body {
 }
 @media(prefers-reduced-motion:reduce) {
   .current-charge { animation: none; opacity: 0; }
+}
+
+.milestone-instruction {
+  margin: 1.1rem 0 0;
+  color: #f2cccf;
+  font-size: .92rem;
+}
+
+.timeline-grid .milestones-rail > li {
+  padding-inline: .22rem;
+  min-width: 0;
+}
+
+.timeline-grid .milestone-btn {
+  cursor: pointer;
+  border: 1px solid #bd6f7970;
+  border-radius: 3px 13px;
+  padding: .26rem .38rem .65rem;
+  background: linear-gradient(160deg, #341b29, #1d141c);
+  color: #fff3f3;
+}
+
+.timeline-grid .milestone-btn:hover,
+.timeline-grid .milestone-btn:focus-visible {
+  border-color: #ffb1bb;
+  background: #492537;
+}
+
+.timeline-grid .milestone-btn:focus-visible {
+  outline: 2px solid #ffd5dc;
+  outline-offset: 2px;
+}
+
+.timeline-grid .milestone-btn.is-active {
+  border-color: #ff879e;
+  box-shadow: inset 0 -2px #ff879e, 0 4px 16px #18071170;
+}
+
+.timeline-grid .milestone-action {
+  margin-top: auto;
+  padding-top: .4rem;
+  color: #ffacbd;
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.timeline-grid .milestone-date { color: #dfbfc7; }
+.timeline-grid .milestone-detail { padding: clamp(1rem, 2vw, 1.6rem); }
+
+@media (max-width: 680px) {
+  .timeline-grid .milestones-rail > li { padding: .2rem 0 .2rem 1.3rem; }
+  .timeline-grid .milestone-btn {
+    grid-template-columns: .8rem minmax(0, 1fr) auto;
+    padding: .5rem .65rem;
+  }
+  .timeline-grid .milestone-name { grid-column: 2; }
+  .timeline-grid .milestone-date { grid-column: 2; }
+  .timeline-grid .milestone-action {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    padding: 0;
+    margin: 0;
+  }
 }

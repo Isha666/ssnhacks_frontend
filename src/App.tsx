@@ -653,6 +653,9 @@ export function App() {
 
               </div>
 
+              <p className="milestone-instruction">
+                Select a milestone to see its details and turn the rollers.
+              </p>
               <ul
                 className="milestones-rail"
                 aria-label="Event milestones"
@@ -671,6 +674,9 @@ export function App() {
                         <span className="milestone-dot" aria-hidden="true" />
                         <span className="milestone-name">{m.label}</span>
                         <span className="milestone-date">{m.date}</span>
+                        <span className="milestone-action" aria-hidden="true">
+                          {isActive ? 'Selected ✓' : 'View details ↘'}
+                        </span>
                       </button>
                     </li>
                   );
