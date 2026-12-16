@@ -217,9 +217,11 @@ export function App() {
       const startY = (stacked ? from.bottom : from.top) - host.top;
       const endX = to.left + to.width * .29 - host.left;
       const endY = to.top + to.height * .42 - host.top;
-      const bendY = startY + (endY - startY) * .55;
+      const selectedX = selected.left + selected.width * .5 - host.left;
+      const selectedY = selected.top - host.top;
+      const gutter = host.width - 4;
       const d = stacked
-        ? `M ${startX} ${startY} V ${bendY} Q ${startX} ${bendY + 12} ${startX + 12} ${bendY + 12} H ${endX - 12} Q ${endX} ${bendY + 12} ${endX} ${bendY + 24} V ${endY}`
+        ? `M ${selectedX} ${selectedY} C ${selectedX} ${selectedY - 35}, ${gutter} ${selectedY - 35}, ${gutter} ${selectedY + 20} L ${gutter} ${to.top - host.top - 12} Q ${gutter} ${to.top - host.top + 12} ${gutter - 24} ${to.top - host.top + 12} H ${endX + 20} Q ${endX} ${to.top - host.top + 12} ${endX} ${to.top - host.top + 32} V ${endY}`
         : `M ${startX} ${startY} C ${startX + 95} ${startY - 120}, ${endX - 90} ${endY - 70}, ${endX} ${endY}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
@@ -665,6 +667,9 @@ export function App() {
                   const y = 172 - 474 * (x / 1000) * (1 - x / 1000);
                   return <line key={i} x1={x} x2={x} y1={y} y2={y - (i % 5 === 0 ? 16 : 8)} />;
                 })}
+              </svg>
+              <svg className="dial-mobile-route" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 100 40 H 500 C 595 40 595 175 500 175 H 100" />
               </svg>
               <ul
                 className="milestones-rail"

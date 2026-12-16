@@ -1372,7 +1372,7 @@ body {
   .timeline-grid .milestone-btn { display:grid; grid-template-columns:48px 1fr auto; text-align:left; gap:1rem; padding:.3rem .4rem; }
   .timeline-grid .milestone-name { font-size:.95rem; } .milestone-action { font-size:.65rem; }
   .milestone-detail { padding:0; gap:.8rem; } .milestone-copy { padding-left:.8rem; } .milestone-detail p { font-size:.82rem; }
-  .milestone-number { font-size:3.5rem; } .roller-current { display:none; }
+  .milestone-number { font-size:3.5rem; }
 }
 @media(prefers-reduced-motion:reduce) { .current-charge { animation:none; opacity:0; } .timeline-grid .milestone-dot { transition:none; } }
 
@@ -1403,3 +1403,36 @@ body {
   .milestone-controls .btn { padding-block: .4rem; }
   .timeline-viewport { height: clamp(260px, 43svh, 350px); }
 }
+
+.dial-mobile-route { display: none; }
+@media (max-width: 999px) {
+  .roller-current { display: block; z-index: 0; }
+  .current-wire { stroke: #d76a7eaa; stroke-width: 2; }
+  .current-charge { animation: roller-charge 2400ms linear infinite; stroke-width: 4; }
+  .timeline-grid { gap: 1.5rem; }
+  .timeline-machine { width: min(100%, 490px); }
+  .milestone-controls { padding-right: 16px; }
+  .timeline-viewport { height: 280px; }
+}
+@media (max-width: 600px) {
+  #timeline { padding-block: 2rem; gap: 1rem; }
+  .timeline-summary { margin-bottom: 1rem; }
+  .milestone-instruction { font-size: .72rem; }
+  .milestone-dial { height: 270px; margin: 1rem 0 .6rem; }
+  .milestone-dial::before { display: none; }
+  .dial-mobile-route { display: block; position: absolute; inset: 0; width: 100%; height: 280px; fill: none; stroke: #dd7c8c; stroke-width: 1.5; }
+  .timeline-grid .milestones-rail { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); grid-template-rows: 135px 135px; }
+  .timeline-grid .milestones-rail > li { width: 100%; padding-top: 16px; align-self: start; }
+  .timeline-grid .milestones-rail > li:nth-child(4) { grid-column: 3; grid-row: 2; }
+  .timeline-grid .milestones-rail > li:nth-child(5) { grid-column: 2; grid-row: 2; }
+  .timeline-grid .milestones-rail > li:nth-child(6) { grid-column: 1; grid-row: 2; }
+  .timeline-grid .milestone-btn { display: flex; text-align: center; gap: .4rem; padding: 0 .25rem; }
+  .timeline-grid .milestone-name { font-size: .75rem; line-height: 1.25; }
+  .timeline-grid .milestone-action { font-size: .58rem; }
+  .timeline-grid .milestone-dot { width: 44px; height: 44px; font-size: 1rem; }
+  .milestone-copy { padding-right: .65rem; }
+  .milestone-detail h3 { font-size: 1.3rem; }
+  .milestone-number { font-size: 3rem; }
+  .timeline-viewport { height: 245px; }
+}
+@media (prefers-reduced-motion: reduce) { .current-charge { animation: none; opacity: 0; } }
