@@ -1614,3 +1614,20 @@ body {
   .milestone-detail p { font-size: .75rem; }
 }
 .milestone-detail { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+
+/* Smoked rose-gold metal, with enough opacity to keep event copy legible. */
+.milestone-detail {
+  color: #fff0eb;
+  border-color: #d2a08e8c;
+  background: linear-gradient(115deg, #9c6b5bb8, #51343edb 27%, #30232cde 58%, #81584da8 88%, #bf93856b);
+  box-shadow: inset 0 1px 0 #ffe1ce66, inset 0 -1px 0 #b47f7150, 0 8px 20px #10071038;
+}
+.milestone-detail h3 { color: #fff2ec; }
+.milestone-detail p { color: #e5c4bc; }
+.milestone-number { color: #efbaa0; border-right-color: #d5a18b70; }
+.milestone-detail::after { border-color: #eac1ad; }
+.milestone-controls { border-color: #d5a18b40; }
+.milestone-controls .btn { color: #f4d6c7; }
+.milestone-controls .btn:hover { color: #fff5ee; }
+.current-charge { animation: roller-charge 2400ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .current-charge { animation: none; opacity: 0; } }
