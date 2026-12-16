@@ -1885,7 +1885,7 @@ body {
 .prize-viewport { width: 100%; max-width: 100%; height: 470px; align-self: center; overflow: hidden; }
 @media (max-width: 680px) { .prize-viewport { width: 100%; max-width: 100%; height: 290px; } }
 
-/* 02 — About Section: Hexagon Blueprint + Unclipped Chamfer Cards + 2D Rocket SVG */
+/* 02 — About Section: Contrast Frosted Hexagon + Dark Crystal Cards + Cohesive Orbit Rocket */
 .about-section .about-grid {
   grid-template-columns: minmax(0, 1.32fr) minmax(350px, 0.96fr);
   gap: 1.5rem;
@@ -1912,9 +1912,17 @@ body {
   z-index: 0;
 }
 
+.about-hex-frame-svg--mobile {
+  display: none;
+}
+
 .about-hex-inner {
   position: relative;
   z-index: 1;
+}
+
+.about-mobile-umbilical-svg {
+  display: none;
 }
 
 .about-kicker-row {
@@ -1934,43 +1942,39 @@ body {
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.14em;
-  color: #cab8ff;
-  opacity: 0.85;
+  color: #e4dcff;
+  opacity: 0.92;
   white-space: nowrap;
 }
 
 .about-content-col .section-title {
   font-size: clamp(2.05rem, 3.55vw, 3.35rem);
   line-height: 1.04;
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
   color: #ffffff;
 }
 
 .about-content-col .text-accent {
-  color: #b898ff;
+  color: #cdb4ff;
 }
 
 .about-lead {
   position: relative;
-  margin: 0 0 2.15rem;
-  padding: 0.92rem 1.15rem;
-  border: 1px solid rgba(220, 204, 255, 0.34);
-  border-left: 3.5px solid #cdb8ff;
-  border-radius: 4px 14px 14px 4px;
+  margin: 0 0 2.1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid rgba(226, 212, 255, 0.34);
+  border-left: 3.5px solid #d4c0ff;
+  border-radius: 4px 12px 12px 4px;
   background: linear-gradient(
     118deg,
-    rgba(202, 178, 255, 0.16) 0%,
-    rgba(122, 88, 214, 0.08) 56%,
-    rgba(182, 152, 255, 0.12) 100%
+    rgba(24, 18, 52, 0.68) 0%,
+    rgba(42, 30, 88, 0.54) 100%
   );
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 8px 20px rgba(8, 4, 22, 0.24);
-  color: #e4defa;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  color: #e8e2ff;
   font-size: 0.95rem;
-  line-height: 1.58;
+  line-height: 1.56;
   max-width: 58ch;
-  text-shadow: 0 1px 8px rgba(10, 5, 24, 0.55);
 }
 
 .about-lead-highlight {
@@ -1998,7 +2002,7 @@ body {
   align-items: end;
 }
 
-/* 2-layer clipped shell: outer gradient forms uniform crisp border on ALL diagonal edges */
+/* Individual Crystal Cards: Dark high-contrast indigo-amethyst slabs inside lighter outer hex card */
 .crystal-card-btn {
   position: relative;
   display: flex;
@@ -2020,7 +2024,7 @@ body {
   align-self: flex-start;
   margin-left: 0.5rem;
   padding: 1.3px 1.3px 0;
-  background: linear-gradient(135deg, rgba(235, 224, 255, 0.85), rgba(164, 134, 255, 0.55));
+  background: linear-gradient(135deg, rgba(235, 224, 255, 0.86), rgba(164, 134, 255, 0.56));
   clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 100%, 0 100%);
   transition: background 220ms ease;
 }
@@ -2030,7 +2034,7 @@ body {
   align-items: center;
   gap: 0.44rem;
   padding: 0.32rem 0.92rem 0.3rem 0.7rem;
-  background: linear-gradient(135deg, rgba(132, 98, 225, 0.65), rgba(48, 28, 96, 0.96));
+  background: linear-gradient(135deg, rgba(114, 78, 206, 0.82), rgba(40, 22, 86, 0.96));
   clip-path: polygon(9.5px 0, calc(100% - 9.5px) 0, 100% 100%, 0 100%);
   transition: background 220ms ease;
 }
@@ -2039,8 +2043,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 1.2rem;
-  height: 1.2rem;
+  width: 1.15rem;
+  height: 1.15rem;
   color: #f4eeff;
 }
 
@@ -2051,7 +2055,7 @@ body {
 
 .crystal-card-index {
   font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   color: #ebe2ff;
@@ -2062,9 +2066,9 @@ body {
   padding: 1.4px;
   background: linear-gradient(
     145deg,
-    rgba(232, 220, 255, 0.72) 0%,
+    rgba(232, 220, 255, 0.74) 0%,
     rgba(164, 132, 255, 0.44) 55%,
-    rgba(216, 198, 255, 0.68) 100%
+    rgba(216, 198, 255, 0.7) 100%
   );
   clip-path: polygon(
     0 0,
@@ -2074,7 +2078,7 @@ body {
     12px 100%,
     0 calc(100% - 12px)
   );
-  filter: drop-shadow(0 12px 24px rgba(8, 4, 20, 0.46));
+  filter: drop-shadow(0 12px 24px rgba(8, 4, 20, 0.48));
   transition: background 240ms ease, filter 240ms ease;
 }
 
@@ -2084,11 +2088,10 @@ body {
   padding: 1rem 1rem 1.05rem 1.05rem;
   background: linear-gradient(
     158deg,
-    rgba(186, 156, 255, 0.24) 0%,
-    rgba(88, 58, 172, 0.22) 56%,
-    rgba(154, 120, 244, 0.26) 100%
+    rgba(64, 40, 128, 0.92) 0%,
+    rgba(22, 13, 50, 0.96) 58%,
+    rgba(38, 22, 82, 0.94) 100%
   );
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   clip-path: polygon(
     0 0,
     calc(100% - 15px) 0,
@@ -2111,22 +2114,20 @@ body {
 }
 
 .crystal-card-title {
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.42rem;
   font-family: 'Syne', sans-serif;
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffffff;
-  text-shadow: 0 1px 10px rgba(10, 5, 26, 0.72);
 }
 
 .crystal-card-copy {
-  margin: 0 0 0.75rem;
+  margin: 0 0 0.72rem;
   font-size: 0.8rem;
   line-height: 1.48;
-  color: #f1ecff;
-  text-shadow: 0 1px 10px rgba(10, 5, 26, 0.75);
+  color: #e6e0fd;
 }
 
 .crystal-card-ice-bars {
@@ -2160,7 +2161,7 @@ body {
 .crystal-card-btn:focus-visible .crystal-card-body,
 .crystal-card-btn.is-active .crystal-card-body {
   background: linear-gradient(145deg, #ffffff 0%, #b5ebff 50%, #dfc7ff 100%);
-  filter: drop-shadow(0 0 18px rgba(164, 130, 255, 0.42));
+  filter: drop-shadow(0 0 18px rgba(164, 130, 255, 0.48));
 }
 
 .crystal-card-btn:hover .crystal-card-fill,
@@ -2168,9 +2169,9 @@ body {
 .crystal-card-btn.is-active .crystal-card-fill {
   background: linear-gradient(
     158deg,
-    rgba(196, 166, 255, 0.38) 0%,
-    rgba(58, 34, 128, 0.56) 56%,
-    rgba(116, 78, 206, 0.48) 100%
+    rgba(92, 58, 174, 0.96) 0%,
+    rgba(30, 17, 68, 0.98) 58%,
+    rgba(56, 32, 118, 0.95) 100%
   );
 }
 
@@ -2179,12 +2180,12 @@ body {
   background: #b6ecff;
 }
 
-/* Shared Conduit Rail Strokes */
+/* Conduit Wire Bridged Directly Into Rocket Launchpad */
 .forward-conduit-svg {
   position: absolute;
   left: 0;
   bottom: -4px;
-  width: calc(100% + 4.3rem);
+  width: calc(100% + 12.2rem);
   height: 118px;
   pointer-events: none;
   z-index: 1;
@@ -2192,14 +2193,14 @@ body {
 }
 
 .conduit-rail-bg {
-  stroke: rgba(154, 122, 248, 0.2);
+  stroke: rgba(154, 122, 248, 0.22);
   stroke-width: 6.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .conduit-rail-idle {
-  stroke: rgba(190, 166, 255, 0.56);
+  stroke: rgba(190, 166, 255, 0.58);
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -2238,13 +2239,13 @@ body {
 }
 
 .conduit-drop-stem {
-  stroke: rgba(206, 186, 255, 0.58);
+  stroke: rgba(206, 186, 255, 0.6);
   stroke-width: 1.4;
   stroke-dasharray: 3 3;
 }
 
 .conduit-node-halo {
-  fill: rgba(182, 152, 255, 0.22);
+  fill: rgba(182, 152, 255, 0.24);
   transition: fill 220ms ease;
 }
 
@@ -2360,11 +2361,11 @@ body {
 .about-sync-hint {
   font-size: 0.78rem;
   letter-spacing: 0.05em;
-  color: #cab9f8;
+  color: #d6c8ff;
   opacity: 0.92;
 }
 
-/* Right Side — 2D Launching Rocket & Orbiting Pillar Plates */
+/* Right Side — 2D Launching Rocket, Tethers & Orbiting Pillar Plates */
 .about-rocket-stage {
   position: relative;
   display: flex;
@@ -2383,25 +2384,55 @@ body {
   justify-content: center;
 }
 
-/* Square tilted orbital ring */
+.rocket-orbit-tethers-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.rocket-tether-line {
+  stroke: rgba(206, 186, 255, 0.4);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transition: stroke 220ms ease, stroke-width 220ms ease;
+}
+
+.rocket-tether-line.is-lit {
+  stroke: #b5ebff;
+  stroke-width: 2.2;
+  stroke-dasharray: none;
+}
+
+.tether-dot {
+  fill: #cdb8ff;
+  transition: fill 220ms ease, transform 220ms ease;
+}
+
+.tether-dot.is-lit {
+  fill: #ffffff;
+}
+
 .rocket-orbital-halo {
   position: absolute;
   left: 50%;
   top: 47%;
-  width: 74%;
+  width: 78%;
   aspect-ratio: 1;
   transform: translate(-50%, -50%) rotateX(70deg) rotateY(-12deg);
   transform-style: preserve-3d;
   pointer-events: none;
-  z-index: 3;
+  z-index: 2;
 }
 
 .rocket-orbit-track {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid rgba(206, 186, 255, 0.42);
-  box-shadow: 0 0 18px rgba(164, 128, 255, 0.25);
+  border: 2px solid rgba(206, 186, 255, 0.48);
+  box-shadow: 0 0 18px rgba(164, 128, 255, 0.28);
 }
 
 .rocket-orbit-sweep {
@@ -2425,8 +2456,8 @@ body {
 
 .rocket-svg-rig {
   position: relative;
-  width: 76%;
-  height: 92%;
+  width: 74%;
+  height: 90%;
   z-index: 2;
 }
 
@@ -2475,7 +2506,7 @@ body {
   }
 }
 
-/* Three Synchronized Orbiting Pillar Plates (2-layer chamfer borders -> zero chopped edges) */
+/* Three Synchronized Orbiting Pillar Plates Anchored Around the Rocket Ring */
 .rocket-plates-orbit {
   position: absolute;
   inset: 0;
@@ -2502,12 +2533,12 @@ body {
   align-items: center;
   gap: 0.52rem;
   width: 100%;
-  padding: 0.48rem 0.8rem 0.48rem 0.56rem;
+  padding: 0.46rem 0.78rem 0.46rem 0.54rem;
   background: linear-gradient(
     145deg,
-    rgba(74, 48, 138, 0.9) 0%,
-    rgba(25, 14, 54, 0.96) 60%,
-    rgba(52, 30, 104, 0.92) 100%
+    rgba(64, 40, 128, 0.94) 0%,
+    rgba(22, 13, 50, 0.97) 60%,
+    rgba(46, 26, 94, 0.94) 100%
   );
   clip-path: polygon(9.5px 0, 100% 0, calc(100% - 9.5px) 100%, 0 100%);
   transition: background 240ms ease;
@@ -2515,7 +2546,7 @@ body {
 
 .orbit-pillar-plate--collaborate {
   left: -4%;
-  top: 16%;
+  top: 17%;
   animation: orbitPlateBob 4.2s ease-in-out infinite;
 }
 
@@ -2594,7 +2625,7 @@ body {
   outline: none;
   transform: scale(1.07);
   background: linear-gradient(135deg, #ffffff, #9be4ff);
-  filter: drop-shadow(0 0 16px rgba(154, 224, 255, 0.45));
+  filter: drop-shadow(0 0 16px rgba(154, 224, 255, 0.48));
 }
 
 .orbit-pillar-plate:hover .orbit-plate-fill,
@@ -2608,7 +2639,6 @@ body {
   );
 }
 
-/* Pause idle About animations off-screen */
 .about-section.is-paused .conduit-forward-pulse,
 .about-section.is-paused .rocket-orbit-sweep,
 .about-section.is-paused .rocket-vessel-float,
@@ -2629,8 +2659,8 @@ body {
 
 @media (max-width: 1120px) {
   .about-section .about-grid {
-    grid-template-columns: 1fr;
-    gap: 2.2rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
   }
 
   .forward-conduit-svg {
@@ -2647,48 +2677,62 @@ body {
   }
 }
 
+/* Mobile (<= 680px): Compact Floating Chamfered Component Over GLSL + Orbiting Rocket Unit Linked Together */
 @media (max-width: 680px) {
-  .about-hex-frame-svg {
+  .about-section {
+    padding: 4.5rem 1rem 3.5rem;
+  }
+
+  .about-section .about-grid {
+    gap: 0.2rem;
+  }
+
+  .about-hex-frame-svg--desktop {
     display: none;
   }
 
+  .about-hex-frame-svg--mobile {
+    display: block;
+  }
+
   .about-hex-enclosure {
-    padding: 1.55rem 1.15rem 1.45rem;
-    border-radius: 18px;
-    border: 1.3px solid rgba(226, 212, 255, 0.56);
-    background: linear-gradient(
-      148deg,
-      rgba(212, 190, 255, 0.22) 0%,
-      rgba(122, 86, 218, 0.1) 50%,
-      rgba(186, 156, 255, 0.18) 100%
-    );
-    box-shadow:
-      inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
-      inset 0 -18px 34px rgba(164, 130, 255, 0.14),
-      0 14px 32px rgba(8, 4, 22, 0.38);
+    width: min(94%, 352px);
+    margin: 0 auto;
+    padding: 1.25rem 1.05rem 1.15rem;
+  }
+
+  .about-kicker-row {
+    margin-bottom: 0.4rem;
+  }
+
+  .about-kicker-row .section-eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.14em;
   }
 
   .about-hex-telemetry {
-    font-size: 0.62rem;
-    padding: 0.2rem 0.52rem;
-    border-radius: 999px;
-    border: 1px solid rgba(226, 212, 255, 0.56);
-    background: rgba(24, 14, 56, 0.58);
-    color: #efe9ff;
-    opacity: 1;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    opacity: 0.86;
+  }
+
+  .about-content-col .section-title {
+    font-size: 1.48rem;
+    margin-bottom: 0.6rem;
   }
 
   .about-lead {
-    margin: 0 0 1.65rem;
-    padding: 0.85rem 0.95rem 0.85rem 1rem;
-    font-size: 0.9rem;
-    line-height: 1.54;
+    margin: 0 0 0.88rem;
+    padding: 0.58rem 0.72rem;
+    font-size: 0.74rem;
+    line-height: 1.42;
   }
 
-  /* Keep an active illuminated power line along the left on mobile */
+  /* Compact Stepped Cards Inside Mobile Hexagon */
   .about-assembly-line {
-    padding-left: 2.15rem;
-    padding-bottom: 1.1rem;
+    padding-left: 1.8rem;
+    padding-bottom: 0.68rem;
+    margin-bottom: 0.25rem;
   }
 
   .mobile-conduit-svg {
@@ -2696,7 +2740,7 @@ body {
     position: absolute;
     left: 0;
     top: 0;
-    width: 32px;
+    width: 28px;
     height: 100%;
     pointer-events: none;
     z-index: 1;
@@ -2705,70 +2749,107 @@ body {
 
   .about-panels-stepped {
     grid-template-columns: 1fr;
-    gap: 0.88rem;
+    gap: 0.48rem;
   }
 
   .crystal-card-btn {
     margin-bottom: 0 !important;
+    margin-left: calc(var(--step-index, 0) * 6px);
+  }
+
+  .crystal-card-tab-fill {
+    padding: 0.2rem 0.62rem 0.18rem 0.48rem;
+    gap: 0.3rem;
+  }
+
+  .crystal-card-tab-icon {
+    width: 0.92rem;
+    height: 0.92rem;
+  }
+
+  .crystal-card-index {
+    font-size: 0.62rem;
   }
 
   .crystal-card-fill {
     min-height: 0;
-    padding: 0.9rem 0.95rem;
+    padding: 0.5rem 0.68rem 0.52rem;
+  }
+
+  .crystal-card-title {
+    font-size: 0.8rem;
+    margin-bottom: 0.18rem;
   }
 
   .crystal-card-copy {
-    margin-bottom: 0.5rem;
+    font-size: 0.68rem;
+    line-height: 1.32;
+    margin-bottom: 0.28rem;
+  }
+
+  .crystal-card-ice-bars span {
+    width: 5px;
+    height: 2.5px;
   }
 
   .forward-conduit-svg {
     display: none;
   }
 
-  /* Dock the 3 rocket plates cleanly BELOW the rocket on phones so they never overlap */
-  .rocket-scene-shell {
-    width: 100%;
-    max-width: 350px;
-    aspect-ratio: auto;
-    flex-direction: column;
+  .about-cta-row {
     gap: 0.65rem;
+    margin-top: 0.2rem;
+  }
+
+  .about-cta-row .btn-chamfer-fill {
+    padding: 0.52rem 0.88rem;
+    font-size: 0.7rem;
+  }
+
+  .about-sync-hint {
+    font-size: 0.64rem;
+  }
+
+  /* Vertical Illuminated Bridge Linking Mobile Hexagon Card Directly into Rocket */
+  .about-mobile-umbilical-svg {
+    display: block;
+    width: 52px;
+    height: 44px;
+    margin: -3px auto -10px;
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+  }
+
+  /* Keep All 3 Plates ACTUALLY Orbiting Around the Rocket on Phone Without Overlap! */
+  .rocket-scene-shell {
+    width: min(96%, 352px);
+    aspect-ratio: 352 / 338;
   }
 
   .rocket-orbital-halo {
-    top: 39%;
-    width: 68%;
+    width: 72%;
+    top: 47%;
   }
 
   .rocket-svg-rig {
-    width: 82%;
-    height: auto;
-    aspect-ratio: 460 / 540;
+    width: 58%;
+    height: 86%;
   }
 
   .rocket-plates-orbit {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    display: grid;
-    grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.38fr) minmax(0, 1.04fr);
-    gap: 0.38rem;
+    position: absolute;
+    inset: 0;
   }
 
   .orbit-pillar-plate {
-    position: relative;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
-    animation: none !important;
-    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
   }
 
   .orbit-plate-fill {
-    padding: 0.42rem 0.56rem;
-    gap: 0.32rem;
-    justify-content: center;
-    clip-path: polygon(5.5px 0, 100% 0, calc(100% - 5.5px) 100%, 0 100%);
+    padding: 0.34rem 0.52rem 0.34rem 0.4rem;
+    gap: 0.34rem;
+    clip-path: polygon(6.5px 0, 100% 0, calc(100% - 6.5px) 100%, 0 100%);
   }
 
   .orbit-plate-icon-fill {
@@ -2777,18 +2858,32 @@ body {
   }
 
   .orbit-plate-svg {
-    width: 0.92rem;
-    height: 0.92rem;
+    width: 0.86rem;
+    height: 0.86rem;
+  }
+
+  .orbit-plate-num {
+    font-size: 0.52rem;
   }
 
   .orbit-plate-name {
-    font-size: 0.62rem;
+    font-size: 0.56rem;
     letter-spacing: 0.02em;
-    white-space: nowrap;
   }
 
-  .orbit-plate-name {
-    font-size: 0.66rem;
+  .orbit-pillar-plate--collaborate {
+    left: 0;
+    top: 13%;
+  }
+
+  .orbit-pillar-plate--build {
+    left: 0;
+    bottom: 18%;
+  }
+
+  .orbit-pillar-plate--compete {
+    right: 0;
+    top: 24%;
   }
 }
 

@@ -19,25 +19,25 @@ const STAGE_INDEX_LABEL: Record<StageId, string> = {
 const CONDUIT_NODE_COORDS: Record<StageId, { x: number; y: number; pathToLaunchpad: string }> = {
   build: {
     x: 116,
-    y: 122,
-    pathToLaunchpad: 'M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50',
+    y: 120,
+    pathToLaunchpad: 'M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124',
   },
   collaborate: {
     x: 362,
-    y: 102,
-    pathToLaunchpad: 'M 362 102 L 496 102 L 530 80 L 728 80 L 800 50',
+    y: 100,
+    pathToLaunchpad: 'M 362 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124',
   },
   compete: {
     x: 604,
-    y: 80,
-    pathToLaunchpad: 'M 604 80 L 728 80 L 800 50',
+    y: 78,
+    pathToLaunchpad: 'M 604 78 L 760 78 L 835 124 L 915 124',
   },
 };
 
 const MOBILE_NODE_Y: Record<StageId, { y: number; pathToLaunchpad: string }> = {
-  build: { y: 68, pathToLaunchpad: 'M 16 68 L 16 426' },
-  collaborate: { y: 204, pathToLaunchpad: 'M 16 204 L 16 426' },
-  compete: { y: 340, pathToLaunchpad: 'M 16 340 L 16 426' },
+  build: { y: 42, pathToLaunchpad: 'M 14 42 L 14 316' },
+  collaborate: { y: 124, pathToLaunchpad: 'M 14 124 L 14 316' },
+  compete: { y: 206, pathToLaunchpad: 'M 14 206 L 14 316' },
 };
 
 function PillarIcon({ id, className }: { id: StageId; className?: string }) {
@@ -153,7 +153,7 @@ export function AboutSection() {
       if (frameRef.current) {
         gsap.fromTo(
           frameRef.current,
-          { opacity: 0.2, y: 16 },
+          { opacity: 0.25, y: 16 },
           { opacity: 1, y: 0, duration: 0.54, ease: 'power3.out' },
         );
       }
@@ -164,11 +164,11 @@ export function AboutSection() {
 
       gsap.fromTo(
         orderedPanels,
-        { opacity: 0, y: 18 },
+        { opacity: 0, y: 16 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.45,
+          duration: 0.44,
           stagger: 0.08,
           ease: 'power2.out',
           delay: 0.08,
@@ -178,11 +178,11 @@ export function AboutSection() {
       if (rocketWrapRef.current) {
         gsap.fromTo(
           rocketWrapRef.current,
-          { y: 20, opacity: 0.25 },
+          { y: 18, opacity: 0.25 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.62,
+            duration: 0.6,
             ease: 'power3.out',
             delay: 0.1,
           },
@@ -199,10 +199,10 @@ export function AboutSection() {
         {
           scale: 1,
           opacity: 1,
-          duration: 0.48,
+          duration: 0.46,
           stagger: 0.08,
           ease: 'power2.out',
-          delay: 0.16,
+          delay: 0.14,
         },
       );
     }, sectionRef);
@@ -226,36 +226,40 @@ export function AboutSection() {
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
           <div ref={frameRef} className="about-hex-enclosure">
-            {/* Desktop Clean Architectural Chamfer Frame (non-scaling uniform border) */}
+            {/* Shared Never-Hidden SVG Gradients for Both Desktop & Mobile Hexagon Enclosures */}
+            <svg width="0" height="0" className="prize-svg-defs" aria-hidden="true">
+              <defs>
+                <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#3c3274" stopOpacity="0.88" />
+                  <stop offset="52%" stopColor="#201a48" stopOpacity="0.84" />
+                  <stop offset="100%" stopColor="#322866" stopOpacity="0.90" />
+                </linearGradient>
+                <linearGradient id="hexFrameGloss" x1="0%" y1="0%" x2="80%" y2="75%">
+                  <stop offset="0%" stopColor="#f4efff" stopOpacity="0.24" />
+                  <stop offset="38%" stopColor="#c7b5ff" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#a68cff" stopOpacity="0" />
+                </linearGradient>
+                <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
+                  <stop offset="48%" stopColor="#c2d4ff" stopOpacity="0.74" />
+                  <stop offset="100%" stopColor="#f2ecff" stopOpacity="0.94" />
+                </linearGradient>
+              </defs>
+            </svg>
+
+            {/* Desktop Chamfered Hexagon Card — Cool Glossy Frosted Silver-Indigo Contrast Over GLSL */}
             <svg
-              className="about-hex-frame-svg"
+              className="about-hex-frame-svg about-hex-frame-svg--desktop"
               viewBox="0 0 860 660"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <defs>
-                <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#d2bcff" stopOpacity="0.22" />
-                  <stop offset="48%" stopColor="#8b62ea" stopOpacity="0.10" />
-                  <stop offset="100%" stopColor="#c4a6ff" stopOpacity="0.19" />
-                </linearGradient>
-                <linearGradient id="hexFrameGloss" x1="0%" y1="0%" x2="85%" y2="75%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
-                  <stop offset="38%" stopColor="#dfd0ff" stopOpacity="0.06" />
-                  <stop offset="100%" stopColor="#b597ff" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
-                  <stop offset="50%" stopColor="#c4a6ff" stopOpacity="0.62" />
-                  <stop offset="100%" stopColor="#f4edff" stopOpacity="0.9" />
-                </linearGradient>
-              </defs>
 
               <polygon
                 points="38,24 132,24 150,10 308,10 326,24 812,24 846,72 846,588 812,636 530,636 512,648 340,648 322,636 46,636 14,588 14,72"
                 fill="url(#hexFrameFill)"
                 stroke="url(#hexFrameBorder)"
-                strokeWidth="1.6"
+                strokeWidth="1.8"
                 vectorEffect="non-scaling-stroke"
               />
               <polygon
@@ -267,11 +271,45 @@ export function AboutSection() {
                 d="M 14 114 L 14 72 L 38 24 L 92 24"
                 fill="none"
                 stroke="#ffffff"
-                strokeWidth="2.4"
+                strokeWidth="2.6"
                 vectorEffect="non-scaling-stroke"
               />
               <path
                 d="M 764 636 L 812 636 L 846 588 L 846 540"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="2.6"
+                vectorEffect="non-scaling-stroke"
+              />
+            </svg>
+
+            {/* Mobile Compact Chamfered Hexagon SVG Card (floats compactly over GLSL background!) */}
+            <svg
+              className="about-hex-frame-svg about-hex-frame-svg--mobile"
+              viewBox="0 0 360 560"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <polygon
+                points="24,10 92,10 104,2 204,2 216,10 336,10 352,28 352,532 336,550 226,550 214,558 146,558 134,550 24,550 8,532 8,28"
+                fill="url(#hexFrameFill)"
+                stroke="url(#hexFrameBorder)"
+                strokeWidth="1.6"
+                vectorEffect="non-scaling-stroke"
+              />
+              <polygon
+                points="24,10 92,10 104,2 204,2 216,10 310,10 140,220 8,260 8,28"
+                fill="url(#hexFrameGloss)"
+              />
+              <path
+                d="M 8 64 L 8 28 L 24 10 L 58 10"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="2.4"
+                vectorEffect="non-scaling-stroke"
+              />
+              <path
+                d="M 302 550 L 336 550 L 352 532 L 352 496"
                 fill="none"
                 stroke="#ffffff"
                 strokeWidth="2.4"
@@ -283,7 +321,7 @@ export function AboutSection() {
               <div className="about-kicker-row">
                 <span className="section-eyebrow">ABOUT THE IMPOSSIBLE.</span>
                 <span className="about-hex-telemetry" aria-hidden="true">
-                  SSN // LAUNCH BAY 01
+                  SSN // BAY 01
                 </span>
               </div>
 
@@ -302,16 +340,16 @@ export function AboutSection() {
               </p>
 
               <div className="about-assembly-line">
-                {/* Mobile Vertical Conduit Rail (always visible alongside cards on <= 680px) */}
+                {/* Mobile Vertical Conduit Spine (flows through cards directly down into Rocket stage) */}
                 <svg
                   className="mobile-conduit-svg"
-                  viewBox="0 0 32 436"
+                  viewBox="0 0 28 320"
                   fill="none"
                   preserveAspectRatio="none"
                   aria-hidden="true"
                 >
-                  <path d="M 16 44 L 16 426" className="conduit-rail-bg" />
-                  <path d="M 16 44 L 16 426" className="conduit-rail-idle" />
+                  <path d="M 14 26 L 14 316" className="conduit-rail-bg" />
+                  <path d="M 14 26 L 14 316" className="conduit-rail-idle" />
 
                   {activeStage && (
                     <>
@@ -347,14 +385,12 @@ export function AboutSection() {
                           isLit ? 'is-lit' : ''
                         }`}
                       >
-                        <line x1="16" y1={node.y} x2="31" y2={node.y} className="conduit-drop-stem" />
-                        <circle cx="16" cy={node.y} r="7.5" className="conduit-node-halo" />
-                        <circle cx="16" cy={node.y} r="3.6" className="conduit-node-core" />
+                        <line x1="14" y1={node.y} x2="27" y2={node.y} className="conduit-drop-stem" />
+                        <circle cx="14" cy={node.y} r="6.5" className="conduit-node-halo" />
+                        <circle cx="14" cy={node.y} r="3.2" className="conduit-node-core" />
                       </g>
                     );
                   })}
-
-                  <path d="M 9 416 L 16 428 L 23 416" className="conduit-arrow-head" />
                 </svg>
 
                 <div className="about-panels-stepped" role="list" aria-label="Hackathon stages">
@@ -383,7 +419,6 @@ export function AboutSection() {
                         onBlur={() => setHoveredStage(null)}
                         onClick={() => handleToggleSelect(pillar.id)}
                       >
-                        {/* Layered 2-Polygon Tab (complete stroke along every angled side) */}
                         <div className="crystal-card-tab">
                           <span className="crystal-card-tab-fill">
                             <span className="crystal-card-tab-icon">
@@ -393,7 +428,6 @@ export function AboutSection() {
                           </span>
                         </div>
 
-                        {/* Layered 2-Polygon Body (complete stroke along all 6 sides) */}
                         <div className="crystal-card-body">
                           <div className="crystal-card-fill">
                             <span className="crystal-card-edge-light" aria-hidden="true" />
@@ -412,10 +446,10 @@ export function AboutSection() {
                   })}
                 </div>
 
-                {/* Desktop Forward-Only Conduit Wire */}
+                {/* Desktop Forward Conduit Wire — Bridged Directly Into Rocket Launchpad Base! */}
                 <svg
                   className="forward-conduit-svg"
-                  viewBox="0 0 800 144"
+                  viewBox="0 0 920 144"
                   fill="none"
                   preserveAspectRatio="none"
                   aria-hidden="true"
@@ -423,23 +457,18 @@ export function AboutSection() {
                   <defs>
                     <linearGradient id="forwardWireBase" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#9d7eff" stopOpacity="0.34" />
-                      <stop offset="60%" stopColor="#c7b2ff" stopOpacity="0.58" />
-                      <stop offset="100%" stopColor="#e5f0ff" stopOpacity="0.88" />
-                    </linearGradient>
-                    <linearGradient id="forwardWireActive" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#ffffff" />
-                      <stop offset="32%" stopColor="#d8bfff" />
-                      <stop offset="100%" stopColor="#9be2ff" />
+                      <stop offset="60%" stopColor="#c7b2ff" stopOpacity="0.62" />
+                      <stop offset="100%" stopColor="#b5ebff" stopOpacity="0.92" />
                     </linearGradient>
                   </defs>
 
                   <path
-                    d="M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50"
+                    d="M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124"
                     className="conduit-rail-bg"
                   />
 
                   <path
-                    d="M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50"
+                    d="M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124"
                     className="conduit-rail-idle"
                   />
 
@@ -490,7 +519,9 @@ export function AboutSection() {
                     );
                   })}
 
-                  <path d="M 784 60 L 800 50 L 786 38" className="conduit-arrow-head" />
+                  {/* Connector plug Docked on Launchpad Side */}
+                  <circle cx="915" cy="124" r="7" fill="#b5ebff" fillOpacity="0.32" />
+                  <circle cx="915" cy="124" r="3.5" fill="#ffffff" />
                 </svg>
               </div>
 
@@ -505,12 +536,32 @@ export function AboutSection() {
                 </a>
                 <span className="about-sync-hint">
                   {activeStage
-                    ? `Stage ${STAGE_INDEX_LABEL[activeStage]} illuminated on launch orbit`
-                    : 'Tap or hover any block to route power to orbit'}
+                    ? `Stage ${STAGE_INDEX_LABEL[activeStage]} linked to launchpad`
+                    : 'Tap or hover any block to power rocket orbit'}
                 </span>
               </div>
             </div>
           </div>
+
+          {/* Mobile Vertical Bridge Wire Linking Card Output Port Directly Down into Rocket Stage */}
+          <svg
+            className="about-mobile-umbilical-svg"
+            viewBox="0 0 60 54"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M 30 0 L 30 52" className="conduit-rail-bg" />
+            <path d="M 30 0 L 30 52" className="conduit-rail-idle" />
+            {activeStage && (
+              <>
+                <path d="M 30 0 L 30 52" className="conduit-forward-glow" />
+                <path d="M 30 0 L 30 52" className="conduit-forward-core" />
+                <path d="M 30 0 L 30 52" className="conduit-forward-pulse" />
+              </>
+            )}
+            <circle cx="30" cy="4" r="5" fill="#d9ccff" />
+            <path d="M 22 40 L 30 50 L 38 40" className="conduit-arrow-head" />
+          </svg>
         </div>
 
         <div className="section-visual about-rocket-stage">
@@ -519,6 +570,33 @@ export function AboutSection() {
               <span className="rocket-orbit-track" />
               <span className="rocket-orbit-sweep" />
             </div>
+
+            {/* Orbital Tether Anchors Connecting All 3 Plates Directly Onto the Ring Around Rocket */}
+            <svg
+              className="rocket-orbit-tethers-svg"
+              viewBox="0 0 490 540"
+              fill="none"
+              aria-hidden="true"
+            >
+              {/* Collaborate upper-left orbital arc -> rocket waist */}
+              <path
+                d="M 102 128 Q 148 168 190 212"
+                className={`rocket-tether-line ${activeStage === 'collaborate' ? 'is-lit' : ''}`}
+              />
+              {/* Build lower-left orbital arc -> launchpad core */}
+              <path
+                d="M 96 384 Q 144 416 196 436"
+                className={`rocket-tether-line ${activeStage === 'build' ? 'is-lit' : ''}`}
+              />
+              {/* Compete upper-right orbital arc -> rocket upper wing */}
+              <path
+                d="M 388 188 Q 344 218 294 238"
+                className={`rocket-tether-line ${activeStage === 'compete' ? 'is-lit' : ''}`}
+              />
+              <circle cx="102" cy="128" r="4.5" className={`tether-dot ${activeStage === 'collaborate' ? 'is-lit' : ''}`} />
+              <circle cx="96" cy="384" r="4.5" className={`tether-dot ${activeStage === 'build' ? 'is-lit' : ''}`} />
+              <circle cx="388" cy="188" r="4.5" className={`tether-dot ${activeStage === 'compete' ? 'is-lit' : ''}`} />
+            </svg>
 
             <div className="rocket-svg-rig" ref={rocketWrapRef}>
               <svg
@@ -642,14 +720,12 @@ export function AboutSection() {
                   </g>
                 </g>
 
-                {/* Rocket Thruster Exhaust Plume */}
                 <g className="rocket-thruster-plume">
                   <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
                   <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
                   <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
                 </g>
 
-                {/* Faceted Launching Rocket */}
                 <g className="rocket-vessel-float">
                   <polygon
                     points="182,216 140,282 152,306 184,266"
@@ -747,7 +823,7 @@ export function AboutSection() {
               </svg>
             </div>
 
-            {/* Three Synchronized Pillar Plates (orbit cleanly clear on desktop, dock cleanly below on mobile) */}
+            {/* Three Synchronized Pillar Plates Orbiting Around the Rocket on ALL Viewports! */}
             <div className="rocket-plates-orbit" aria-label="Orbiting hackathon pillar plates">
               {ABOUT_PILLARS.map((pillar) => {
                 const isActive = activeStage === pillar.id;
