@@ -71,7 +71,7 @@ export function PrizeProp() {
     sceneData.coins.update(t, arrival);
 
     if (hostRef.current) {
-      hostRef.current.rotation.y = Math.sin(t * 0.35) * 0.14;
+      hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.06;
     }
   });
 
@@ -81,7 +81,7 @@ export function PrizeProp() {
       <directionalLight position={[4, 6, 6]} intensity={2.2} color="#ffe2a0" />
       <directionalLight position={[-4, 2, 4]} intensity={1.1} color="#e6b35b" />
       <pointLight position={[0, 1.5, 3]} intensity={2.4} color="#ffd199" />
-      <group ref={hostRef} position={[0, 0.05, 0]} />
+      <group ref={hostRef} position={[0, 0, 0]} />
     </>
   );
 }

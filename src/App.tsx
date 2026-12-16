@@ -448,8 +448,8 @@ export function App() {
         <PrizesSection
           visualSlot={
             <ViewportProp
-              cameraPosition={[0, 0.15, 4.6]}
-              fov={34}
+              cameraPosition={[0, 0.12, 5.75]}
+              fov={36}
               className="prize-viewport"
               label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
             >
