@@ -1566,3 +1566,51 @@ body {
   .milestone-detail { padding: .85rem; gap: .65rem; }
   .milestone-detail h3 { padding-right: .5rem; }
 }
+
+/* The clock and rollers share an instrument row; details read as an event ticket. */
+.milestone-detail {
+  color: #371a2b;
+  background: #ebc8ce;
+  border: 1px solid #f5dce0;
+  border-radius: 2px;
+  box-shadow: 5px 5px 0 #8c40532e;
+}
+.milestone-detail::after { width: 22px; height: 5px; border-color: #6e344d; }
+.milestone-detail h3 { color: #341829; }
+.milestone-detail p { color: #68394c; }
+.milestone-number { color: #9d3e58; border-right: 1px dashed #a76a7f; }
+.milestone-controls { border-color: #a76a7f66; }
+.milestone-controls .btn { color: #542339; }
+.milestone-controls .btn:hover { color: #a13250; }
+@media (min-width: 1000px) {
+  #timeline { padding-block: 1rem; gap: .8rem; justify-content: center; }
+  .timeline-heading .section-title { font-size: clamp(2.8rem,4vw,4rem); }
+  .timeline-grid {
+    grid-template-areas: "timer machine" "schedule schedule";
+    grid-template-columns: minmax(0,1.4fr) minmax(360px,1fr);
+    gap: .6rem 2rem;
+    align-items: center;
+  }
+  .timeline-summary { justify-content: flex-start; padding-left: .5rem; }
+  .timeline-summary .alarm-clock { width: min(100%,460px); }
+  .timeline-machine { width: 100%; }
+  .timeline-viewport { height: 270px; }
+  .roller-control { margin-top: -.4rem; padding: .55rem 1rem; font-size: .8rem; }
+  .timeline-grid > .section-content {
+    display: grid;
+    grid-template-columns: minmax(0,1.8fr) minmax(290px,1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 2rem;
+    align-items: center;
+  }
+  .milestone-instruction { grid-column: 1; grid-row: 1; margin: 0; }
+  .milestone-dial { grid-column: 1; grid-row: 2; height: 175px; }
+  .dial-scale { height: 158px; }
+  .timeline-grid .milestones-rail > li { top: calc(var(--stop-y) * .66); }
+  .timeline-grid .milestone-name { font-size: .72rem; }
+  .milestone-detail { grid-column: 2; grid-row: 1 / span 2; padding: 1rem; min-height: 165px; gap: .6rem .8rem; }
+  .milestone-number { font-size: 3rem; padding-right: .6rem; }
+  .milestone-detail h3 { font-size: 1.35rem; }
+  .milestone-detail p { font-size: .75rem; }
+}
+.milestone-detail { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }

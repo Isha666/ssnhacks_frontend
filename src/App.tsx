@@ -526,7 +526,7 @@ export function App() {
 
             <div className="section-visual">
               <ViewportProp
-                cameraPosition={[0, 0.15, 5.2]}
+                cameraPosition={[0, 0.15, 4.6]}
                 fov={34}
                 className="prize-viewport"
                 label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
@@ -727,7 +727,7 @@ export function App() {
 
             <div className="section-visual timeline-machine">
               <ViewportProp
-                cameraPosition={[0, 0.15, 5.2]}
+                cameraPosition={[0, 0.15, 4.6]}
                 fov={36}
                 className="timeline-viewport"
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
