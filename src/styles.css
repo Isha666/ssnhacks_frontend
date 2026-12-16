@@ -1317,7 +1317,7 @@ body {
 #timeline { scroll-margin-top: 80px; flex-direction: column; justify-content: flex-start; gap: 1.5rem; }
 .timeline-heading { width: 100%; max-width: 1360px; }
 .timeline-heading .section-title { font-size: clamp(2.8rem,6vw,6rem); margin: 0; }
-.timeline-heading > p { color: #ff969d; font-size: clamp(1rem,2vw,1.5rem); margin: .5rem 0 0; }
+.timeline-title-group > p { color: #ff969d; font-size: clamp(1rem,2vw,1.5rem); margin: .5rem 0 0; }
 .timeline-grid { position: relative; grid-template-columns: minmax(0,1.9fr) minmax(285px,1fr); align-items: center; }
 .timeline-grid .section-content { min-width: 0; }
 .timeline-summary { display: flex; justify-content: center; margin-bottom: 1.5rem; }
@@ -1380,7 +1380,7 @@ body {
 @media (min-width: 1000px) {
   #timeline { min-height: calc(100svh - 64px); padding-block: 2rem; gap: 1rem; scroll-margin-top: 64px; }
   .timeline-heading .section-title { font-size: clamp(3rem, 4.5vw, 4.5rem); line-height: 1.05; }
-  .timeline-heading > p { font-size: 1rem; margin-top: .35rem; }
+  .timeline-title-group > p { font-size: 1rem; margin-top: .35rem; }
   .timeline-grid { grid-template-columns: minmax(0, 1.9fr) minmax(285px, 1fr); gap: 2rem; }
   .timeline-machine { width: 100%; }
   .timeline-summary { margin-bottom: .8rem; }
@@ -1494,4 +1494,35 @@ body {
   .alarm-clock .countdown-strip { gap: .2rem; padding-inline: .35rem; }
   .alarm-clock .countdown-strip strong { font-size: 1.5rem; }
   .alarm-clock .countdown-strip > div > span { font-size: .46rem; letter-spacing: .05em; }
+}
+
+/* A shared header and aligned instrument row keep the timeline one composition. */
+.timeline-heading { display: grid; gap: 1.5rem; align-items: center; }
+.timeline-heading .alarm-clock { margin: 0; justify-self: start; }
+.timeline-title-group > p { color: #ff969d; margin: .5rem 0 0; }
+@media (min-width: 1000px) {
+  #timeline { justify-content: center; gap: 1.5rem; }
+  .timeline-heading { grid-template-columns: minmax(0,1.9fr) minmax(285px,1fr); gap: 2rem; }
+  .timeline-heading .alarm-clock { width: 100%; justify-self: stretch; }
+  .timeline-heading .section-title { font-size: clamp(3rem,4.3vw,4.5rem); }
+  .timeline-grid { align-items: start; }
+  .milestone-instruction { margin: 0 0 .65rem; }
+  .timeline-machine { padding-top: .25rem; }
+  .timeline-viewport { height: 280px; }
+  .roller-control { margin-top: .5rem; }
+  .milestone-detail { min-height: 118px; }
+  .milestone-controls { align-self: end; }
+}
+@media (min-width: 601px) and (max-width: 999px) {
+  .timeline-heading { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+  .timeline-heading .section-title { font-size: clamp(2.5rem,5vw,3rem); }
+  .timeline-heading .alarm-clock { width: 100%; padding: .7rem; }
+  .timeline-heading .countdown-strip strong { font-size: 1.7rem; }
+  .timeline-heading .countdown-label { font-size: .5rem; letter-spacing: .06em; }
+  .timeline-heading .timer-date { font-size: .45rem; }
+}
+@media (max-width: 600px) { .timeline-heading { gap: 1.2rem; } .timeline-heading .alarm-clock { width: 100%; } }
+@media (max-width: 600px) {
+  .timeline-heading { grid-template-columns: minmax(0, 1fr); }
+  .timeline-heading > * { min-width: 0; }
 }

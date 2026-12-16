@@ -605,19 +605,10 @@ export function App() {
         {/* 06 — Timeline: The Time Engine */}
         <section id="timeline" className="section" aria-labelledby="timeline-title">
           <header className="timeline-heading">
-            <h2 id="timeline-title" className="section-title">Event timeline</h2>
-            <p>{EVENT_META.dates}</p>
-          </header>
-          <div className="section-grid timeline-grid" ref={timelineGrid}>
-            <svg key={activeMilestone} className="roller-current" aria-hidden="true">
-              <path ref={timelineWire} className="current-wire" />
-              <path ref={timelineCharge} className="current-charge" pathLength="1" />
-            </svg>
-            <div
-              className="section-content"
-              style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
-            >
-              <div className="timeline-summary">
+            <div className="timeline-title-group">
+              <h2 id="timeline-title" className="section-title">Event timeline</h2>
+              <p>{EVENT_META.dates}</p>
+            </div>
                 <div className="alarm-clock">
               <span className="countdown-label">
                 <span className="timer-status" aria-hidden="true" />
@@ -656,8 +647,16 @@ export function App() {
               </p>
               </div>
 
-              </div>
-
+          </header>
+          <div className="section-grid timeline-grid" ref={timelineGrid}>
+            <svg key={activeMilestone} className="roller-current" aria-hidden="true">
+              <path ref={timelineWire} className="current-wire" />
+              <path ref={timelineCharge} className="current-charge" pathLength="1" />
+            </svg>
+            <div
+              className="section-content"
+              style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
+            >
               <p className="milestone-instruction">
                 Choose a milestone · turn the story forward
               </p>
