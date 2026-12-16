@@ -1250,3 +1250,65 @@ body {
     height: 240px;
   }
 }
+
+.nav-links {
+  position: relative;
+}
+
+.nav-links::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -5px;
+  height: 2px;
+  width: var(--nav-marker-width, 0px);
+  transform: translateX(var(--nav-marker-x, 0px));
+  opacity: var(--nav-marker-opacity, 0);
+  pointer-events: none;
+  background: #c4a9f2;
+  border-radius: 2px;
+  transition: transform 220ms ease, width 220ms ease, opacity 150ms ease;
+}
+
+.site-nav .nav-links [aria-current='location'],
+.site-nav .nav-mobile-drawer [aria-current='location'] {
+  color: #f4e8ff;
+}
+
+.nav-mobile-drawer [aria-current='location'] {
+  background: #ad8bdf30;
+  box-shadow: inset 2px 0 #c4a9f2;
+}
+
+.nav-mobile-actions .nav-cta[aria-current='location'] {
+  outline: 2px solid #d9c4fb;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links::after { transition: none; }
+}
+
+.submit-viewport,
+.oracle-viewport {
+  height: clamp(245px, 24vw, 325px);
+}
+
+@media (min-width: 1121px) {
+  .submit-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(245px, 26%);
+  }
+
+  .faq-grid {
+    grid-template-columns: minmax(245px, 26%) minmax(0, 1fr);
+  }
+
+  :is(.submit-grid, .faq-grid) .section-content {
+    width: 100%;
+    max-width: 880px;
+    justify-self: center;
+  }
+
+  .submit-grid .section-visual { justify-self: end; width: 100%; }
+  .faq-grid .section-visual { justify-self: start; width: 100%; }
+}

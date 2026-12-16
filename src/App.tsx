@@ -839,7 +839,7 @@ export function App() {
 
             <div className="section-visual">
               <ViewportProp
-                cameraPosition={[0, 0.1, 4.8]}
+                cameraPosition={[0, 0.1, 5.05]}
                 fov={36}
                 className="submit-viewport"
                 label="3D blue uplink forge capsule with orbital gyroscope rings"
@@ -855,7 +855,7 @@ export function App() {
           <div className="section-grid faq-grid">
             <div className="section-visual">
               <ViewportProp
-                cameraPosition={[0, 0.1, 4.6]}
+                cameraPosition={[0, 0.1, 4.85]}
                 fov={36}
                 className="oracle-viewport"
                 label="3D metallic silver armillary oracle crystal"

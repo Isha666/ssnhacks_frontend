@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_META } from '../content/event';
 
 const NAV_ITEMS = [
@@ -15,10 +15,62 @@ const NAV_ITEMS = [
 export function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const [activeSection, setActiveSection] = useState('#hero');
+  const desktopNav = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('main > section[id]'));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const readingLine = window.innerHeight * 0.36;
+      let active: HTMLElement | undefined = sections[0];
+      for (const section of sections) {
+        if (section.getBoundingClientRect().top > readingLine) break;
+        active = section;
+      }
+      const root = document.documentElement;
+      if (window.scrollY + window.innerHeight >= root.scrollHeight - 2)
+        active = sections.at(-1);
+      if (active) setActiveSection('#' + active.id);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const layout = new ResizeObserver(schedule);
+    sections.forEach((section) => layout.observe(section));
+    update();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      layout.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    const nav = desktopNav.current;
+    if (!nav) return;
+    const positionIndicator = () => {
+      const active = nav.querySelector<HTMLElement>('[aria-current="location"]');
+      nav.style.setProperty('--nav-marker-opacity', active ? '1' : '0');
+      if (active) {
+        nav.style.setProperty('--nav-marker-x', active.offsetLeft + 'px');
+        nav.style.setProperty('--nav-marker-width', active.offsetWidth + 'px');
+      }
+    };
+    positionIndicator();
+    const layout = new ResizeObserver(positionIndicator);
+    layout.observe(nav);
+    return () => layout.disconnect();
+  }, [activeSection]);
+
   const navigateTo = (href: string) => {
     setMenuOpen(false);
     const id = href.replace('#', '');
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   };
 
   return (
@@ -26,6 +78,7 @@ export function Navbar() {
       <div className="site-nav-inner">
         <a
           href="#hero"
+          aria-current={activeSection === '#hero' ? 'location' : undefined}
           className="nav-brand"
           onClick={(e) => {
             e.preventDefault();
@@ -39,11 +92,12 @@ export function Navbar() {
           <span className="nav-brand-version">{EVENT_META.version}</span>
         </a>
 
-        <nav className="nav-links" aria-label="Primary">
+        <nav ref={desktopNav} className="nav-links" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
               href={item.href}
+              aria-current={activeSection === item.href ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo(item.href);
@@ -54,6 +108,7 @@ export function Navbar() {
           ))}
           <a
             href="#register"
+            aria-current={activeSection === '#register' ? 'location' : undefined}
             className="nav-cta"
             onClick={(e) => {
               e.preventDefault();
@@ -67,6 +122,7 @@ export function Navbar() {
         <div className="nav-mobile-actions">
           <a
             href="#register"
+            aria-current={activeSection === '#register' ? 'location' : undefined}
             className="nav-cta"
             onClick={(e) => {
               e.preventDefault();
@@ -93,6 +149,7 @@ export function Navbar() {
             <a
               key={item.href}
               href={item.href}
+              aria-current={activeSection === item.href ? 'location' : undefined}
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo(item.href);
