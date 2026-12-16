@@ -560,14 +560,16 @@ export function App() {
         </section>
 
         {/* 06 — Timeline: The Time Engine */}
-        <section id="timeline" className="section">
+        <section id="timeline" className="section" aria-labelledby="timeline-title">
+          <header className="timeline-heading">
+            <h2 id="timeline-title" className="section-title">Event timeline</h2>
+          </header>
           <div className="section-grid timeline-grid">
             <div
               className="section-content"
               style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
             >
               <div className="timeline-summary">
-                <h2>Event timeline</h2>
                 <p>{EVENT_META.dates}</p>
 
               <span className="countdown-label">
