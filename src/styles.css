@@ -2751,9 +2751,14 @@ body {
   }
 }
 
-/* 04 — Prizes Section: Glassy 360° Gold Medal + Gradient Shapes + 3D Stand */
+/* 04 — Prizes Section: Dimensional Gold Medal + Long Satin Ribbons + 3D Stand */
+.prizes-section {
+  padding-top: 5.5rem;
+  padding-bottom: 5rem;
+}
+
 .prizes-section .prizes-grid {
-  grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.98fr);
+  grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
   gap: 1.25rem;
   align-items: center;
 }
@@ -2765,10 +2770,10 @@ body {
 
 .prizes-medal-enclosure {
   position: relative;
-  width: min(100%, 710px);
-  aspect-ratio: 840 / 905;
+  width: min(100%, 652px);
+  aspect-ratio: 840 / 1055;
   margin: 0 auto;
-  padding: 2.2rem 2.2rem calc(65 / 905 * 100% + 2.2rem);
+  padding: 2.9rem 1.8rem calc(215 / 1055 * 100% + 2rem);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2784,6 +2789,15 @@ body {
   pointer-events: none;
   z-index: 0;
   overflow: visible;
+}
+
+.medal-engrave-text {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  fill: #ffe8a6;
+  opacity: 0.72;
 }
 
 /* Smooth Golden Electric Current Flowing Between Both Medal Tubes Around 360° */
@@ -2818,7 +2832,7 @@ body {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 398px;
+  max-width: 374px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -2828,78 +2842,70 @@ body {
 
 .prizes-eyebrow {
   justify-content: center;
-  margin-bottom: 0.42rem;
+  margin-bottom: 0.28rem;
 }
 
 .prizes-title {
-  font-size: clamp(1.75rem, 2.55vw, 2.3rem);
+  font-size: clamp(1.56rem, 2.2vw, 1.98rem);
   line-height: 1.06;
-  margin-bottom: 0.48rem;
+  margin-bottom: 0.36rem;
   color: #ffffff;
 }
 
 .text-gold-accent {
-  background: linear-gradient(135deg, #fff3c4 0%, #ffd252 52%, #e69d18 100%);
+  font-style: italic;
+  background: linear-gradient(135deg, #fff5d1 0%, #ffd459 52%, #e09815 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .prizes-lead {
-  margin: 0 auto 1.05rem;
-  font-size: 0.82rem;
-  line-height: 1.48;
-  color: #efe7d4;
-  max-width: 38ch;
+  margin: 0 auto 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.46;
+  color: #eee5d0;
+  max-width: 37ch;
 }
 
-/* Solid 2-Layer Gradient Total Prize Pool Plate */
-.prize-pool-plate {
+/* Sculpted Dimensional Mint Shield Crest for ₹70,000 */
+.prize-mint-crest {
+  position: relative;
   width: 100%;
-  margin-bottom: 0.92rem;
-  padding: 1.4px;
-  background: linear-gradient(
-    145deg,
-    #fff4cc 0%,
-    #f2bc45 45%,
-    #966011 72%,
-    #ffe69c 100%
-  );
-  clip-path: polygon(
-    14px 0,
-    calc(100% - 14px) 0,
-    100% 14px,
-    100% calc(100% - 14px),
-    calc(100% - 14px) 100%,
-    14px 100%,
-    0 calc(100% - 14px),
-    0 14px
-  );
-  filter: drop-shadow(0 12px 24px rgba(10, 6, 0, 0.56));
+  max-width: 348px;
+  margin: 0 auto 0.72rem;
+  padding: 0.62rem 1.05rem 0.62rem;
+  filter: drop-shadow(0 12px 22px rgba(8, 5, 0, 0.56));
 }
 
-.prize-pool-plate-fill {
+.prize-mint-crest-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.prize-crest-kicker {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  color: #ffe394;
+  margin-bottom: 0.25rem;
+}
+
+.prize-mint-crest-core {
+  position: relative;
+  z-index: 1;
   display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.72rem 1rem;
-  background: linear-gradient(
-    158deg,
-    rgba(192, 134, 28, 0.42) 0%,
-    rgba(40, 24, 5, 0.96) 52%,
-    rgba(118, 76, 12, 0.84) 100%
-  );
-  clip-path: polygon(
-    13px 0,
-    calc(100% - 13px) 0,
-    100% 13px,
-    100% calc(100% - 13px),
-    calc(100% - 13px) 100%,
-    13px 100%,
-    0 calc(100% - 13px),
-    0 13px
-  );
 }
 
 .prize-laurel-svg {
@@ -2912,137 +2918,175 @@ body {
   transform: scaleX(-1);
 }
 
-.prize-pool-core {
-  text-align: center;
-}
-
-.prize-pool-kicker {
-  display: block;
-  font-family: 'Space Grotesk', sans-serif;
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: #f7da90;
-  margin-bottom: 0.14rem;
-}
-
 .prize-pool-amount {
   display: block;
   font-family: 'Space Grotesk', sans-serif;
-  font-size: clamp(1.78rem, 2.55vw, 2.22rem);
+  font-size: clamp(1.78rem, 2.5vw, 2.18rem);
   font-weight: 700;
-  line-height: 1.04;
+  line-height: 1.02;
   letter-spacing: 0.02em;
-  background: linear-gradient(180deg, #fffdf0 0%, #ffe082 55%, #df9818 100%);
+  background: linear-gradient(180deg, #fffdf2 0%, #ffe084 56%, #d98f14 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
-/* Three Solid Gradient-Filled Detail Cards inside the Medal */
-.prize-columns-grid {
+/* Three Sculpted Podium Shield Plaques (Tiered Center Crown, Overlapping Hex Gems) */
+.prize-podium-grid {
   width: 100%;
+  max-width: 374px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.56rem;
-  margin-bottom: 1.02rem;
+  gap: 0.44rem;
+  align-items: end;
+  margin-bottom: 0.82rem;
 }
 
-.prize-detail-item {
+.prize-plaque-btn {
   position: relative;
   display: flex;
-  padding: 1.2px;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
   border: 0;
-  background: linear-gradient(
-    150deg,
-    rgba(255, 228, 145, 0.72) 0%,
-    rgba(168, 114, 24, 0.44) 58%,
-    rgba(255, 214, 102, 0.65) 100%
-  );
+  background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
-  clip-path: polygon(
-    0 0,
-    calc(100% - 10px) 0,
-    100% 10px,
-    100% 100%,
-    10px 100%,
-    0 calc(100% - 10px)
-  );
-  filter: drop-shadow(0 8px 16px rgba(8, 4, 0, 0.48));
-  transition: transform 220ms ease, background 220ms ease, filter 220ms ease;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.prize-detail-fill {
+.prize-plaque-btn--recognitions {
+  margin-bottom: 10px;
+}
+
+.prize-plaque-gem-wrap {
+  position: relative;
+  z-index: 3;
+  margin-bottom: -14px;
+  filter: drop-shadow(0 4px 10px rgba(8, 4, 0, 0.72));
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.prize-crest-gem-svg {
+  width: 30px;
+  height: 30px;
+  display: block;
+}
+
+.prize-plaque-shell {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 1.4px 1.4px 3.2px;
+  background: linear-gradient(
+    155deg,
+    #fff4d1 0%,
+    #dca02c 48%,
+    #523205 82%,
+    #ffd772 100%
+  );
+  clip-path: polygon(
+    0 11px,
+    50% 0,
+    100% 11px,
+    100% calc(100% - 11px),
+    50% 100%,
+    0 calc(100% - 11px)
+  );
+  filter: drop-shadow(0 10px 18px rgba(8, 4, 0, 0.55));
+  transition: background 220ms ease, filter 220ms ease;
+}
+
+.prize-plaque-fill {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  width: 100%;
-  padding: 0.62rem 0.45rem 0.68rem;
+  padding: 1.15rem 0.48rem 0.92rem;
   background: linear-gradient(
     162deg,
-    rgba(146, 98, 20, 0.42) 0%,
-    rgba(28, 17, 4, 0.96) 60%,
-    rgba(82, 52, 10, 0.86) 100%
+    rgba(138, 92, 18, 0.46) 0%,
+    rgba(28, 17, 4, 0.97) 58%,
+    rgba(72, 46, 9, 0.9) 100%
   );
   clip-path: polygon(
-    0 0,
-    calc(100% - 9.5px) 0,
-    100% 9.5px,
-    100% 100%,
-    9.5px 100%,
-    0 calc(100% - 9.5px)
+    0 10.5px,
+    50% 0,
+    100% 10.5px,
+    100% calc(100% - 10.5px),
+    50% 100%,
+    0 calc(100% - 10.5px)
   );
+  overflow: hidden;
   transition: background 220ms ease;
 }
 
-.prize-diamond-svg {
-  width: 24px;
-  height: 24px;
-  margin-bottom: 0.36rem;
-  transition: transform 220ms ease;
+.prize-plaque-sheen {
+  position: absolute;
+  top: -12px;
+  left: -30%;
+  width: 90%;
+  height: 44%;
+  background: linear-gradient(125deg, rgba(255, 245, 212, 0.16), transparent 72%);
+  transform: rotate(-16deg);
+  pointer-events: none;
 }
 
-.prize-detail-heading {
-  font-family: var(--font-display);
-  font-size: 0.78rem;
+.prize-plaque-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.56rem;
   font-weight: 700;
-  color: #fff3cf;
+  letter-spacing: 0.16em;
+  color: #f6c95b;
+  margin-bottom: 0.12rem;
+}
+
+.prize-plaque-heading {
+  font-family: var(--font-display);
+  font-size: 0.77rem;
+  font-weight: 700;
+  color: #fff6dc;
   margin-bottom: 0.2rem;
 }
 
-.prize-detail-desc {
-  display: block;
-  font-size: 0.67rem;
-  line-height: 1.38;
-  color: #e6dcc4;
+.prize-plaque-desc {
+  font-size: 0.65rem;
+  line-height: 1.36;
+  color: #e4dac2;
 }
 
-.prize-detail-item:hover,
-.prize-detail-item:focus-visible,
-.prize-detail-item.is-active {
+.prize-plaque-btn:hover,
+.prize-plaque-btn:focus-visible,
+.prize-plaque-btn.is-active {
   outline: none;
-  transform: translateY(-3px);
-  background: linear-gradient(145deg, #ffffff 0%, #ffe28c 52%, #f4b736 100%);
-  filter: drop-shadow(0 0 14px rgba(255, 210, 92, 0.46));
+  transform: translateY(-5px);
 }
 
-.prize-detail-item:hover .prize-detail-fill,
-.prize-detail-item:focus-visible .prize-detail-fill,
-.prize-detail-item.is-active .prize-detail-fill {
+.prize-plaque-btn:hover .prize-plaque-gem-wrap,
+.prize-plaque-btn:focus-visible .prize-plaque-gem-wrap,
+.prize-plaque-btn.is-active .prize-plaque-gem-wrap {
+  transform: scale(1.12);
+  filter: drop-shadow(0 0 12px rgba(255, 216, 102, 0.7));
+}
+
+.prize-plaque-btn:hover .prize-plaque-shell,
+.prize-plaque-btn:focus-visible .prize-plaque-shell,
+.prize-plaque-btn.is-active .prize-plaque-shell {
+  background: linear-gradient(155deg, #ffffff 0%, #ffe28c 50%, #f4b736 100%);
+  filter: drop-shadow(0 0 16px rgba(255, 210, 92, 0.5));
+}
+
+.prize-plaque-btn:hover .prize-plaque-fill,
+.prize-plaque-btn:focus-visible .prize-plaque-fill,
+.prize-plaque-btn.is-active .prize-plaque-fill {
   background: linear-gradient(
     162deg,
     rgba(196, 134, 28, 0.56) 0%,
     rgba(38, 22, 4, 0.98) 58%,
-    rgba(116, 74, 14, 0.9) 100%
+    rgba(116, 74, 14, 0.92) 100%
   );
-}
-
-.prize-detail-item:hover .prize-diamond-svg,
-.prize-detail-item.is-active .prize-diamond-svg {
-  transform: scale(1.12);
 }
 
 /* Compact Centered CTAs Inside the Medal */
@@ -3056,8 +3100,8 @@ body {
 }
 
 .prizes-actions-row .btn-chamfer-fill {
-  padding: 0.68rem 1.05rem;
-  font-size: 0.75rem;
+  padding: 0.64rem 1.05rem;
+  font-size: 0.74rem;
 }
 
 .prizes-section.is-paused .prize-current-aura,
@@ -3084,6 +3128,10 @@ body {
 }
 
 @media (max-width: 680px) {
+  .prizes-section {
+    padding-bottom: 4.5rem;
+  }
+
   .prizes-medal-enclosure {
     width: 100%;
     aspect-ratio: auto;
@@ -3104,12 +3152,16 @@ body {
     max-width: 100%;
   }
 
-  .prize-columns-grid {
+  .prize-podium-grid {
     grid-template-columns: 1fr;
-    gap: 0.65rem;
+    gap: 0.72rem;
   }
 
-  .prize-detail-fill {
-    padding: 0.78rem 0.9rem;
+  .prize-plaque-btn--recognitions {
+    margin-bottom: 0;
+  }
+
+  .prize-plaque-fill {
+    padding: 1.1rem 0.95rem 0.85rem;
   }
 }

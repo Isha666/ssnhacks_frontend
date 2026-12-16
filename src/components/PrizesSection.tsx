@@ -4,28 +4,45 @@ import { PRIZE_CARDS } from '../content/event';
 
 type PrizeCardId = (typeof PRIZE_CARDS)[number]['id'];
 
-function PrizeDiamondIcon({ id }: { id: string }) {
+const PRIZE_INDEX: Record<string, string> = {
+  pool: '01',
+  recognitions: '02',
+  opportunities: '03',
+};
+
+function PrizeCrestGem({ id }: { id: string }) {
   return (
-    <svg viewBox="0 0 32 32" fill="none" className="prize-diamond-svg" aria-hidden="true">
+    <svg viewBox="0 0 36 36" fill="none" className="prize-crest-gem-svg" aria-hidden="true">
       <polygon
-        points="16,2 28,16 16,30 4,16"
-        fill="url(#prizeGemFill)"
+        points="18,2 32,10 32,26 18,34 4,26 4,10"
+        fill="url(#prizeGemDarkBevel)"
         stroke="#ffe8a6"
-        strokeWidth="1.25"
+        strokeWidth="1.35"
       />
-      <polygon points="16,2 28,16 16,16" fill="#fff5cf" fillOpacity="0.48" />
-      <polygon points="16,16 4,16 16,30" fill="#8b590f" fillOpacity="0.52" />
+      <polygon
+        points="18,5 28.5,11 28.5,25 18,31 7.5,25 7.5,11"
+        fill="url(#prizeGemFill)"
+      />
+      <polygon points="18,5 28.5,11 18,18" fill="#fff7d6" fillOpacity="0.46" />
       {id === 'pool' && (
-        <path d="M12.5 13.2h7v2.3a3.5 3.5 0 0 1-7 0Z" stroke="#fff9e6" strokeWidth="1.35" />
+        <path
+          d="M14 14.5h8v2.6a4 4 0 0 1-8 0Zm4 6.5v2.8m-2.5 0h5"
+          stroke="#1d1103"
+          strokeWidth="1.65"
+          strokeLinecap="round"
+        />
       )}
       {id === 'recognitions' && (
-        <circle cx="16" cy="16" r="2.6" stroke="#fff9e6" strokeWidth="1.35" />
+        <path
+          d="M18 12.2l1.65 3.35 3.7.54-2.68 2.6.63 3.68-3.3-1.74-3.3 1.74.63-3.68-2.68-2.6 3.7-.54Z"
+          fill="#1d1103"
+        />
       )}
       {id === 'opportunities' && (
         <path
-          d="M16 11.8v8.4M12.6 15.2 16 11.8l3.4 3.4"
-          stroke="#fff9e6"
-          strokeWidth="1.35"
+          d="M18 12.5v10.5M13.8 16.8 18 12.5l4.2 4.3"
+          stroke="#1d1103"
+          strokeWidth="1.8"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -103,7 +120,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
         gsap.fromTo(
           ringRef.current,
           { opacity: 0.25, y: 14 },
-          { opacity: 1, y: 0, duration: 0.54, ease: 'power3.out' },
+          { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out' },
         );
       }
 
@@ -113,14 +130,14 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
 
       gsap.fromTo(
         cards,
-        { opacity: 0, y: 12 },
+        { opacity: 0, y: 14 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.42,
+          duration: 0.44,
           stagger: 0.08,
           ease: 'power2.out',
-          delay: 0.12,
+          delay: 0.14,
         },
       );
     }, sectionRef);
@@ -143,30 +160,30 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
       <div className="section-grid prizes-grid">
         <div className="section-content prizes-content-col">
           <div ref={ringRef} className="prizes-medal-enclosure">
-            {/* Complete 360° Glassy Gold Medal Enclosure + Electric Current + Bottom Clasp & Ribbons */}
+            {/* Complete 360° Glassy Gold Medal Frame + Long Draped Woven Ribbons Below */}
             <svg
               className="prizes-medal-svg"
-              viewBox="0 0 840 905"
+              viewBox="0 0 840 1055"
               fill="none"
               preserveAspectRatio="xMidYMid meet"
               aria-hidden="true"
             >
               <defs>
                 <radialGradient id="medalGlassDisc" cx="38%" cy="30%" r="72%">
-                  <stop offset="0%" stopColor="#3b2609" stopOpacity="0.72" />
-                  <stop offset="46%" stopColor="#1e1304" stopOpacity="0.86" />
-                  <stop offset="86%" stopColor="#120b02" stopOpacity="0.93" />
-                  <stop offset="100%" stopColor="#261705" stopOpacity="0.96" />
+                  <stop offset="0%" stopColor="#422a0a" stopOpacity="0.74" />
+                  <stop offset="46%" stopColor="#1e1304" stopOpacity="0.88" />
+                  <stop offset="86%" stopColor="#100901" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#281805" stopOpacity="0.97" />
                 </radialGradient>
 
                 <linearGradient id="medalGlassSheen" x1="12%" y1="8%" x2="68%" y2="62%">
-                  <stop offset="0%" stopColor="#fff3cb" stopOpacity="0.18" />
+                  <stop offset="0%" stopColor="#fff4cf" stopOpacity="0.2" />
                   <stop offset="42%" stopColor="#f5c249" stopOpacity="0.06" />
                   <stop offset="100%" stopColor="#f5c249" stopOpacity="0" />
                 </linearGradient>
 
                 <linearGradient id="medalRim360" x1="10%" y1="8%" x2="90%" y2="92%">
-                  <stop offset="0%" stopColor="#fff4cf" />
+                  <stop offset="0%" stopColor="#fff5d4" />
                   <stop offset="28%" stopColor="#f3bd45" />
                   <stop offset="56%" stopColor="#a76e17" />
                   <stop offset="80%" stopColor="#ffd772" />
@@ -174,21 +191,29 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 </linearGradient>
 
                 <linearGradient id="medalRimInner" x1="88%" y1="12%" x2="12%" y2="88%">
-                  <stop offset="0%" stopColor="#ffe79e" stopOpacity="0.9" />
-                  <stop offset="50%" stopColor="#b97d1c" stopOpacity="0.72" />
+                  <stop offset="0%" stopColor="#ffe79e" stopOpacity="0.92" />
+                  <stop offset="50%" stopColor="#b97d1c" stopOpacity="0.75" />
                   <stop offset="100%" stopColor="#fff0bd" stopOpacity="0.92" />
                 </linearGradient>
 
-                <linearGradient id="medalRibbonGold" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#d19326" />
-                  <stop offset="45%" stopColor="#f7cc64" />
-                  <stop offset="100%" stopColor="#6b4308" />
+                <linearGradient id="medalRibbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#7a4c09" />
+                  <stop offset="24%" stopColor="#e2a634" />
+                  <stop offset="58%" stopColor="#f7cc64" />
+                  <stop offset="100%" stopColor="#4c2d03" />
+                </linearGradient>
+
+                <linearGradient id="medalRibbonRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#6b4107" />
+                  <stop offset="30%" stopColor="#cf9024" />
+                  <stop offset="68%" stopColor="#f8d272" />
+                  <stop offset="100%" stopColor="#3c2202" />
                 </linearGradient>
 
                 <linearGradient id="medalClaspMetal" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fff3c9" />
-                  <stop offset="50%" stopColor="#eeb43a" />
-                  <stop offset="100%" stopColor="#7a4c0b" />
+                  <stop offset="0%" stopColor="#fff4cf" />
+                  <stop offset="48%" stopColor="#eeb43a" />
+                  <stop offset="100%" stopColor="#724608" />
                 </linearGradient>
 
                 <linearGradient id="prizeGoldLine" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -204,47 +229,106 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 </linearGradient>
 
                 <linearGradient id="prizeGemFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#fff4cb" />
-                  <stop offset="50%" stopColor="#f4bb40" />
-                  <stop offset="100%" stopColor="#915a10" />
+                  <stop offset="0%" stopColor="#fff6d4" />
+                  <stop offset="52%" stopColor="#f4bb40" />
+                  <stop offset="100%" stopColor="#a36812" />
                 </linearGradient>
+
+                <linearGradient id="prizeGemDarkBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#8f5a10" />
+                  <stop offset="100%" stopColor="#261603" />
+                </linearGradient>
+
+                {/* Upper inner curved path for authentic engraved medal inscription */}
+                <path id="medalEngraveArc" d="M 134 264 A 318 318 0 0 1 706 264" />
               </defs>
 
-              {/* Sculpted Medal Pendant Clasp + Dual Ribbon Tails at Bottom (ties ring together as a Medal) */}
+              {/* Long Sculpted Woven Gold Medal Ribbons Hanging Cleanly Below the Medal */}
               <g className="medal-bottom-assembly">
+                {/* Back shadow ribbon fold for deep dimensional overlap */}
                 <polygon
-                  points="366,818 416,818 396,892 346,878"
-                  fill="url(#medalRibbonGold)"
-                  stroke="#ffe49b"
-                  strokeOpacity="0.65"
-                  strokeWidth="1.4"
+                  points="336,818 504,818 476,884 364,884"
+                  fill="#190e02"
+                  fillOpacity="0.88"
                 />
+
+                {/* Left draped satin swallowtail ribbon */}
                 <polygon
-                  points="474,818 424,818 444,892 494,878"
-                  fill="url(#medalRibbonGold)"
-                  stroke="#ffe49b"
-                  strokeOpacity="0.65"
-                  strokeWidth="1.4"
-                />
-                <polygon
-                  points="360,796 480,796 468,822 372,822"
-                  fill="url(#medalClaspMetal)"
-                  stroke="#fff5d4"
+                  points="332,812 420,828 386,1042 332,1004 282,1034"
+                  fill="url(#medalRibbonLeft)"
+                  stroke="#ffe69f"
+                  strokeOpacity="0.62"
                   strokeWidth="1.5"
                 />
-                <polygon
-                  points="420,814 436,834 420,854 404,834"
-                  fill="#291804"
-                  stroke="#ffe69f"
-                  strokeWidth="1.8"
+                {/* Woven inner metallic pinstripe along left ribbon */}
+                <polyline
+                  points="348,818 308,1018"
+                  stroke="#fff0be"
+                  strokeOpacity="0.52"
+                  strokeWidth="2.2"
                 />
-                <circle cx="420" cy="834" r="5" fill="#ffd257" />
+                <polyline
+                  points="398,826 364,1026"
+                  stroke="#613b05"
+                  strokeOpacity="0.6"
+                  strokeWidth="2"
+                />
+
+                {/* Right draped satin swallowtail ribbon */}
+                <polygon
+                  points="508,812 420,828 454,1042 508,1004 558,1034"
+                  fill="url(#medalRibbonRight)"
+                  stroke="#ffe69f"
+                  strokeOpacity="0.62"
+                  strokeWidth="1.5"
+                />
+                {/* Woven inner metallic pinstripe along right ribbon */}
+                <polyline
+                  points="492,818 532,1018"
+                  stroke="#fff0be"
+                  strokeOpacity="0.52"
+                  strokeWidth="2.2"
+                />
+                <polyline
+                  points="442,826 476,1026"
+                  stroke="#5e3804"
+                  strokeOpacity="0.6"
+                  strokeWidth="2"
+                />
+
+                {/* Center overlapping ribbon pleat bridge */}
+                <polygon
+                  points="382,818 458,818 446,930 420,906 394,930"
+                  fill="url(#medalClaspMetal)"
+                  stroke="#fff4d1"
+                  strokeOpacity="0.72"
+                  strokeWidth="1.4"
+                />
+
+                {/* Beveled metallic jewel clasp attaching ribbon to medal bezel */}
+                <polygon
+                  points="336,790 504,790 486,826 354,826"
+                  fill="url(#medalClaspMetal)"
+                  stroke="#fff7da"
+                  strokeWidth="1.7"
+                />
+                <line x1="354" y1="808" x2="486" y2="808" stroke="#613a05" strokeOpacity="0.55" strokeWidth="1.5" />
+
+                {/* Hanging diamond clasp seal */}
+                <polygon
+                  points="420,804 442,832 420,860 398,832"
+                  fill="#241503"
+                  stroke="#ffe8a6"
+                  strokeWidth="2"
+                />
+                <polygon points="420,813 433,832 420,851 407,832" fill="#ffd257" fillOpacity="0.88" />
+                <circle cx="420" cy="832" r="4.5" fill="#fff9e2" />
               </g>
 
-              {/* Glassy Circular Medal Disc Backing */}
+              {/* Glassy Circular Medal Disc Surface */}
               <circle cx="420" cy="420" r="369" fill="url(#medalGlassDisc)" />
 
-              {/* Diagonal Glass Specular Crescent Highlight */}
+              {/* Specular Top-Left Glass Crescent & Radial Highlight */}
               <path
                 d="M 118 282 A 326 326 0 0 1 564 118 A 340 340 0 0 0 118 282 Z"
                 fill="url(#medalGlassSheen)"
@@ -258,6 +342,13 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 fill="url(#medalGlassSheen)"
               />
 
+              {/* Curved Engraved Medal Inscription Inside Upper Arch */}
+              <text className="medal-engrave-text" textAnchor="middle">
+                <textPath href="#medalEngraveArc" startOffset="50%">
+                  ★  SSN HACKS 1.0  •  NATIONAL HACKATHON HONORS  ★
+                </textPath>
+              </text>
+
               {/* Subtle Inter-Tube Channel Glow */}
               <circle
                 cx="420"
@@ -268,7 +359,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 strokeWidth="20"
               />
 
-              {/* Complete 360° Outer Calibration Tick Marks */}
+              {/* Outer Dotted Calibration Ring */}
               <circle
                 cx="420"
                 cy="420"
@@ -279,7 +370,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 strokeDasharray="2 10"
               />
 
-              {/* Complete 360° Outer & Inner Metallic Tubes (zero invisible fade-out on right!) */}
+              {/* Complete 360° Outer & Inner Metallic Tubes */}
               <circle cx="420" cy="420" r="392" stroke="url(#medalRim360)" strokeWidth="2.8" />
               <circle cx="420" cy="420" r="370" stroke="url(#medalRimInner)" strokeWidth="2.2" />
               <circle
@@ -308,7 +399,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
               />
             </svg>
 
-            {/* Centered Inscribed Content Block (Strictly inside r=358 glass bezel — zero rim collision) */}
+            {/* Sculpted Non-Boxy Tiered Details Strictly Inscribed Inside the Medal Face */}
             <div className="prizes-medal-body">
               <div className="section-eyebrow eyebrow-gold prizes-eyebrow">
                 <span className="eyebrow-line" aria-hidden="true" />
@@ -324,22 +415,58 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                 further.
               </p>
 
-              {/* Solid Gradient-Filled Total Prize Pool Plate */}
-              <div className="prize-pool-plate">
-                <div className="prize-pool-plate-fill">
+              {/* Dimensional Shield-Crest Emblem for Total Prize Pool (replaces boxy strip) */}
+              <div className="prize-mint-crest">
+                <svg
+                  className="prize-mint-crest-svg"
+                  viewBox="0 0 420 112"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="crestOuterBevel" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#fff4cf" />
+                      <stop offset="48%" stopColor="#e5a934" />
+                      <stop offset="100%" stopColor="#7a4c0a" />
+                    </linearGradient>
+                    <linearGradient id="crestInnerRecess" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#7a4e10" stopOpacity="0.65" />
+                      <stop offset="48%" stopColor="#201303" stopOpacity="0.96" />
+                      <stop offset="100%" stopColor="#4f3107" stopOpacity="0.88" />
+                    </linearGradient>
+                  </defs>
+
+                  <polygon
+                    points="26,22 118,10 210,4 302,10 394,22 412,56 394,90 302,102 210,108 118,102 26,90 8,56"
+                    fill="url(#crestOuterBevel)"
+                    fillOpacity="0.3"
+                    stroke="url(#crestOuterBevel)"
+                    strokeWidth="1.6"
+                  />
+                  <polygon
+                    points="30,26 120,14 210,8 300,14 390,26 406,56 390,86 300,98 210,104 120,98 30,86 14,56"
+                    fill="url(#crestInnerRecess)"
+                    stroke="#ffe59b"
+                    strokeOpacity="0.45"
+                    strokeWidth="1"
+                  />
+                </svg>
+
+                <span className="prize-crest-kicker">TOTAL PRIZE POOL</span>
+
+                <div className="prize-mint-crest-core">
                   <LaurelWing />
-                  <div className="prize-pool-core">
-                    <span className="prize-pool-kicker">TOTAL PRIZE POOL</span>
-                    <strong className="prize-pool-amount">₹70,000</strong>
-                  </div>
+                  <strong className="prize-pool-amount">₹70,000</strong>
                   <LaurelWing flip />
                 </div>
               </div>
 
-              {/* Three Solid Gradient-Filled Chamfered Detail Cards */}
-              <div className="prize-columns-grid" role="list" aria-label="Prize highlights">
-                {PRIZE_CARDS.map((card) => {
+              {/* Three Radial Podium Honor Plaques (Tiered Non-Boxy Shield-Cut Pedestals) */}
+              <div className="prize-podium-grid" role="list" aria-label="Prize highlights">
+                {PRIZE_CARDS.map((card, idx) => {
                   const isActive = activeCard === card.id;
+                  const num = PRIZE_INDEX[card.id] ?? `0${idx + 1}`;
 
                   return (
                     <button
@@ -351,24 +478,33 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                       role="listitem"
                       data-prize-card={card.id}
                       aria-pressed={selectedCard === card.id}
-                      className={`prize-detail-item ${isActive ? 'is-active' : ''}`}
+                      className={`prize-plaque-btn prize-plaque-btn--${card.id} ${
+                        isActive ? 'is-active' : ''
+                      }`}
                       onMouseEnter={() => setHoveredCard(card.id)}
                       onMouseLeave={() => setHoveredCard(null)}
                       onFocus={() => setHoveredCard(card.id)}
                       onBlur={() => setHoveredCard(null)}
                       onClick={() => handleToggle(card.id)}
                     >
-                      <span className="prize-detail-fill">
-                        <PrizeDiamondIcon id={card.id} />
-                        <span className="prize-detail-heading">{card.eyebrow}</span>
-                        <span className="prize-detail-desc">{card.description}</span>
+                      <span className="prize-plaque-gem-wrap" aria-hidden="true">
+                        <PrizeCrestGem id={card.id} />
+                      </span>
+
+                      <span className="prize-plaque-shell">
+                        <span className="prize-plaque-fill">
+                          <span className="prize-plaque-sheen" aria-hidden="true" />
+                          <span className="prize-plaque-num">{num}</span>
+                          <span className="prize-plaque-heading">{card.eyebrow}</span>
+                          <span className="prize-plaque-desc">{card.description}</span>
+                        </span>
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Compact Chamfered Gradient Buttons Centered Inside the Medal */}
+              {/* Winged CTA Row Anchored Above the Bottom Medal Clasp */}
               <div className="section-actions prizes-actions-row">
                 <a href="#tracks" className="btn-chamfer btn-chamfer--gold">
                   <span className="btn-chamfer-fill">
@@ -383,7 +519,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
           </div>
         </div>
 
-        {/* Preserve Existing 3D ₹70,000 Stand — Recentered & Framed cleanly without side clipping */}
+        {/* Preserved 3D ₹70,000 Hanging Stand */}
         <div className="section-visual">{visualSlot}</div>
       </div>
     </section>
