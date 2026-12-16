@@ -214,9 +214,9 @@ export function App() {
       const endX = to.left - host.left + to.width * .12;
       const endY = to.top - host.top + to.height * .42;
       const gutter = host.width - 4;
-      const small = window.innerWidth <= 600;
-      const startX = dial.right - host.left - (small ? dial.width * .047 : 0);
-      const startY = dial.top - host.top + (small ? 107 : window.innerWidth >= 1000 ? 172 * .66 : 172);
+      const small = window.innerWidth < 1000;
+      const startX = dial.right - host.left;
+      const startY = dial.top - host.top + (small ? dial.height * .5 : window.innerWidth >= 1000 ? 172 * .66 : 172);
       const modelTop = to.top - host.top;
       const lane = Math.max(startX + 14, to.left - host.left - 14);
       const d = stacked
