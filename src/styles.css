@@ -1952,13 +1952,30 @@ body {
 
 .about-lead {
   position: relative;
-  margin: 0 0 2.3rem;
-  padding-left: 1.1rem;
-  border-left: 3px solid #bfa4ff;
-  color: #edf0fc;
-  font-size: 0.96rem;
+  margin: 0 0 2.15rem;
+  padding: 0.92rem 1.15rem;
+  border: 1px solid rgba(220, 204, 255, 0.34);
+  border-left: 3.5px solid #cdb8ff;
+  border-radius: 4px 14px 14px 4px;
+  background: linear-gradient(
+    118deg,
+    rgba(202, 178, 255, 0.16) 0%,
+    rgba(122, 88, 214, 0.08) 56%,
+    rgba(182, 152, 255, 0.12) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 20px rgba(8, 4, 22, 0.24);
+  color: #e4defa;
+  font-size: 0.95rem;
   line-height: 1.58;
   max-width: 58ch;
+  text-shadow: 0 1px 8px rgba(10, 5, 24, 0.55);
+}
+
+.about-lead-highlight {
+  color: #ffffff;
+  font-weight: 600;
 }
 
 /* Assembly line container */
@@ -2067,10 +2084,11 @@ body {
   padding: 1rem 1rem 1.05rem 1.05rem;
   background: linear-gradient(
     158deg,
-    rgba(74, 48, 138, 0.88) 0%,
-    rgba(26, 15, 56, 0.96) 58%,
-    rgba(42, 24, 86, 0.92) 100%
+    rgba(186, 156, 255, 0.24) 0%,
+    rgba(88, 58, 172, 0.22) 56%,
+    rgba(154, 120, 244, 0.26) 100%
   );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
   clip-path: polygon(
     0 0,
     calc(100% - 15px) 0,
@@ -2100,13 +2118,15 @@ body {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #ffffff;
+  text-shadow: 0 1px 10px rgba(10, 5, 26, 0.72);
 }
 
 .crystal-card-copy {
   margin: 0 0 0.75rem;
   font-size: 0.8rem;
   line-height: 1.48;
-  color: #e6e0fd;
+  color: #f1ecff;
+  text-shadow: 0 1px 10px rgba(10, 5, 26, 0.75);
 }
 
 .crystal-card-ice-bars {
@@ -2148,9 +2168,9 @@ body {
 .crystal-card-btn.is-active .crystal-card-fill {
   background: linear-gradient(
     158deg,
-    rgba(96, 62, 174, 0.94) 0%,
-    rgba(35, 20, 74, 0.98) 58%,
-    rgba(64, 38, 128, 0.94) 100%
+    rgba(196, 166, 255, 0.38) 0%,
+    rgba(58, 34, 128, 0.56) 56%,
+    rgba(116, 78, 206, 0.48) 100%
   );
 }
 
@@ -2634,14 +2654,35 @@ body {
 
   .about-hex-enclosure {
     padding: 1.55rem 1.15rem 1.45rem;
-    border-radius: 16px;
-    border: 1.2px solid rgba(206, 186, 255, 0.45);
-    background: linear-gradient(160deg, rgba(24, 16, 48, 0.88), rgba(14, 9, 30, 0.92));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    border-radius: 18px;
+    border: 1.3px solid rgba(226, 212, 255, 0.56);
+    background: linear-gradient(
+      148deg,
+      rgba(212, 190, 255, 0.22) 0%,
+      rgba(122, 86, 218, 0.1) 50%,
+      rgba(186, 156, 255, 0.18) 100%
+    );
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -18px 34px rgba(164, 130, 255, 0.14),
+      0 14px 32px rgba(8, 4, 22, 0.38);
   }
 
   .about-hex-telemetry {
-    display: none;
+    font-size: 0.62rem;
+    padding: 0.2rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid rgba(226, 212, 255, 0.56);
+    background: rgba(24, 14, 56, 0.58);
+    color: #efe9ff;
+    opacity: 1;
+  }
+
+  .about-lead {
+    margin: 0 0 1.65rem;
+    padding: 0.85rem 0.95rem 0.85rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.54;
   }
 
   /* Keep an active illuminated power line along the left on mobile */

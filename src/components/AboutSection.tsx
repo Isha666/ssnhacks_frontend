@@ -235,14 +235,19 @@ export function AboutSection() {
             >
               <defs>
                 <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1b1433" stopOpacity="0.82" />
-                  <stop offset="52%" stopColor="#130d27" stopOpacity="0.76" />
-                  <stop offset="100%" stopColor="#1b1236" stopOpacity="0.86" />
+                  <stop offset="0%" stopColor="#d2bcff" stopOpacity="0.22" />
+                  <stop offset="48%" stopColor="#8b62ea" stopOpacity="0.10" />
+                  <stop offset="100%" stopColor="#c4a6ff" stopOpacity="0.19" />
+                </linearGradient>
+                <linearGradient id="hexFrameGloss" x1="0%" y1="0%" x2="85%" y2="75%">
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.18" />
+                  <stop offset="38%" stopColor="#dfd0ff" stopOpacity="0.06" />
+                  <stop offset="100%" stopColor="#b597ff" stopOpacity="0" />
                 </linearGradient>
                 <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f0e8ff" stopOpacity="0.9" />
-                  <stop offset="50%" stopColor="#b597ff" stopOpacity="0.56" />
-                  <stop offset="100%" stopColor="#efe9ff" stopOpacity="0.88" />
+                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.92" />
+                  <stop offset="50%" stopColor="#c4a6ff" stopOpacity="0.62" />
+                  <stop offset="100%" stopColor="#f4edff" stopOpacity="0.9" />
                 </linearGradient>
               </defs>
 
@@ -252,6 +257,10 @@ export function AboutSection() {
                 stroke="url(#hexFrameBorder)"
                 strokeWidth="1.6"
                 vectorEffect="non-scaling-stroke"
+              />
+              <polygon
+                points="38,24 132,24 150,10 308,10 326,24 620,24 280,340 14,380 14,72"
+                fill="url(#hexFrameGloss)"
               />
 
               <path
@@ -284,9 +293,12 @@ export function AboutSection() {
               </h2>
 
               <p className="section-lead about-lead">
-                SSN HACKS is the flagship hackathon of SSN College of Engineering — a 24-hour
-                launchbay for builders, designers and problem-solvers to turn concepts into live
-                products.
+                SSN HACKS is the{' '}
+                <strong className="about-lead-highlight">
+                  flagship hackathon of SSN College of Engineering
+                </strong>{' '}
+                — a <strong className="about-lead-highlight">24-hour launchbay</strong> for
+                builders, designers and problem-solvers to turn concepts into live products.
               </p>
 
               <div className="about-assembly-line">
