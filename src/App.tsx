@@ -2,8 +2,8 @@ import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties,
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { LightStream } from './components/LightStream';
+import { AboutSection } from './components/AboutSection';
 import {
-  ABOUT_PILLARS,
   CONTACT,
   EVENT_META,
   FAQS,
@@ -14,9 +14,6 @@ import {
 } from './content/event';
 import { ViewportProp } from './scene/ViewportProp';
 
-const AboutProp = lazy(() =>
-  import('./scene/AboutProp').then((m) => ({ default: m.AboutProp })),
-);
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
 );
@@ -290,7 +287,6 @@ export function App() {
   useEffect(() => {
     const loaders = [
       () => import('./scene/CanvasHost'),
-      () => import('./scene/AboutProp'),
       () => import('./scene/PrizeProp'),
       () => import('./scene/TracksProp'),
       () => import('./scene/TimelineProp'),
@@ -401,55 +397,8 @@ export function App() {
           </div>
         </section>
 
-        {/* 02 — About: The Build */}
-        <section id="about" className="section">
-          <div className="section-grid about-grid">
-            <div className="section-content">
-              <div className="section-eyebrow eyebrow-lavender">
-                <span className="eyebrow-line" aria-hidden="true" />
-                About the Impossible.
-              </div>
-
-              <h2 className="section-title">
-                A platform to develop,
-                <br />
-                build and ship <span className="accent-lavender">bold ideas.</span>
-              </h2>
-
-              <p className="section-subtitle">
-                SSN HACKS is the flagship hackathon of SSN College of
-                Engineering — a 24-hour platform for builders, designers and
-                problem-solvers to push the boundaries of what&apos;s possible.
-              </p>
-
-              <div className="about-pillars-row">
-                {ABOUT_PILLARS.map((item) => (
-                  <div key={item.id} className="about-pillar">
-                    <strong className="about-pillar-title">{item.title}</strong>
-                    <p className="about-pillar-desc">{item.description}</p>
-                  </div>
-                ))}
-              </div>
-
-              <div className="section-actions">
-                <a href="#brochure" className="btn btn-lavender">
-                  Learn More About SSN HACKS <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="section-visual">
-              <ViewportProp
-                cameraPosition={[0, 0.1, 4.8]}
-                fov={36}
-                className="about-viewport"
-                label="3D chrome helix around chandelier crown and glass city globe"
-              >
-                <AboutProp />
-              </ViewportProp>
-            </div>
-          </div>
-        </section>
+        {/* 02 — About: The Impossible Assembly */}
+        <AboutSection />
 
         {/* 03 — Brochure */}
         <section id="brochure" className="section">

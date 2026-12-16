@@ -1884,3 +1884,436 @@ body {
 /* Reduce prize render area while preserving its framing and proportions. */
 .prize-viewport { width: 90%; height: 414px; align-self: center; }
 @media (max-width: 680px) { .prize-viewport { height: 270px; } }
+
+/* 02 — About Section: The Impossible Assembly (CSS + Inline SVG + GSAP) */
+.about-section .about-grid {
+  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.about-blueprint-frame {
+  position: relative;
+  padding: 2.15rem 2.25rem 2.2rem;
+}
+
+.about-blueprint-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(155deg, rgba(24, 17, 46, 0.72) 0%, rgba(12, 10, 26, 0.56) 65%, rgba(28, 19, 54, 0.48) 100%);
+  clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
+}
+
+.about-blueprint-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: none;
+  overflow: visible;
+}
+
+.bp-border-path {
+  stroke: rgba(211, 189, 249, 0.42);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+}
+
+.bp-tick-path {
+  stroke: #e9d5ff;
+  stroke-width: 2;
+  stroke-opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+
+.about-blueprint-frame .section-title {
+  font-size: clamp(2.1rem, 3.6vw, 3.35rem);
+  margin-bottom: 1.05rem;
+}
+
+.about-lead {
+  position: relative;
+  margin: 0 0 2.1rem;
+  padding-left: 1.1rem;
+  border-left: 2.5px solid #a58ae2;
+  color: #cbd5e1;
+  font-size: 0.96rem;
+  line-height: 1.62;
+  max-width: 54ch;
+}
+
+/* Assembly line: stepped ascending angular panels + illuminated SVG conduit */
+.about-assembly-line {
+  position: relative;
+  padding-bottom: 2.4rem;
+  margin-bottom: 0.95rem;
+}
+
+.about-panels-stepped {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  align-items: end;
+}
+
+.assembly-panel {
+  --panel-step: 0px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.1rem 1.05rem 1.2rem;
+  min-height: 146px;
+  border: 0;
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+  background: linear-gradient(155deg, rgba(66, 48, 114, 0.92) 0%, rgba(28, 20, 52, 0.96) 58%, rgba(44, 30, 82, 0.92) 100%);
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 16px);
+  box-shadow: inset 0 1px 0 rgba(237, 233, 254, 0.45);
+  transform: translateY(var(--panel-step));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
+}
+
+/* Simulated 3D thickness edge along top & bottom bevel */
+.assembly-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(233, 213, 255, 0.42) 0, rgba(233, 213, 255, 0.08) 2px, transparent 14px, rgba(11, 7, 24, 0.65) calc(100% - 5px), rgba(167, 139, 250, 0.55) 100%);
+  clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 16px);
+}
+
+/* Metallic corner edge sheen */
+.assembly-panel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 28%;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #f5f3ff, #a78bfa 60%, transparent);
+  opacity: 0.72;
+  transition: opacity 0.25s ease;
+}
+
+.assembly-panel--build { --panel-step: 0px; }
+.assembly-panel--collaborate { --panel-step: -18px; }
+.assembly-panel--compete { --panel-step: -36px; }
+
+.assembly-panel:hover,
+.assembly-panel:focus-visible,
+.assembly-panel.is-active {
+  outline: none;
+  transform: translateY(calc(var(--panel-step) - 7px));
+  background: linear-gradient(155deg, rgba(108, 78, 184, 0.96) 0%, rgba(44, 30, 84, 0.98) 58%, rgba(76, 52, 136, 0.95) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 14px 32px rgba(139, 92, 246, 0.28);
+}
+
+.assembly-panel:hover::after,
+.assembly-panel:focus-visible::after,
+.assembly-panel.is-active::after {
+  opacity: 1;
+}
+
+.assembly-panel-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+}
+
+.assembly-panel-num {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #c4b5fd;
+}
+
+.assembly-panel-icon {
+  width: 24px;
+  height: 24px;
+  color: #ede9fe;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.assembly-panel.is-active .assembly-panel-icon,
+.assembly-panel:hover .assembly-panel-icon {
+  transform: scale(1.1);
+  color: #ffffff;
+}
+
+.assembly-panel-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.assembly-panel-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #ffffff;
+  margin-bottom: 0.3rem;
+}
+
+.assembly-panel-desc {
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+  padding-right: 0.35rem;
+}
+
+.assembly-panel-vents {
+  margin-top: auto;
+  padding-top: 0.65rem;
+  width: 34px;
+  height: 5px;
+  background: repeating-linear-gradient(115deg, rgba(221, 214, 254, 0.5) 0 3px, transparent 3px 6px);
+  opacity: 0.65;
+}
+
+/* Connecting illuminated pathway extending to the right-side Assembly Cube */
+.assembly-conduit-svg {
+  position: absolute;
+  left: 0;
+  right: -46px;
+  bottom: 0;
+  width: calc(100% + 46px);
+  height: 82px;
+  fill: none;
+  pointer-events: none;
+  z-index: 1;
+  overflow: visible;
+}
+
+.conduit-base {
+  stroke: rgba(167, 139, 250, 0.32);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.25s ease, stroke-width 0.25s ease;
+}
+
+.conduit-base.is-lit {
+  stroke: #e9d5ff;
+  stroke-width: 3;
+}
+
+.conduit-pulse {
+  stroke: #f5f3ff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 14 86;
+  stroke-dashoffset: 100;
+  opacity: 0.78;
+  animation: aboutConduitPulse 3.6s linear infinite;
+}
+
+.conduit-pulse.is-boosted {
+  stroke-width: 3.4;
+  opacity: 1;
+  animation-duration: 1.9s;
+}
+
+.conduit-node {
+  fill: #a78bfa;
+  stroke: #f5f3ff;
+  stroke-width: 1.4;
+  transition: r 0.25s ease, fill 0.25s ease;
+}
+
+.conduit-node.is-lit {
+  fill: #ffffff;
+  r: 5.5;
+}
+
+@keyframes aboutConduitPulse {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+
+.about-cta-row {
+  margin-top: 0.25rem;
+}
+
+.btn-angled {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+  border-radius: 2px;
+  padding-inline: 1.45rem;
+}
+
+/* Right column: Exploded Isometric Assembly Cube */
+.about-cube-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.assembly-cube-shell {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+}
+
+.assembly-cube-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Tilted orbital rings rotated cleanly around the assembly cube */
+.assembly-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.assembly-orbit-outer {
+  width: 86%;
+  aspect-ratio: 1;
+  border: 1.5px solid rgba(221, 214, 254, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.92);
+  border-left-color: rgba(167, 139, 250, 0.65);
+  transform: translate(-50%, -50%) perspective(720px) rotateX(68deg) rotateY(-16deg) rotateZ(0deg);
+  animation: orbitSpinOuter 24s linear infinite;
+}
+
+.assembly-orbit-inner {
+  width: 70%;
+  aspect-ratio: 1;
+  border: 1.2px dashed rgba(196, 181, 253, 0.34);
+  transform: translate(-50%, -50%) perspective(720px) rotateX(70deg) rotateY(14deg) rotateZ(0deg);
+  animation: orbitSpinInner 18s linear infinite reverse;
+}
+
+@keyframes orbitSpinOuter {
+  from { transform: translate(-50%, -50%) perspective(720px) rotateX(68deg) rotateY(-16deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) perspective(720px) rotateX(68deg) rotateY(-16deg) rotateZ(360deg); }
+}
+
+@keyframes orbitSpinInner {
+  from { transform: translate(-50%, -50%) perspective(720px) rotateX(70deg) rotateY(14deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) perspective(720px) rotateX(70deg) rotateY(14deg) rotateZ(360deg); }
+}
+
+.cube-layer {
+  cursor: pointer;
+}
+
+.cube-layer-bob {
+  will-change: transform;
+  animation: cubeFloatBob 3.2s ease-in-out infinite alternate;
+}
+
+.cube-layer-bob--build { animation-delay: 0s; animation-duration: 3.1s; }
+.cube-layer-bob--collaborate { animation-delay: -1.1s; animation-duration: 2.8s; }
+.cube-layer-bob--compete { animation-delay: -2.0s; animation-duration: 3.0s; }
+
+@keyframes cubeFloatBob {
+  0% { transform: translateY(2px); }
+  100% { transform: translateY(-6px); }
+}
+
+.cube-layer polygon {
+  transition: stroke-width 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
+}
+
+.cube-layer.is-lit polygon {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.cube-core-beam {
+  transition: opacity 0.3s ease;
+}
+
+.about-blueprint-frame.stage-build ~ .about-cube-stage .cube-core-beam,
+.about-blueprint-frame.stage-collaborate ~ .about-cube-stage .cube-core-beam,
+.about-blueprint-frame.stage-compete ~ .about-cube-stage .cube-core-beam {
+  opacity: 1;
+}
+
+/* Pause idle animations cleanly when #about scrolls out of viewport */
+.about-section.is-paused .conduit-pulse,
+.about-section.is-paused .assembly-orbit-ring,
+.about-section.is-paused .cube-layer-bob {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-section .conduit-pulse,
+  .about-section .assembly-orbit-ring,
+  .about-section .cube-layer-bob {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 1120px) {
+  .about-section .about-grid {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+  }
+
+  .about-blueprint-frame {
+    padding: 1.65rem 1.45rem 1.85rem;
+  }
+
+  .assembly-conduit-svg {
+    right: 0;
+    width: 100%;
+  }
+
+  .assembly-panel--build { --panel-step: 0px; }
+  .assembly-panel--collaborate { --panel-step: -10px; }
+  .assembly-panel--compete { --panel-step: -20px; }
+
+  .assembly-cube-shell {
+    width: min(100%, 380px);
+  }
+}
+
+@media (max-width: 680px) {
+  .about-blueprint-frame {
+    padding: 1.35rem 1.05rem 1.55rem;
+  }
+
+  .about-assembly-line {
+    padding-bottom: 0.75rem;
+  }
+
+  .about-panels-stepped {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+
+  .assembly-panel {
+    --panel-step: 0px !important;
+    min-height: 0;
+  }
+
+  .assembly-conduit-svg {
+    display: none;
+  }
+
+  .assembly-cube-shell {
+    width: min(100%, 320px);
+  }
+}
