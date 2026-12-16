@@ -217,21 +217,21 @@ export function App() {
       const stacked = window.innerWidth < 1000;
       const sx = (stacked ? selected.left : selected.left + selected.width * .5) - host.left;
       const sy = (stacked ? selected.top + selected.height * .5 : selected.top) - host.top;
-      const px = panel.left - host.left;
       const py = panel.top - host.top;
       const crest = dial.top - host.top + 4;
-      const detailPath = stacked
-        ? `M ${sx} ${sy} H 16 Q 4 ${sy} 4 ${sy + 12} V ${py + 16} Q 4 ${py + 28} 16 ${py + 28} H ${px}`
-        : `M ${sx} ${sy} V ${crest + 10} Q ${sx} ${crest} ${sx + 10} ${crest} H ${px - 22} Q ${px - 12} ${crest} ${px - 12} ${crest + 10} V ${py + 18} Q ${px - 12} ${py + 28} ${px} ${py + 28}`;
-      const endX = to.left - host.left + to.width * (stacked ? .12 : .88);
-      const endY = to.top - host.top + to.height * .42;
-      const gutter = host.width - 4;
-      const modelTop = to.top - host.top;
+      const inputX = to.left - host.left + to.width * .12;
+      const outputX = to.left - host.left + to.width * .88;
+      const modelY = to.top - host.top + to.height * .42;
+      const leftLane = stacked ? 4 : to.left - host.left - 16;
+      const rightLane = host.width - 4;
       const right = panel.right - host.left;
       const panelMid = py + panel.height * .5;
       const d = stacked
-        ? `M ${right} ${panelMid} H ${gutter - 12} Q ${gutter} ${panelMid} ${gutter} ${panelMid + 12} V ${modelTop - 10} Q ${gutter} ${modelTop + 10} ${gutter - 20} ${modelTop + 10} H ${endX + 18} Q ${endX} ${modelTop + 10} ${endX} ${modelTop + 28} V ${endY}`
-        : `M ${right} ${panelMid} H ${gutter - 10} Q ${gutter} ${panelMid} ${gutter} ${panelMid - 10} V ${endY + 10} Q ${gutter} ${endY} ${gutter - 10} ${endY} H ${endX}`;
+        ? `M ${sx} ${sy} H 16 Q 4 ${sy} 4 ${sy + 12} V ${modelY - 12} Q 4 ${modelY} 16 ${modelY} H ${inputX}`
+        : `M ${sx} ${sy} V ${crest + 10} Q ${sx} ${crest} ${sx + 10} ${crest} H ${leftLane - 10} Q ${leftLane} ${crest} ${leftLane} ${crest - 10} V ${modelY + 10} Q ${leftLane} ${modelY} ${leftLane + 10} ${modelY} H ${inputX}`;
+      const detailPath = stacked
+        ? `M ${outputX} ${modelY} H ${rightLane - 10} Q ${rightLane} ${modelY} ${rightLane} ${modelY - 10} V ${panelMid + 10} Q ${rightLane} ${panelMid} ${rightLane - 10} ${panelMid} H ${right}`
+        : `M ${outputX} ${modelY} H ${rightLane - 10} Q ${rightLane} ${modelY} ${rightLane} ${modelY + 10} V ${panelMid - 10} Q ${rightLane} ${panelMid} ${rightLane - 10} ${panelMid} H ${right}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
       detailWire.current?.setAttribute('d', detailPath);
