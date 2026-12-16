@@ -34,6 +34,12 @@ const CONDUIT_NODE_COORDS: Record<StageId, { x: number; y: number; pathToLaunchp
   },
 };
 
+const MOBILE_NODE_Y: Record<StageId, { y: number; pathToLaunchpad: string }> = {
+  build: { y: 68, pathToLaunchpad: 'M 16 68 L 16 426' },
+  collaborate: { y: 204, pathToLaunchpad: 'M 16 204 L 16 426' },
+  compete: { y: 340, pathToLaunchpad: 'M 16 340 L 16 426' },
+};
+
 function PillarIcon({ id, className }: { id: StageId; className?: string }) {
   if (id === 'build') {
     return (
@@ -147,8 +153,8 @@ export function AboutSection() {
       if (frameRef.current) {
         gsap.fromTo(
           frameRef.current,
-          { opacity: 0.15, y: 18 },
-          { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out' },
+          { opacity: 0.2, y: 16 },
+          { opacity: 1, y: 0, duration: 0.54, ease: 'power3.out' },
         );
       }
 
@@ -158,11 +164,11 @@ export function AboutSection() {
 
       gsap.fromTo(
         orderedPanels,
-        { opacity: 0, y: 20 },
+        { opacity: 0, y: 18 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.48,
+          duration: 0.45,
           stagger: 0.08,
           ease: 'power2.out',
           delay: 0.08,
@@ -172,13 +178,13 @@ export function AboutSection() {
       if (rocketWrapRef.current) {
         gsap.fromTo(
           rocketWrapRef.current,
-          { y: 24, opacity: 0.25 },
+          { y: 20, opacity: 0.25 },
           {
             y: 0,
             opacity: 1,
-            duration: 0.68,
+            duration: 0.62,
             ease: 'power3.out',
-            delay: 0.12,
+            delay: 0.1,
           },
         );
       }
@@ -189,14 +195,14 @@ export function AboutSection() {
 
       gsap.fromTo(
         orderedPlates,
-        { scale: 0.88, opacity: 0 },
+        { scale: 0.9, opacity: 0 },
         {
           scale: 1,
           opacity: 1,
-          duration: 0.52,
-          stagger: 0.09,
+          duration: 0.48,
+          stagger: 0.08,
           ease: 'power2.out',
-          delay: 0.18,
+          delay: 0.16,
         },
       );
     }, sectionRef);
@@ -220,6 +226,7 @@ export function AboutSection() {
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
           <div ref={frameRef} className="about-hex-enclosure">
+            {/* Desktop Clean Architectural Chamfer Frame (non-scaling uniform border) */}
             <svg
               className="about-hex-frame-svg"
               viewBox="0 0 860 660"
@@ -228,44 +235,39 @@ export function AboutSection() {
             >
               <defs>
                 <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1b1433" stopOpacity="0.88" />
-                  <stop offset="52%" stopColor="#130d27" stopOpacity="0.82" />
-                  <stop offset="100%" stopColor="#1b1236" stopOpacity="0.90" />
+                  <stop offset="0%" stopColor="#1b1433" stopOpacity="0.82" />
+                  <stop offset="52%" stopColor="#130d27" stopOpacity="0.76" />
+                  <stop offset="100%" stopColor="#1b1236" stopOpacity="0.86" />
                 </linearGradient>
                 <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f0e8ff" stopOpacity="0.96" />
-                  <stop offset="32%" stopColor="#b597ff" stopOpacity="0.78" />
-                  <stop offset="68%" stopColor="#9474ff" stopOpacity="0.55" />
-                  <stop offset="100%" stopColor="#efe9ff" stopOpacity="0.95" />
-                </linearGradient>
-                <linearGradient id="hexTopTab" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#9d7eff" stopOpacity="0.24" />
-                  <stop offset="50%" stopColor="#e6daff" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#9d7eff" stopOpacity="0.24" />
+                  <stop offset="0%" stopColor="#f0e8ff" stopOpacity="0.9" />
+                  <stop offset="50%" stopColor="#b597ff" stopOpacity="0.56" />
+                  <stop offset="100%" stopColor="#efe9ff" stopOpacity="0.88" />
                 </linearGradient>
               </defs>
 
               <polygon
-                points="38,24 132,24 150,8 308,8 326,24 812,24 848,74 848,586 812,636 530,636 512,648 340,648 322,636 46,636 12,588 12,72"
+                points="38,24 132,24 150,10 308,10 326,24 812,24 846,72 846,588 812,636 530,636 512,648 340,648 322,636 46,636 14,588 14,72"
                 fill="url(#hexFrameFill)"
                 stroke="url(#hexFrameBorder)"
-                strokeWidth="1.9"
+                strokeWidth="1.6"
+                vectorEffect="non-scaling-stroke"
               />
 
-              <polygon
-                points="46,34 806,34 838,78 838,582 806,626 52,626 22,584 22,76"
+              <path
+                d="M 14 114 L 14 72 L 38 24 L 92 24"
                 fill="none"
-                stroke="#d6c5ff"
-                strokeOpacity="0.22"
-                strokeWidth="1"
+                stroke="#ffffff"
+                strokeWidth="2.4"
+                vectorEffect="non-scaling-stroke"
               />
-
-              <path d="M 12 118 L 12 72 L 38 24 L 96 24" fill="none" stroke="#ffffff" strokeWidth="2.8" />
-              <path d="M 762 24 L 812 24 L 848 74 L 848 126" fill="none" stroke="#f0e6ff" strokeWidth="2.6" />
-              <path d="M 12 544 L 12 588 L 46 636 L 98 636" fill="none" stroke="#dfd0ff" strokeWidth="2.6" />
-              <path d="M 764 636 L 812 636 L 848 586 L 848 538" fill="none" stroke="#ffffff" strokeWidth="2.8" />
-
-              <rect x="164" y="13" width="132" height="5" rx="2.5" fill="url(#hexTopTab)" />
+              <path
+                d="M 764 636 L 812 636 L 846 588 L 846 540"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="2.4"
+                vectorEffect="non-scaling-stroke"
+              />
             </svg>
 
             <div className="about-hex-inner">
@@ -288,6 +290,61 @@ export function AboutSection() {
               </p>
 
               <div className="about-assembly-line">
+                {/* Mobile Vertical Conduit Rail (always visible alongside cards on <= 680px) */}
+                <svg
+                  className="mobile-conduit-svg"
+                  viewBox="0 0 32 436"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d="M 16 44 L 16 426" className="conduit-rail-bg" />
+                  <path d="M 16 44 L 16 426" className="conduit-rail-idle" />
+
+                  {activeStage && (
+                    <>
+                      <path
+                        key={`m-glow-${activeStage}`}
+                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
+                        className="conduit-forward-glow"
+                      />
+                      <path
+                        key={`m-core-${activeStage}`}
+                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
+                        className="conduit-forward-core"
+                      />
+                      <path
+                        key={`m-pulse-${activeStage}`}
+                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
+                        className="conduit-forward-pulse"
+                      />
+                    </>
+                  )}
+
+                  {ABOUT_PILLARS.map((pillar) => {
+                    const node = MOBILE_NODE_Y[pillar.id];
+                    const isSource = activeStage === pillar.id;
+                    const isLit =
+                      activeStage !== null &&
+                      STAGE_ORDER[pillar.id] >= STAGE_ORDER[activeStage];
+
+                    return (
+                      <g
+                        key={pillar.id}
+                        className={`conduit-node ${isSource ? 'is-source' : ''} ${
+                          isLit ? 'is-lit' : ''
+                        }`}
+                      >
+                        <line x1="16" y1={node.y} x2="31" y2={node.y} className="conduit-drop-stem" />
+                        <circle cx="16" cy={node.y} r="7.5" className="conduit-node-halo" />
+                        <circle cx="16" cy={node.y} r="3.6" className="conduit-node-core" />
+                      </g>
+                    );
+                  })}
+
+                  <path d="M 9 416 L 16 428 L 23 416" className="conduit-arrow-head" />
+                </svg>
+
                 <div className="about-panels-stepped" role="list" aria-label="Hackathon stages">
                   {ABOUT_PILLARS.map((pillar) => {
                     const isActive = activeStage === pillar.id;
@@ -314,31 +371,36 @@ export function AboutSection() {
                         onBlur={() => setHoveredStage(null)}
                         onClick={() => handleToggleSelect(pillar.id)}
                       >
+                        {/* Layered 2-Polygon Tab (complete stroke along every angled side) */}
                         <div className="crystal-card-tab">
-                          <span className="crystal-card-tab-icon">
-                            <PillarIcon id={pillar.id} className="pillar-icon-svg" />
+                          <span className="crystal-card-tab-fill">
+                            <span className="crystal-card-tab-icon">
+                              <PillarIcon id={pillar.id} className="pillar-icon-svg" />
+                            </span>
+                            <span className="crystal-card-index">{indexCode}</span>
                           </span>
-                          <span className="crystal-card-index">{indexCode}</span>
                         </div>
 
+                        {/* Layered 2-Polygon Body (complete stroke along all 6 sides) */}
                         <div className="crystal-card-body">
-                          <span className="crystal-card-edge-light" aria-hidden="true" />
-                          <h3 className="crystal-card-title">{pillar.title}</h3>
-                          <p className="crystal-card-copy">{pillar.description}</p>
-                        </div>
-
-                        <div className="crystal-card-ice-bars" aria-hidden="true">
-                          <span />
-                          <span />
-                          <span />
-                          <span />
-                          <span />
+                          <div className="crystal-card-fill">
+                            <span className="crystal-card-edge-light" aria-hidden="true" />
+                            <h3 className="crystal-card-title">{pillar.title}</h3>
+                            <p className="crystal-card-copy">{pillar.description}</p>
+                            <div className="crystal-card-ice-bars" aria-hidden="true">
+                              <span />
+                              <span />
+                              <span />
+                              <span />
+                            </div>
+                          </div>
                         </div>
                       </button>
                     );
                   })}
                 </div>
 
+                {/* Desktop Forward-Only Conduit Wire */}
                 <svg
                   className="forward-conduit-svg"
                   viewBox="0 0 800 144"
@@ -421,16 +483,18 @@ export function AboutSection() {
               </div>
 
               <div className="section-cta-row about-cta-row">
-                <a href="#brochure" className="btn-angled">
-                  <span>Explore SSN HACKS</span>
-                  <span className="btn-angled-arrow" aria-hidden="true">
-                    ↗
+                <a href="#brochure" className="btn-chamfer btn-chamfer--lavender">
+                  <span className="btn-chamfer-fill">
+                    <span>Explore SSN HACKS</span>
+                    <span className="btn-angled-arrow" aria-hidden="true">
+                      ↗
+                    </span>
                   </span>
                 </a>
                 <span className="about-sync-hint">
                   {activeStage
                     ? `Stage ${STAGE_INDEX_LABEL[activeStage]} illuminated on launch orbit`
-                    : 'Hover or tap any block to route power to orbit'}
+                    : 'Tap or hover any block to route power to orbit'}
                 </span>
               </div>
             </div>
@@ -508,11 +572,11 @@ export function AboutSection() {
 
                 {/* Launchpad Pedestal */}
                 <g className="rocket-launchpad-base">
-                  <ellipse cx="230" cy="462" rx="170" ry="34" stroke="#a68dff" strokeOpacity="0.28" strokeWidth="1.2" />
-                  <ellipse cx="230" cy="462" rx="138" ry="26" stroke="#c3e7ff" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="18 8 6 8" />
+                  <ellipse cx="230" cy="462" rx="166" ry="32" stroke="#a68dff" strokeOpacity="0.28" strokeWidth="1.2" />
+                  <ellipse cx="230" cy="462" rx="134" ry="24" stroke="#c3e7ff" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="18 8 6 8" />
 
                   <path
-                    d="M 102 454 L 112 434 L 348 434 L 358 454 C 358 474 301 486 230 486 C 159 486 102 474 102 454 Z"
+                    d="M 104 454 L 114 434 L 346 434 L 356 454 C 356 474 300 486 230 486 C 160 486 104 474 104 454 Z"
                     fill="url(#padRimMetallic)"
                     stroke="#cbb7ff"
                     strokeOpacity="0.55"
@@ -522,8 +586,8 @@ export function AboutSection() {
                   <ellipse
                     cx="230"
                     cy="434"
-                    rx="118"
-                    ry="24"
+                    rx="116"
+                    ry="23"
                     fill="url(#padDeckTop)"
                     stroke="#ede4ff"
                     strokeOpacity="0.65"
@@ -532,8 +596,8 @@ export function AboutSection() {
                   <ellipse
                     cx="230"
                     cy="434"
-                    rx="84"
-                    ry="16"
+                    rx="82"
+                    ry="15"
                     fill="#1d103c"
                     stroke="#c2abff"
                     strokeOpacity="0.72"
@@ -542,20 +606,18 @@ export function AboutSection() {
                   <ellipse
                     cx="230"
                     cy="434"
-                    rx="48"
-                    ry="9.5"
+                    rx="46"
+                    ry="9"
                     fill="#88cfff"
                     fillOpacity="0.28"
                     stroke="#e7f5ff"
                     strokeWidth="1.5"
                   />
 
-                  {/* Illuminated perimeter cyan thruster vents on pad */}
                   <rect x="196" y="467" width="68" height="4" rx="2" fill="#a2e6ff" />
                   <rect x="150" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
                   <rect x="286" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
 
-                  {/* Vertical launchpad circuit traces feeding the rocket plume */}
                   <g className="launchpad-circuit-traces">
                     <path d="M 164 434 L 164 388 L 182 370" />
                     <path d="M 192 430 L 192 362" />
@@ -568,16 +630,15 @@ export function AboutSection() {
                   </g>
                 </g>
 
-                {/* Rocket Thruster Exhaust Plume (pulsing vertically with CSS idle) */}
+                {/* Rocket Thruster Exhaust Plume */}
                 <g className="rocket-thruster-plume">
                   <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
                   <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
                   <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
                 </g>
 
-                {/* Faceted Launching Rocket (floats inside CSS hover rig) */}
+                {/* Faceted Launching Rocket */}
                 <g className="rocket-vessel-float">
-                  {/* Left & Right Swept Stabilizer Fins */}
                   <polygon
                     points="182,216 140,282 152,306 184,266"
                     fill="url(#finLeft)"
@@ -592,7 +653,6 @@ export function AboutSection() {
                     strokeOpacity="0.7"
                     strokeWidth="1.2"
                   />
-                  {/* Center Vertical Stabilizer Spine Fin */}
                   <polygon
                     points="230,240 218,304 242,304"
                     fill="#9b7cf0"
@@ -601,7 +661,6 @@ export function AboutSection() {
                     strokeWidth="1.1"
                   />
 
-                  {/* Nozzle Collar & Thruster Bell */}
                   <polygon
                     points="198,288 262,288 256,304 204,304"
                     fill="#321f5e"
@@ -617,7 +676,6 @@ export function AboutSection() {
                     strokeWidth="1.2"
                   />
 
-                  {/* Faceted Fuselage Left & Right Faces */}
                   <polygon
                     points="230,52 178,128 176,256 202,290 230,290"
                     fill="url(#hullSilverLeft)"
@@ -633,7 +691,6 @@ export function AboutSection() {
                     strokeWidth="1.2"
                   />
 
-                  {/* Nose Cone Facets */}
                   <polygon
                     points="230,26 192,102 230,118"
                     fill="url(#noseCap)"
@@ -649,7 +706,6 @@ export function AboutSection() {
                     strokeWidth="1.3"
                   />
 
-                  {/* Central Hexagonal Viewing Core Window */}
                   <polygon
                     points="230,126 262,150 262,212 230,234 198,212 198,150"
                     fill="url(#hullCoreChamber)"
@@ -664,7 +720,6 @@ export function AboutSection() {
                     strokeWidth="1.1"
                   />
 
-                  {/* Sharp </> Emblem inside Rocket Window */}
                   <path
                     d="M 222 169 L 212 180 L 222 191 M 238 169 L 248 180 L 238 191 M 233 165 L 227 195"
                     stroke="#ffffff"
@@ -673,7 +728,6 @@ export function AboutSection() {
                     strokeLinejoin="round"
                   />
 
-                  {/* Micro Hull Panel Seams & Circuit Details */}
                   <line x1="202" y1="248" x2="220" y2="248" stroke="#c3e7ff" strokeWidth="2" />
                   <line x1="240" y1="248" x2="258" y2="248" stroke="#e4d6ff" strokeWidth="2" />
                   <line x1="230" y1="26" x2="230" y2="126" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.1" />
@@ -681,7 +735,7 @@ export function AboutSection() {
               </svg>
             </div>
 
-            {/* Three Revolving Synchronized Pillar Plates Orbiting Beneath & Around the Rocket */}
+            {/* Three Synchronized Pillar Plates (orbit cleanly clear on desktop, dock cleanly below on mobile) */}
             <div className="rocket-plates-orbit" aria-label="Orbiting hackathon pillar plates">
               {ABOUT_PILLARS.map((pillar) => {
                 const isActive = activeStage === pillar.id;
@@ -706,13 +760,16 @@ export function AboutSection() {
                     onBlur={() => setHoveredStage(null)}
                     onClick={() => handleToggleSelect(pillar.id)}
                   >
-                    <span className="orbit-plate-rim" aria-hidden="true" />
-                    <span className="orbit-plate-icon">
-                      <PillarIcon id={pillar.id} className="orbit-plate-svg" />
-                    </span>
-                    <span className="orbit-plate-meta">
-                      <span className="orbit-plate-num">{indexCode}</span>
-                      <span className="orbit-plate-name">{pillar.title}</span>
+                    <span className="orbit-plate-fill">
+                      <span className="orbit-plate-icon">
+                        <span className="orbit-plate-icon-fill">
+                          <PillarIcon id={pillar.id} className="orbit-plate-svg" />
+                        </span>
+                      </span>
+                      <span className="orbit-plate-meta">
+                        <span className="orbit-plate-num">{indexCode}</span>
+                        <span className="orbit-plate-name">{pillar.title}</span>
+                      </span>
                     </span>
                   </button>
                 );
