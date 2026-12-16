@@ -2,104 +2,125 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ABOUT_PILLARS } from '../content/event';
 
-type StageId = 'build' | 'collaborate' | 'compete';
+type StageId = (typeof ABOUT_PILLARS)[number]['id'];
 
-const STAGE_ORDER: StageId[] = ['build', 'collaborate', 'compete'];
+const STAGE_ORDER: Record<StageId, number> = {
+  build: 0,
+  collaborate: 1,
+  compete: 2,
+};
 
-function PillarIcon({ id }: { id: StageId }) {
+const STAGE_INDEX_LABEL: Record<StageId, string> = {
+  build: '01',
+  collaborate: '02',
+  compete: '03',
+};
+
+const CONDUIT_NODE_COORDS: Record<StageId, { x: number; y: number; pathToLaunchpad: string }> = {
+  build: {
+    x: 116,
+    y: 122,
+    pathToLaunchpad: 'M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50',
+  },
+  collaborate: {
+    x: 362,
+    y: 102,
+    pathToLaunchpad: 'M 362 102 L 496 102 L 530 80 L 728 80 L 800 50',
+  },
+  compete: {
+    x: 604,
+    y: 80,
+    pathToLaunchpad: 'M 604 80 L 728 80 L 800 50',
+  },
+};
+
+function PillarIcon({ id, className }: { id: StageId; className?: string }) {
   if (id === 'build') {
     return (
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <polyline points="10 8 4 14 10 20" />
-        <polyline points="18 8 24 14 18 20" />
-        <line x1="16" y1="6" x2="12" y2="22" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+      >
+        <path d="M8.5 7 3.5 12l5 5" />
+        <path d="M15.5 7l5 5-5 5" />
+        <path d="M13.5 5 10.5 19" />
       </svg>
     );
   }
+
   if (id === 'collaborate') {
     return (
-      <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <circle cx="14" cy="9.5" r="3" />
-        <path d="M8.5 21.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5" />
-        <circle cx="6.2" cy="12" r="2.2" />
-        <path d="M2.5 21.5c0-2.1 1.6-3.7 3.7-3.7" />
-        <circle cx="21.8" cy="12" r="2.2" />
-        <path d="M25.5 21.5c0-2.1-1.6-3.7-3.7-3.7" />
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.95"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={className}
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="8" r="2.6" />
+        <path d="M7.6 18.5c0-2.4 1.95-4.1 4.4-4.1s4.4 1.7 4.4 4.1" />
+        <circle cx="5.7" cy="10.2" r="2" />
+        <path d="M2.6 18.5c0-1.7 1.3-3 3.1-3" />
+        <circle cx="18.3" cy="10.2" r="2" />
+        <path d="M21.4 18.5c0-1.7-1.3-3-3.1-3" />
       </svg>
     );
   }
+
   return (
-    <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M9 5h10v6.5a5 5 0 0 1-10 0V5Z" />
-      <path d="M9 7H5.5a2 2 0 0 0 0 4H9" />
-      <path d="M19 7h3.5a2 2 0 0 1 0 4H19" />
-      <path d="M14 16.5V21" />
-      <path d="M9.5 22.5h9" />
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.95"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7 4.5h10v4.8a5 5 0 0 1-10 0Z" />
+      <path d="M7 6.3H4.6a1.9 1.9 0 0 0-1.9 1.9c0 1.85 1.35 3.1 3.7 3.2" />
+      <path d="M17 6.3h2.4a1.9 1.9 0 0 1 1.9 1.9c0 1.85-1.35 3.1-3.7 3.2" />
+      <path d="M12 14.3v4.2" />
+      <path d="M8.5 19.5h7" />
     </svg>
   );
 }
 
-/**
- * Isometric symbol lying flat in perspective on each translucent ice slab.
- */
-function IsoLayerGlyph({ id }: { id: StageId }) {
-  if (id === 'build') {
-    return (
-      <g transform="scale(1.22, 0.64) rotate(-45)" stroke="#ffffff" strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="-7,-9 -16,0 -7,9" />
-        <polyline points="7,-9 16,0 7,9" />
-        <line x1="3" y1="-11" x2="-3" y2="11" />
-      </g>
-    );
-  }
-  if (id === 'collaborate') {
-    return (
-      <g transform="scale(1.2, 0.64) rotate(-45)" stroke="#ffffff" strokeWidth="2.3" fill="none" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="0" cy="-7" r="4" />
-        <path d="M-8,8 C-8,2 8,2 8,8" />
-        <circle cx="-11" cy="-2" r="2.8" />
-        <path d="M-16,9 C-16,5 -12,4 -10,4" />
-        <circle cx="11" cy="-2" r="2.8" />
-        <path d="M16,9 C16,5 12,4 10,4" />
-      </g>
-    );
-  }
-  return (
-    <g transform="scale(1.22, 0.64) rotate(-45)" stroke="#ffffff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M-8,-10 H8 V-1 C8,4 4.5,7 0,7 C-4.5,7 -8,4 -8,-1 Z" />
-      <path d="M-8,-8 H-13 C-13,-3 -10,-2 -8,-2" />
-      <path d="M8,-8 H13 C13,-3 10,-2 8,-2" />
-      <line x1="0" y1="7" x2="0" y2="13" />
-      <line x1="-6" y1="13" x2="6" y2="13" />
-    </g>
-  );
-}
-
-/**
- * 02 — About Section: "The Impossible Assembly"
- * Frosted-ice slanted blocks, glowing plasma current wire, and thick translucent
- * isometric assembly slabs anchored over a ribbed metallic pedestal.
- */
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const layerRefs = useRef<Record<StageId, SVGGElement | null>>({
-    build: null,
-    collaborate: null,
-    compete: null,
-  });
+  const frameRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
     compete: null,
   });
+  const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
+    build: null,
+    collaborate: null,
+    compete: null,
+  });
+  const rocketWrapRef = useRef<HTMLDivElement>(null);
 
+  const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
+  const [selectedStage, setSelectedStage] = useState<StageId | null>(null);
   const [inView, setInView] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
-  const [activeStage, setActiveStage] = useState<StageId | null>(null);
+
+  const activeStage = hoveredStage ?? selectedStage;
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
+    const node = sectionRef.current;
+    if (!node) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -111,444 +132,592 @@ export function AboutSection() {
       },
       { threshold: 0.12 },
     );
-    observer.observe(el);
+
+    observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
-  // Entrance: reveal heading + slide slanted ice blocks sequentially + assemble->explode cube
   useEffect(() => {
-    if (!hasEntered) return;
+    if (!hasEntered || !sectionRef.current) return;
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const panels = STAGE_ORDER.map((id) => panelRefs.current[id]).filter(Boolean);
-    const buildLayer = layerRefs.current.build;
-    const collabLayer = layerRefs.current.collaborate;
-    const competeLayer = layerRefs.current.compete;
-
-    if (reducedMotion || !buildLayer || !collabLayer || !competeLayer) {
-      return;
-    }
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return;
 
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
+      if (frameRef.current) {
+        gsap.fromTo(
+          frameRef.current,
+          { opacity: 0.15, y: 18 },
+          { opacity: 1, y: 0, duration: 0.56, ease: 'power3.out' },
+        );
+      }
 
-      tl.fromTo(
-        '.about-heading-reveal',
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power2.out' },
-        0,
-      ).fromTo(
-        panels,
-        { opacity: 0, x: -20, y: 14 },
-        { opacity: 1, x: 0, y: 0, duration: 0.5, stagger: 0.1, ease: 'power3.out' },
-        0.12,
+      const orderedPanels = ABOUT_PILLARS.map((pillar) => panelRefs.current[pillar.id]).filter(
+        (el): el is HTMLButtonElement => Boolean(el),
       );
 
-      gsap.set(buildLayer, { y: -56, opacity: 0, scale: 0.94, transformOrigin: '230px 318px' });
-      gsap.set(collabLayer, { y: 0, opacity: 0, scale: 0.94, transformOrigin: '230px 218px' });
-      gsap.set(competeLayer, { y: 56, opacity: 0, scale: 0.94, transformOrigin: '230px 116px' });
+      gsap.fromTo(
+        orderedPanels,
+        { opacity: 0, y: 20 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.48,
+          stagger: 0.08,
+          ease: 'power2.out',
+          delay: 0.08,
+        },
+      );
 
-      tl.to(
-        [buildLayer, collabLayer, competeLayer],
-        { opacity: 1, scale: 1, duration: 0.42, ease: 'power2.out' },
-        0.16,
-      )
-        .to(buildLayer, { y: 0, duration: 0.8, ease: 'power3.out' }, 0.66)
-        .to(collabLayer, { y: 0, duration: 0.8, ease: 'power3.out' }, 0.66)
-        .to(competeLayer, { y: 0, duration: 0.8, ease: 'power3.out' }, 0.66);
+      if (rocketWrapRef.current) {
+        gsap.fromTo(
+          rocketWrapRef.current,
+          { y: 24, opacity: 0.25 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.68,
+            ease: 'power3.out',
+            delay: 0.12,
+          },
+        );
+      }
+
+      const orderedPlates = ABOUT_PILLARS.map((pillar) => plateRefs.current[pillar.id]).filter(
+        (el): el is HTMLButtonElement => Boolean(el),
+      );
+
+      gsap.fromTo(
+        orderedPlates,
+        { scale: 0.88, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.52,
+          stagger: 0.09,
+          ease: 'power2.out',
+          delay: 0.18,
+        },
+      );
     }, sectionRef);
 
     return () => ctx.revert();
   }, [hasEntered]);
 
-  // Synchronized hover/tap elevation for active ice slab
-  useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const liftMap: Record<StageId, number> = {
-      build: activeStage === 'build' ? -10 : 0,
-      collaborate: activeStage === 'collaborate' ? -11 : 0,
-      compete: activeStage === 'compete' ? -12 : 0,
-    };
-
-    STAGE_ORDER.forEach((id) => {
-      const layer = layerRefs.current[id];
-      if (!layer) return;
-      if (reducedMotion) {
-        gsap.set(layer, { y: liftMap[id] });
-      } else {
-        gsap.to(layer, {
-          y: liftMap[id],
-          duration: 0.32,
-          ease: 'power2.out',
-          overwrite: 'auto',
-        });
-      }
-    });
-  }, [activeStage]);
-
-  const handleSelectToggle = (id: StageId) => {
-    setActiveStage((prev) => (prev === id ? null : id));
+  const handleToggleSelect = (id: StageId) => {
+    setSelectedStage((current) => (current === id ? null : id));
   };
 
   return (
     <section
       id="about"
       ref={sectionRef}
-      className={`section about-section ${inView ? 'is-in-view' : 'is-paused'}`}
+      className={`content-section about-section ${inView ? 'is-in-view' : 'is-paused'} ${
+        hasEntered ? 'has-entered' : ''
+      } ${activeStage ? `stage-${activeStage}-active` : ''}`}
+      aria-labelledby="about-heading"
     >
       <div className="section-grid about-grid">
-        {/* Left column: Clean editorial typography + 3 slanted frosted-ice blocks + glowing current wire */}
-        <div className={`section-content about-content-col ${activeStage ? `stage-${activeStage}` : ''}`}>
-          <div className="section-eyebrow eyebrow-lavender about-heading-reveal">
-            <span className="eyebrow-line" aria-hidden="true" />
-            About the Impossible.
+        <div className="section-content about-content-col">
+          <div ref={frameRef} className="about-hex-enclosure">
+            <svg
+              className="about-hex-frame-svg"
+              viewBox="0 0 860 660"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#1b1433" stopOpacity="0.88" />
+                  <stop offset="52%" stopColor="#130d27" stopOpacity="0.82" />
+                  <stop offset="100%" stopColor="#1b1236" stopOpacity="0.90" />
+                </linearGradient>
+                <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#f0e8ff" stopOpacity="0.96" />
+                  <stop offset="32%" stopColor="#b597ff" stopOpacity="0.78" />
+                  <stop offset="68%" stopColor="#9474ff" stopOpacity="0.55" />
+                  <stop offset="100%" stopColor="#efe9ff" stopOpacity="0.95" />
+                </linearGradient>
+                <linearGradient id="hexTopTab" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#9d7eff" stopOpacity="0.24" />
+                  <stop offset="50%" stopColor="#e6daff" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#9d7eff" stopOpacity="0.24" />
+                </linearGradient>
+              </defs>
+
+              <polygon
+                points="38,24 132,24 150,8 308,8 326,24 812,24 848,74 848,586 812,636 530,636 512,648 340,648 322,636 46,636 12,588 12,72"
+                fill="url(#hexFrameFill)"
+                stroke="url(#hexFrameBorder)"
+                strokeWidth="1.9"
+              />
+
+              <polygon
+                points="46,34 806,34 838,78 838,582 806,626 52,626 22,584 22,76"
+                fill="none"
+                stroke="#d6c5ff"
+                strokeOpacity="0.22"
+                strokeWidth="1"
+              />
+
+              <path d="M 12 118 L 12 72 L 38 24 L 96 24" fill="none" stroke="#ffffff" strokeWidth="2.8" />
+              <path d="M 762 24 L 812 24 L 848 74 L 848 126" fill="none" stroke="#f0e6ff" strokeWidth="2.6" />
+              <path d="M 12 544 L 12 588 L 46 636 L 98 636" fill="none" stroke="#dfd0ff" strokeWidth="2.6" />
+              <path d="M 764 636 L 812 636 L 848 586 L 848 538" fill="none" stroke="#ffffff" strokeWidth="2.8" />
+
+              <rect x="164" y="13" width="132" height="5" rx="2.5" fill="url(#hexTopTab)" />
+            </svg>
+
+            <div className="about-hex-inner">
+              <div className="about-kicker-row">
+                <span className="section-eyebrow">ABOUT THE IMPOSSIBLE.</span>
+                <span className="about-hex-telemetry" aria-hidden="true">
+                  SSN // LAUNCH BAY 01
+                </span>
+              </div>
+
+              <h2 id="about-heading" className="section-title">
+                A platform to develop, build and ship{' '}
+                <span className="text-accent">bold ideas.</span>
+              </h2>
+
+              <p className="section-lead about-lead">
+                SSN HACKS is the flagship hackathon of SSN College of Engineering — a 24-hour
+                launchbay for builders, designers and problem-solvers to turn concepts into live
+                products.
+              </p>
+
+              <div className="about-assembly-line">
+                <div className="about-panels-stepped" role="list" aria-label="Hackathon stages">
+                  {ABOUT_PILLARS.map((pillar) => {
+                    const isActive = activeStage === pillar.id;
+                    const stepIndex = STAGE_ORDER[pillar.id];
+                    const indexCode = STAGE_INDEX_LABEL[pillar.id];
+
+                    return (
+                      <button
+                        key={pillar.id}
+                        ref={(el) => {
+                          panelRefs.current[pillar.id] = el;
+                        }}
+                        type="button"
+                        role="listitem"
+                        aria-pressed={selectedStage === pillar.id}
+                        data-stage={pillar.id}
+                        style={{ '--step-index': stepIndex } as React.CSSProperties}
+                        className={`crystal-card-btn crystal-card-btn--${pillar.id} ${
+                          isActive ? 'is-active' : ''
+                        }`}
+                        onMouseEnter={() => setHoveredStage(pillar.id)}
+                        onMouseLeave={() => setHoveredStage(null)}
+                        onFocus={() => setHoveredStage(pillar.id)}
+                        onBlur={() => setHoveredStage(null)}
+                        onClick={() => handleToggleSelect(pillar.id)}
+                      >
+                        <div className="crystal-card-tab">
+                          <span className="crystal-card-tab-icon">
+                            <PillarIcon id={pillar.id} className="pillar-icon-svg" />
+                          </span>
+                          <span className="crystal-card-index">{indexCode}</span>
+                        </div>
+
+                        <div className="crystal-card-body">
+                          <span className="crystal-card-edge-light" aria-hidden="true" />
+                          <h3 className="crystal-card-title">{pillar.title}</h3>
+                          <p className="crystal-card-copy">{pillar.description}</p>
+                        </div>
+
+                        <div className="crystal-card-ice-bars" aria-hidden="true">
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                          <span />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <svg
+                  className="forward-conduit-svg"
+                  viewBox="0 0 800 144"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="forwardWireBase" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#9d7eff" stopOpacity="0.34" />
+                      <stop offset="60%" stopColor="#c7b2ff" stopOpacity="0.58" />
+                      <stop offset="100%" stopColor="#e5f0ff" stopOpacity="0.88" />
+                    </linearGradient>
+                    <linearGradient id="forwardWireActive" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#ffffff" />
+                      <stop offset="32%" stopColor="#d8bfff" />
+                      <stop offset="100%" stopColor="#9be2ff" />
+                    </linearGradient>
+                  </defs>
+
+                  <path
+                    d="M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50"
+                    className="conduit-rail-bg"
+                  />
+
+                  <path
+                    d="M 116 122 L 258 122 L 292 102 L 496 102 L 530 80 L 728 80 L 800 50"
+                    className="conduit-rail-idle"
+                  />
+
+                  {activeStage && (
+                    <>
+                      <path
+                        key={`glow-${activeStage}`}
+                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
+                        className="conduit-forward-glow"
+                      />
+                      <path
+                        key={`core-${activeStage}`}
+                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
+                        className="conduit-forward-core"
+                      />
+                      <path
+                        key={`pulse-${activeStage}`}
+                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
+                        className="conduit-forward-pulse"
+                      />
+                    </>
+                  )}
+
+                  {ABOUT_PILLARS.map((pillar) => {
+                    const node = CONDUIT_NODE_COORDS[pillar.id];
+                    const isNodeActive = activeStage === pillar.id;
+                    const isDownstream =
+                      activeStage !== null &&
+                      STAGE_ORDER[pillar.id] >= STAGE_ORDER[activeStage];
+
+                    return (
+                      <g
+                        key={pillar.id}
+                        className={`conduit-node ${isNodeActive ? 'is-source' : ''} ${
+                          isDownstream ? 'is-lit' : ''
+                        }`}
+                      >
+                        <line
+                          x1={node.x}
+                          y1={node.y - 24}
+                          x2={node.x}
+                          y2={node.y}
+                          className="conduit-drop-stem"
+                        />
+                        <circle cx={node.x} cy={node.y} r="9.5" className="conduit-node-halo" />
+                        <circle cx={node.x} cy={node.y} r="4.2" className="conduit-node-core" />
+                      </g>
+                    );
+                  })}
+
+                  <path d="M 784 60 L 800 50 L 786 38" className="conduit-arrow-head" />
+                </svg>
+              </div>
+
+              <div className="section-cta-row about-cta-row">
+                <a href="#brochure" className="btn-angled">
+                  <span>Explore SSN HACKS</span>
+                  <span className="btn-angled-arrow" aria-hidden="true">
+                    ↗
+                  </span>
+                </a>
+                <span className="about-sync-hint">
+                  {activeStage
+                    ? `Stage ${STAGE_INDEX_LABEL[activeStage]} illuminated on launch orbit`
+                    : 'Hover or tap any block to route power to orbit'}
+                </span>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <h2 className="section-title about-heading-reveal">
-            A platform to develop,
-            <br />
-            build and ship <span className="accent-lavender">bold ideas.</span>
-          </h2>
+        <div className="section-visual about-rocket-stage">
+          <div className="rocket-scene-shell">
+            <div className="rocket-orbital-halo" aria-hidden="true">
+              <span className="rocket-orbit-track" />
+              <span className="rocket-orbit-sweep" />
+            </div>
 
-          <p className="about-lead about-heading-reveal">
-            SSN HACKS is the flagship hackathon of SSN College of
-            Engineering — a 24-hour platform for builders, designers and
-            problem-solvers to push the boundaries of what&apos;s possible.
-          </p>
+            <div className="rocket-svg-rig" ref={rocketWrapRef}>
+              <svg
+                className="rocket-launch-svg"
+                viewBox="0 0 460 540"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="SSN HACKS Launching Rocket Assembly"
+              >
+                <defs>
+                  <linearGradient id="hullSilverLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="48%" stopColor="#dad2ff" />
+                    <stop offset="100%" stopColor="#8f78cc" />
+                  </linearGradient>
+                  <linearGradient id="hullSilverRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#d4c6ff" />
+                    <stop offset="55%" stopColor="#6f53b5" />
+                    <stop offset="100%" stopColor="#2a1a52" />
+                  </linearGradient>
+                  <linearGradient id="hullCoreChamber" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#5b3ea8" />
+                    <stop offset="50%" stopColor="#23144a" />
+                    <stop offset="100%" stopColor="#462887" />
+                  </linearGradient>
+                  <linearGradient id="noseCap" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="65%" stopColor="#cdbaff" />
+                    <stop offset="100%" stopColor="#6a4bb8" />
+                  </linearGradient>
+                  <linearGradient id="finLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#ede4ff" />
+                    <stop offset="100%" stopColor="#7559ba" />
+                  </linearGradient>
+                  <linearGradient id="finRight" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#9c80eb" />
+                    <stop offset="100%" stopColor="#2e1c59" />
+                  </linearGradient>
+                  <linearGradient id="plumeCore" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="30%" stopColor="#cce8ff" />
+                    <stop offset="72%" stopColor="#b088ff" stopOpacity="0.88" />
+                    <stop offset="100%" stopColor="#8d68ff" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="plumeBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stopColor="#98d8ff" stopOpacity="0.92" />
+                    <stop offset="65%" stopColor="#b898ff" stopOpacity="0.52" />
+                    <stop offset="100%" stopColor="#8c68ff" stopOpacity="0" />
+                  </linearGradient>
+                  <linearGradient id="padDeckTop" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#432a7d" />
+                    <stop offset="50%" stopColor="#7353bd" />
+                    <stop offset="100%" stopColor="#352063" />
+                  </linearGradient>
+                  <linearGradient id="padRimMetallic" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#2b194d" />
+                    <stop offset="28%" stopColor="#dcd0ff" />
+                    <stop offset="55%" stopColor="#9072d9" />
+                    <stop offset="82%" stopColor="#e8dcff" />
+                    <stop offset="100%" stopColor="#241442" />
+                  </linearGradient>
+                </defs>
 
-          <div className="about-assembly-line">
-            <div className="about-panels-stepped" role="group" aria-label="Hackathon assembly pillars">
-              {ABOUT_PILLARS.map((item, idx) => {
-                const id = item.id as StageId;
-                const isActive = activeStage === id;
-                const num = String(idx + 1).padStart(2, '0');
+                {/* Launchpad Pedestal */}
+                <g className="rocket-launchpad-base">
+                  <ellipse cx="230" cy="462" rx="170" ry="34" stroke="#a68dff" strokeOpacity="0.28" strokeWidth="1.2" />
+                  <ellipse cx="230" cy="462" rx="138" ry="26" stroke="#c3e7ff" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="18 8 6 8" />
+
+                  <path
+                    d="M 102 454 L 112 434 L 348 434 L 358 454 C 358 474 301 486 230 486 C 159 486 102 474 102 454 Z"
+                    fill="url(#padRimMetallic)"
+                    stroke="#cbb7ff"
+                    strokeOpacity="0.55"
+                    strokeWidth="1.3"
+                  />
+
+                  <ellipse
+                    cx="230"
+                    cy="434"
+                    rx="118"
+                    ry="24"
+                    fill="url(#padDeckTop)"
+                    stroke="#ede4ff"
+                    strokeOpacity="0.65"
+                    strokeWidth="1.4"
+                  />
+                  <ellipse
+                    cx="230"
+                    cy="434"
+                    rx="84"
+                    ry="16"
+                    fill="#1d103c"
+                    stroke="#c2abff"
+                    strokeOpacity="0.72"
+                    strokeWidth="1.4"
+                  />
+                  <ellipse
+                    cx="230"
+                    cy="434"
+                    rx="48"
+                    ry="9.5"
+                    fill="#88cfff"
+                    fillOpacity="0.28"
+                    stroke="#e7f5ff"
+                    strokeWidth="1.5"
+                  />
+
+                  {/* Illuminated perimeter cyan thruster vents on pad */}
+                  <rect x="196" y="467" width="68" height="4" rx="2" fill="#a2e6ff" />
+                  <rect x="150" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
+                  <rect x="286" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
+
+                  {/* Vertical launchpad circuit traces feeding the rocket plume */}
+                  <g className="launchpad-circuit-traces">
+                    <path d="M 164 434 L 164 388 L 182 370" />
+                    <path d="M 192 430 L 192 362" />
+                    <path d="M 268 430 L 268 362" />
+                    <path d="M 296 434 L 296 388 L 278 370" />
+                    <circle cx="182" cy="368" r="3" fill="#c7e8ff" />
+                    <circle cx="192" cy="358" r="3" fill="#e5d7ff" />
+                    <circle cx="268" cy="358" r="3" fill="#e5d7ff" />
+                    <circle cx="278" cy="368" r="3" fill="#c7e8ff" />
+                  </g>
+                </g>
+
+                {/* Rocket Thruster Exhaust Plume (pulsing vertically with CSS idle) */}
+                <g className="rocket-thruster-plume">
+                  <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
+                  <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
+                  <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
+                </g>
+
+                {/* Faceted Launching Rocket (floats inside CSS hover rig) */}
+                <g className="rocket-vessel-float">
+                  {/* Left & Right Swept Stabilizer Fins */}
+                  <polygon
+                    points="182,216 140,282 152,306 184,266"
+                    fill="url(#finLeft)"
+                    stroke="#f3edff"
+                    strokeOpacity="0.85"
+                    strokeWidth="1.2"
+                  />
+                  <polygon
+                    points="278,216 320,282 308,306 276,266"
+                    fill="url(#finRight)"
+                    stroke="#cbb5ff"
+                    strokeOpacity="0.7"
+                    strokeWidth="1.2"
+                  />
+                  {/* Center Vertical Stabilizer Spine Fin */}
+                  <polygon
+                    points="230,240 218,304 242,304"
+                    fill="#9b7cf0"
+                    stroke="#f2ebff"
+                    strokeOpacity="0.75"
+                    strokeWidth="1.1"
+                  />
+
+                  {/* Nozzle Collar & Thruster Bell */}
+                  <polygon
+                    points="198,288 262,288 256,304 204,304"
+                    fill="#321f5e"
+                    stroke="#dccdff"
+                    strokeOpacity="0.78"
+                    strokeWidth="1.2"
+                  />
+                  <polygon
+                    points="204,304 256,304 264,316 196,316"
+                    fill="#a88ef5"
+                    stroke="#ffffff"
+                    strokeOpacity="0.82"
+                    strokeWidth="1.2"
+                  />
+
+                  {/* Faceted Fuselage Left & Right Faces */}
+                  <polygon
+                    points="230,52 178,128 176,256 202,290 230,290"
+                    fill="url(#hullSilverLeft)"
+                    stroke="#ffffff"
+                    strokeOpacity="0.82"
+                    strokeWidth="1.2"
+                  />
+                  <polygon
+                    points="230,52 282,128 284,256 258,290 230,290"
+                    fill="url(#hullSilverRight)"
+                    stroke="#cdb9ff"
+                    strokeOpacity="0.72"
+                    strokeWidth="1.2"
+                  />
+
+                  {/* Nose Cone Facets */}
+                  <polygon
+                    points="230,26 192,102 230,118"
+                    fill="url(#noseCap)"
+                    stroke="#ffffff"
+                    strokeOpacity="0.92"
+                    strokeWidth="1.3"
+                  />
+                  <polygon
+                    points="230,26 268,102 230,118"
+                    fill="#8766db"
+                    stroke="#dfd2ff"
+                    strokeOpacity="0.82"
+                    strokeWidth="1.3"
+                  />
+
+                  {/* Central Hexagonal Viewing Core Window */}
+                  <polygon
+                    points="230,126 262,150 262,212 230,234 198,212 198,150"
+                    fill="url(#hullCoreChamber)"
+                    stroke="#e7dcff"
+                    strokeWidth="1.8"
+                  />
+                  <polygon
+                    points="230,136 254,155 254,207 230,224 206,207 206,155"
+                    fill="none"
+                    stroke="#9ee2ff"
+                    strokeOpacity="0.58"
+                    strokeWidth="1.1"
+                  />
+
+                  {/* Sharp </> Emblem inside Rocket Window */}
+                  <path
+                    d="M 222 169 L 212 180 L 222 191 M 238 169 L 248 180 L 238 191 M 233 165 L 227 195"
+                    stroke="#ffffff"
+                    strokeWidth="2.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Micro Hull Panel Seams & Circuit Details */}
+                  <line x1="202" y1="248" x2="220" y2="248" stroke="#c3e7ff" strokeWidth="2" />
+                  <line x1="240" y1="248" x2="258" y2="248" stroke="#e4d6ff" strokeWidth="2" />
+                  <line x1="230" y1="26" x2="230" y2="126" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.1" />
+                </g>
+              </svg>
+            </div>
+
+            {/* Three Revolving Synchronized Pillar Plates Orbiting Beneath & Around the Rocket */}
+            <div className="rocket-plates-orbit" aria-label="Orbiting hackathon pillar plates">
+              {ABOUT_PILLARS.map((pillar) => {
+                const isActive = activeStage === pillar.id;
+                const indexCode = STAGE_INDEX_LABEL[pillar.id];
+
                 return (
                   <button
-                    key={item.id}
+                    key={pillar.id}
                     ref={(el) => {
-                      panelRefs.current[id] = el;
+                      plateRefs.current[pillar.id] = el;
                     }}
                     type="button"
-                    aria-pressed={isActive}
-                    className={`ice-block-btn ice-block-btn--${id} ${isActive ? 'is-active' : ''}`}
-                    onMouseEnter={() => setActiveStage(id)}
-                    onMouseLeave={() => setActiveStage(null)}
-                    onFocus={() => setActiveStage(id)}
-                    onBlur={() => setActiveStage(null)}
-                    onClick={() => handleSelectToggle(id)}
+                    data-plate={pillar.id}
+                    aria-pressed={selectedStage === pillar.id}
+                    aria-label={`${indexCode} ${pillar.title}`}
+                    className={`orbit-pillar-plate orbit-pillar-plate--${pillar.id} ${
+                      isActive ? 'is-active' : ''
+                    }`}
+                    onMouseEnter={() => setHoveredStage(pillar.id)}
+                    onMouseLeave={() => setHoveredStage(null)}
+                    onFocus={() => setHoveredStage(pillar.id)}
+                    onBlur={() => setHoveredStage(null)}
+                    onClick={() => handleToggleSelect(pillar.id)}
                   >
-                    <span className="ice-block-shell" aria-hidden="true">
-                      <span className="ice-block-bevel" />
-                      <span className="ice-block-sheen" />
+                    <span className="orbit-plate-rim" aria-hidden="true" />
+                    <span className="orbit-plate-icon">
+                      <PillarIcon id={pillar.id} className="orbit-plate-svg" />
                     </span>
-
-                    <span className="ice-block-inner">
-                      <span className="ice-block-top">
-                        <span className="ice-block-num">{num}</span>
-                        <span className="ice-block-icon">
-                          <PillarIcon id={id} />
-                        </span>
-                      </span>
-                      <strong className="ice-block-title">{item.title}</strong>
-                      <span className="ice-block-desc">{item.description}</span>
-                      <span className="ice-block-vents" aria-hidden="true" />
+                    <span className="orbit-plate-meta">
+                      <span className="orbit-plate-num">{indexCode}</span>
+                      <span className="orbit-plate-name">{pillar.title}</span>
                     </span>
                   </button>
                 );
               })}
             </div>
-
-            {/* Glowing stepped plasma wire running directly under the 3 ice blocks into the cube pedestal */}
-            <svg
-              className="assembly-wire-svg"
-              viewBox="0 0 820 110"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="wireGlowGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#a78bfa" />
-                  <stop offset="45%" stopColor="#e9d5ff" />
-                  <stop offset="100%" stopColor="#ffffff" />
-                </linearGradient>
-                <radialGradient id="starSparkGrad">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                  <stop offset="32%" stopColor="#e9d5ff" stopOpacity="0.9" />
-                  <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
-                </radialGradient>
-              </defs>
-
-              {/* Soft outer ambient aura sheath */}
-              <path
-                className="wire-aura"
-                d="M 10 92 L 222 92 L 266 72 L 456 72 L 502 52 L 664 52 L 772 20 L 820 20"
-              />
-              {/* Metallic under-channel */}
-              <path
-                className="wire-track"
-                d="M 10 92 L 222 92 L 266 72 L 456 72 L 502 52 L 664 52 L 772 20 L 820 20"
-              />
-              {/* Bright continuous energized core */}
-              <path
-                className={`wire-core ${activeStage ? 'is-active' : ''}`}
-                d="M 10 92 L 222 92 L 266 72 L 456 72 L 502 52 L 664 52 L 772 20 L 820 20"
-              />
-              {/* Segment overlays for active block */}
-              <path
-                className={`wire-segment ${activeStage === 'build' ? 'is-lit' : ''}`}
-                d="M 10 92 L 222 92 L 266 72"
-              />
-              <path
-                className={`wire-segment ${activeStage === 'collaborate' ? 'is-lit' : ''}`}
-                d="M 266 72 L 456 72 L 502 52"
-              />
-              <path
-                className={`wire-segment ${activeStage === 'compete' ? 'is-lit' : ''}`}
-                d="M 502 52 L 664 52 L 772 20 L 820 20"
-              />
-              {/* Traveling light pulse */}
-              <path
-                pathLength={100}
-                className={`wire-pulse ${activeStage ? 'is-boosted' : ''}`}
-                d="M 10 92 L 222 92 L 266 72 L 456 72 L 502 52 L 664 52 L 772 20 L 820 20"
-              />
-
-              {/* Three bright star-orb energy nodes beneath Build, Collaborate, and Compete */}
-              <g className={`wire-orb ${activeStage === 'build' ? 'is-lit' : ''}`} transform="translate(128, 92)">
-                <circle r="18" fill="url(#starSparkGrad)" />
-                <ellipse rx="14" ry="2.2" fill="#ffffff" opacity="0.85" />
-                <circle r="4.8" fill="#ffffff" />
-              </g>
-              <g className={`wire-orb ${activeStage === 'collaborate' ? 'is-lit' : ''}`} transform="translate(362, 72)">
-                <circle r="18" fill="url(#starSparkGrad)" />
-                <ellipse rx="14" ry="2.2" fill="#ffffff" opacity="0.85" />
-                <circle r="4.8" fill="#ffffff" />
-              </g>
-              <g className={`wire-orb ${activeStage === 'compete' ? 'is-lit' : ''}`} transform="translate(585, 52)">
-                <circle r="18" fill="url(#starSparkGrad)" />
-                <ellipse rx="14" ry="2.2" fill="#ffffff" opacity="0.85" />
-                <circle r="4.8" fill="#ffffff" />
-              </g>
-            </svg>
-          </div>
-
-          <div className="section-actions about-cta-row">
-            <a href="#brochure" className="btn btn-lavender btn-angled">
-              Learn More About SSN HACKS <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-
-        {/* Right column: Thick Translucent Crystal Assembly Cube + Ribbed Metallic Pedestal */}
-        <div className="section-visual about-cube-stage">
-          <div className="assembly-cube-shell">
-            <div className="assembly-orbit-ring assembly-orbit-outer" aria-hidden="true" />
-            <div className="assembly-orbit-ring assembly-orbit-inner" aria-hidden="true" />
-
-            <svg
-              className="assembly-cube-svg"
-              viewBox="0 0 460 480"
-              role="img"
-              aria-label="Exploded frosted-ice isometric assembly cube with Build, Collaborate, and Compete layers"
-            >
-              <defs>
-                {/* Pedestal emitter flare + central light column */}
-                <radialGradient id="pedestalEmitterGlow" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="1" />
-                  <stop offset="32%" stopColor="#e9d5ff" stopOpacity="0.92" />
-                  <stop offset="72%" stopColor="#8b5cf6" stopOpacity="0.45" />
-                  <stop offset="100%" stopColor="#5b21b6" stopOpacity="0" />
-                </radialGradient>
-
-                <linearGradient id="coreBeamColumn" x1="0" y1="1" x2="0" y2="0">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.95" />
-                  <stop offset="50%" stopColor="#d8b4fe" stopOpacity="0.72" />
-                  <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.22" />
-                </linearGradient>
-
-                {/* Pedestal cylinder side + top concentric grooves */}
-                <linearGradient id="pedestalSkirtGrad" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#120d22" />
-                  <stop offset="20%" stopColor="#5c4a8d" />
-                  <stop offset="38%" stopColor="#e9d5ff" />
-                  <stop offset="55%" stopColor="#261c42" />
-                  <stop offset="80%" stopColor="#7c66b8" />
-                  <stop offset="100%" stopColor="#140e26" />
-                </linearGradient>
-                <pattern id="pedestalRibs" width="10" height="40" patternUnits="userSpaceOnUse">
-                  <rect width="4" height="40" fill="#ffffff" fillOpacity="0.09" />
-                  <rect x="4" width="6" height="40" fill="#090514" fillOpacity="0.34" />
-                </pattern>
-                <linearGradient id="pedestalTopSurface" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#35265c" />
-                  <stop offset="50%" stopColor="#17102c" />
-                  <stop offset="100%" stopColor="#463375" />
-                </linearGradient>
-
-                {/* Ice Slab 1 (Foundation — Build): Deep amethyst + glowing internal magenta-violet center */}
-                <radialGradient id="iceBuildTop" cx="50%" cy="62%" r="65%">
-                  <stop offset="0%" stopColor="#d8b4fe" stopOpacity="0.92" />
-                  <stop offset="46%" stopColor="#7c3aed" stopOpacity="0.82" />
-                  <stop offset="100%" stopColor="#2e1065" stopOpacity="0.94" />
-                </radialGradient>
-                <linearGradient id="iceBuildLeft" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#c084fc" stopOpacity="0.92" />
-                  <stop offset="100%" stopColor="#4c1d95" stopOpacity="0.96" />
-                </linearGradient>
-                <linearGradient id="iceBuildRight" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#6d28d9" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#1e0b42" stopOpacity="0.98" />
-                </linearGradient>
-
-                {/* Ice Slab 2 (Middle — Collaborate): Translucent crystal violet so white glyph pops */}
-                <radialGradient id="iceCollabTop" cx="50%" cy="54%" r="65%">
-                  <stop offset="0%" stopColor="#8b6ae3" stopOpacity="0.88" />
-                  <stop offset="52%" stopColor="#5b3aa8" stopOpacity="0.86" />
-                  <stop offset="100%" stopColor="#2c175e" stopOpacity="0.95" />
-                </radialGradient>
-                <linearGradient id="iceCollabLeft" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#e9d5ff" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#6c4db5" stopOpacity="0.95" />
-                </linearGradient>
-                <linearGradient id="iceCollabRight" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#6e50b8" stopOpacity="0.94" />
-                  <stop offset="100%" stopColor="#261350" stopOpacity="0.98" />
-                </linearGradient>
-
-                {/* Ice Slab 3 (Crown — Compete): Smoked lavender-silver crystal top with bright frosted rim */}
-                <radialGradient id="iceCompeteTop" cx="48%" cy="48%" r="70%">
-                  <stop offset="0%" stopColor="#6c59a1" stopOpacity="0.9" />
-                  <stop offset="50%" stopColor="#463578" stopOpacity="0.88" />
-                  <stop offset="100%" stopColor="#25194a" stopOpacity="0.95" />
-                </radialGradient>
-                <linearGradient id="iceCompeteLeft" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
-                  <stop offset="100%" stopColor="#947ed4" stopOpacity="0.94" />
-                </linearGradient>
-                <linearGradient id="iceCompeteRight" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#816ac4" stopOpacity="0.94" />
-                  <stop offset="100%" stopColor="#2e1d5c" stopOpacity="0.98" />
-                </linearGradient>
-
-                <linearGradient id="arcWallGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#e9d5ff" stopOpacity="0.44" />
-                  <stop offset="50%" stopColor="#a78bfa" stopOpacity="0.16" />
-                  <stop offset="100%" stopColor="#4c1d95" stopOpacity="0.04" />
-                </linearGradient>
-              </defs>
-
-              {/* Circular metallic ribbed pedestal base */}
-              <g className="cube-pedestal">
-                {/* Cylindrical skirt */}
-                <path
-                  d="M 80 412 L 80 434 A 150 42 0 0 0 380 434 L 380 412 Z"
-                  fill="url(#pedestalSkirtGrad)"
-                  stroke="#a78bfa"
-                  strokeOpacity="0.6"
-                  strokeWidth="1.4"
-                />
-                <path
-                  d="M 80 412 L 80 434 A 150 42 0 0 0 380 434 L 380 412 Z"
-                  fill="url(#pedestalRibs)"
-                />
-                {/* Top metallic disc with concentric glowing tracks */}
-                <ellipse cx="230" cy="412" rx="150" ry="42" fill="url(#pedestalTopSurface)" stroke="#f3e8ff" strokeWidth="1.8" />
-                <ellipse cx="230" cy="412" rx="122" ry="34" fill="none" stroke="#c4b5fd" strokeOpacity="0.58" strokeWidth="1.4" />
-                <ellipse cx="230" cy="412" rx="84" ry="23" fill="none" stroke="#f5f3ff" strokeOpacity="0.82" strokeWidth="1.5" />
-                <ellipse cx="230" cy="412" rx="44" ry="12" fill="none" stroke="#ffffff" strokeOpacity="0.9" strokeWidth="1.2" />
-                {/* Emitter core hotspot */}
-                <ellipse cx="230" cy="412" rx="54" ry="16" fill="url(#pedestalEmitterGlow)" />
-              </g>
-
-              {/* Translucent curved glass fins flanking the cube */}
-              <path
-                d="M 56 174 Q 36 226 58 268 L 92 246 Q 74 214 92 162 Z"
-                fill="url(#arcWallGrad)"
-                stroke="#e9d5ff"
-                strokeOpacity="0.48"
-                strokeWidth="1.1"
-              />
-              <path
-                d="M 392 178 Q 418 242 384 320 L 352 298 Q 378 240 362 192 Z"
-                fill="url(#arcWallGrad)"
-                stroke="#e9d5ff"
-                strokeOpacity="0.48"
-                strokeWidth="1.1"
-              />
-
-              {/* Central vertical plasma beam uniting base & slabs */}
-              <g className="cube-core-beam">
-                <rect x="218" y="96" width="24" height="316" rx="12" fill="url(#coreBeamColumn)" opacity="0.45" />
-                <line x1="230" y1="96" x2="230" y2="412" stroke="#ffffff" strokeWidth="3.6" strokeLinecap="round" opacity="0.92" />
-              </g>
-
-              {/* Layer 1 (Foundation): BUILD — chunky rounded-corner ice slab (26px thick bevel wall) */}
-              <g
-                ref={(el) => {
-                  layerRefs.current.build = el;
-                }}
-                className={`cube-layer cube-layer--build ${activeStage === 'build' ? 'is-lit' : ''}`}
-                onMouseEnter={() => setActiveStage('build')}
-                onMouseLeave={() => setActiveStage(null)}
-                onClick={() => handleSelectToggle('build')}
-              >
-                <g className="cube-layer-bob cube-layer-bob--build">
-                  {/* Thick Left ice wall */}
-                  <polygon points="118,320 230,374 230,400 118,346" fill="url(#iceBuildLeft)" stroke="#e9d5ff" strokeOpacity="0.65" strokeWidth="1.2" />
-                  {/* Thick Right ice wall */}
-                  <polygon points="342,320 230,374 230,400 342,346" fill="url(#iceBuildRight)" stroke="#a78bfa" strokeOpacity="0.55" strokeWidth="1.2" />
-                  {/* Frosted ice top face */}
-                  <polygon points="230,266 342,320 230,374 118,320" fill="url(#iceBuildTop)" stroke="#f5f3ff" strokeWidth="2" strokeLinejoin="round" />
-                  {/* Inner crystalline bevel frame */}
-                  <polygon points="230,275 325,320 230,365 135,320" fill="none" stroke="#ffffff" strokeOpacity="0.34" strokeWidth="1.1" />
-                  <g transform="translate(230, 320)">
-                    <IsoLayerGlyph id="build" />
-                  </g>
-                </g>
-              </g>
-
-              {/* Layer 2 (Middle): COLLABORATE */}
-              <g
-                ref={(el) => {
-                  layerRefs.current.collaborate = el;
-                }}
-                className={`cube-layer cube-layer--collaborate ${activeStage === 'collaborate' ? 'is-lit' : ''}`}
-                onMouseEnter={() => setActiveStage('collaborate')}
-                onMouseLeave={() => setActiveStage(null)}
-                onClick={() => handleSelectToggle('collaborate')}
-              >
-                <g className="cube-layer-bob cube-layer-bob--collaborate">
-                  <polygon points="118,216 230,270 230,296 118,242" fill="url(#iceCollabLeft)" stroke="#f5f3ff" strokeOpacity="0.72" strokeWidth="1.2" />
-                  <polygon points="342,216 230,270 230,296 342,242" fill="url(#iceCollabRight)" stroke="#c4b5fd" strokeOpacity="0.58" strokeWidth="1.2" />
-                  <polygon points="230,162 342,216 230,270 118,216" fill="url(#iceCollabTop)" stroke="#ffffff" strokeWidth="2.1" strokeLinejoin="round" />
-                  <polygon points="230,171 325,216 230,261 135,216" fill="none" stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1.1" />
-                  <g transform="translate(230, 216)">
-                    <IsoLayerGlyph id="collaborate" />
-                  </g>
-                </g>
-              </g>
-
-              {/* Layer 3 (Crown): COMPETE */}
-              <g
-                ref={(el) => {
-                  layerRefs.current.compete = el;
-                }}
-                className={`cube-layer cube-layer--compete ${activeStage === 'compete' ? 'is-lit' : ''}`}
-                onMouseEnter={() => setActiveStage('compete')}
-                onMouseLeave={() => setActiveStage(null)}
-                onClick={() => handleSelectToggle('compete')}
-              >
-                <g className="cube-layer-bob cube-layer-bob--compete">
-                  <polygon points="118,112 230,166 230,192 118,138" fill="url(#iceCompeteLeft)" stroke="#ffffff" strokeOpacity="0.86" strokeWidth="1.3" />
-                  <polygon points="342,112 230,166 230,192 342,138" fill="url(#iceCompeteRight)" stroke="#ddd6fe" strokeOpacity="0.65" strokeWidth="1.2" />
-                  <polygon points="230,58 342,112 230,166 118,112" fill="url(#iceCompeteTop)" stroke="#ffffff" strokeWidth="2.3" strokeLinejoin="round" />
-                  <polygon points="230,67 325,112 230,157 135,112" fill="none" stroke="#ffffff" strokeOpacity="0.52" strokeWidth="1.2" />
-                  <g transform="translate(230, 112)">
-                    <IsoLayerGlyph id="compete" />
-                  </g>
-                </g>
-              </g>
-            </svg>
           </div>
         </div>
       </div>
