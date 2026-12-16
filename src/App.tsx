@@ -208,21 +208,20 @@ export function App() {
     let frame = 0;
     const measure = () => {
       const host = grid.getBoundingClientRect();
-      const selected = details.getBoundingClientRect();
-      const panel = grid.querySelector<HTMLElement>('.milestone-detail')!.getBoundingClientRect();
+      const dial = grid.querySelector<HTMLElement>('.milestone-dial')!.getBoundingClientRect();
       const to = model.getBoundingClientRect();
-      const stacked = to.top >= panel.bottom;
-      const from = stacked ? panel : selected;
-      const startX = from.left + from.width * .5 - host.left;
-      const startY = (stacked ? from.bottom : from.top) - host.top;
-      const endX = to.left + to.width * .29 - host.left;
-      const endY = to.top + to.height * .42 - host.top;
-      const selectedX = selected.left + selected.width * .5 - host.left;
-      const selectedY = selected.top - host.top;
+      const stacked = window.innerWidth < 1000;
+      const endX = to.left - host.left + to.width * .12;
+      const endY = to.top - host.top + to.height * .42;
       const gutter = host.width - 4;
+      const small = window.innerWidth <= 600;
+      const startX = dial.right - host.left - (small ? dial.width * .047 : 0);
+      const startY = dial.top - host.top + (small ? 107 : window.innerWidth >= 1000 ? 172 * .66 : 172);
+      const modelTop = to.top - host.top;
+      const lane = Math.max(startX + 14, to.left - host.left - 14);
       const d = stacked
-        ? `M ${selectedX} ${selectedY} C ${selectedX} ${selectedY - 35}, ${gutter} ${selectedY - 35}, ${gutter} ${selectedY + 20} L ${gutter} ${to.top - host.top - 12} Q ${gutter} ${to.top - host.top + 12} ${gutter - 24} ${to.top - host.top + 12} H ${endX + 20} Q ${endX} ${to.top - host.top + 12} ${endX} ${to.top - host.top + 32} V ${endY}`
-        : `M ${startX} ${startY} C ${startX + 95} ${Math.max(12, startY - 65)}, ${endX - 60} ${Math.max(12, endY - 50)}, ${endX} ${endY}`;
+        ? `M ${startX} ${startY} Q ${gutter} ${startY} ${gutter} ${startY + 18} V ${modelTop - 10} Q ${gutter} ${modelTop + 10} ${gutter - 20} ${modelTop + 10} H ${endX + 18} Q ${endX} ${modelTop + 10} ${endX} ${modelTop + 28} V ${endY}`
+        : `M ${startX} ${startY} H ${lane - 12} Q ${lane} ${startY} ${lane} ${startY - 12} V ${endY + 12} Q ${lane} ${endY} ${lane + 12} ${endY} H ${endX}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
     };
@@ -231,7 +230,7 @@ export function App() {
       frame = requestAnimationFrame(measure);
     };
     const observer = new ResizeObserver(schedule);
-    [grid, details, model].forEach((node) => observer.observe(node));
+    [grid, details, model, grid.querySelector<HTMLElement>('.milestone-detail')!].forEach((node) => observer.observe(node));
     measure();
     window.addEventListener('scroll', schedule, { passive: true });
     document.fonts.ready.then(schedule);
@@ -620,6 +619,7 @@ export function App() {
             </svg>
             <div className="timeline-summary">
 <div className="alarm-clock">
+              <span className="alarm-bells" aria-hidden="true"><i /><i /></span>
               <span className="countdown-label">
                 <span className="timer-status" aria-hidden="true" />
                 <span>UNTIL WE BUILD</span>

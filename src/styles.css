@@ -1631,3 +1631,47 @@ body {
 .milestone-controls .btn:hover { color: #fff5ee; }
 .current-charge { animation: roller-charge 2400ms linear infinite; }
 @media (prefers-reduced-motion: reduce) { .current-charge { animation: none; opacity: 0; } }
+
+/* Soft plum alarm and smoked instrument panel share restrained silver hardware. */
+.timeline-summary { padding-top: 18px; }
+.alarm-clock {
+  border: 1px solid #c0b2c77d;
+  border-radius: 26px 26px 19px 19px;
+  background: linear-gradient(155deg, #5b3d54, #302336 55%, #432d41) padding-box;
+  box-shadow: inset 0 2px 0 #e7d4e82b, inset 0 -3px 0 #100c182e, 0 9px 18px #0b071c40;
+}
+.alarm-bells { position: absolute; top: -16px; left: 25px; right: 25px; display: flex; justify-content: space-between; pointer-events: none; }
+.alarm-bells i { width: 43px; height: 18px; border: 1px solid #d2bfd4a6; border-bottom: 3px solid #937c98; border-radius: 28px 28px 5px 5px; background: linear-gradient(145deg, #ad91b0, #69506f 60%, #46324f); transform: rotate(-13deg); }
+.alarm-bells i:last-child { transform: rotate(13deg); }
+.alarm-clock::before,.alarm-clock::after { width: 16px; height: 10px; bottom: -9px; border-radius: 0 0 7px 7px; background: #a48aab; }
+.alarm-clock .countdown-strip { border-radius: 12px; border-color: #c9a9c044; background: #211724; }
+.alarm-clock .countdown-strip strong { border: 0; box-shadow: none; background: transparent; color: #ffb0b6; }
+.alarm-clock .countdown-strip > div > span { color: #cbb9cc; }
+.alarm-clock .ist-clock { border-color: #c9b4cd2e; }
+.milestone-detail {
+  clip-path: none;
+  border-radius: 5px 15px 15px 5px;
+  border: 1px solid #c5bac57a;
+  border-left: 3px solid #cfbccb;
+  background: #281923ed;
+  box-shadow: inset 0 1px 0 #f1dce620, 0 8px 18px #0b071c2b;
+}
+.milestone-detail h3 { color: #fff0f2; }
+.milestone-detail p { color: #dfc5d1; }
+.milestone-number { color: #f5a3b0; border: 0; padding-right: .65rem; font-size: 2.8rem; }
+.milestone-detail::after { border-color: #bcb0c3; }
+.milestone-controls { border-color: #c9b4cd30; }
+.milestone-controls .btn { color: #ebd9e5; }
+@media (max-width: 999px) {
+  .timeline-grid > .section-content { padding-right: 24px; }
+  .timeline-summary { padding-top: 18px; }
+  .milestone-controls { padding-right: 0; }
+  .current-wire { stroke: #bf7d929c; }
+}
+@media (max-width: 600px) {
+  .timeline-grid .milestone-name { font-size: .71rem; }
+  .timeline-grid .milestone-action { font-size: .55rem; }
+  .alarm-bells { left: 21px; right: 21px; }
+  .alarm-bells i { width: 35px; height: 16px; }
+  .milestone-detail { padding: .8rem; gap: .5rem; }
+}
