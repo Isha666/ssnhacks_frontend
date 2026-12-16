@@ -705,13 +705,13 @@ body {
 
 /* Registration & Submission Cards */
 .form-card-mint {
-  --mint-rail: linear-gradient(#302642, #81709d 24%, #e5d9fa 44%, #675579 60%, #20162c 90%);
+  --mint-rail: linear-gradient(#211c30, #766588 27%, #c6b9d8 44%, #584a69 59%, #171822 90%);
   position: relative;
   isolation: isolate;
   display: grid;
   gap: clamp(.9rem, 2vw, 1.4rem);
   padding: clamp(1.25rem, 3vw, 2.1rem);
-  color: #203044;
+  color: #f0edf8;
 }
 
 .form-card-mint::before {
@@ -719,7 +719,7 @@ body {
   position: absolute;
   inset: 5px 6px;
   z-index: -1;
-  background: linear-gradient(125deg, #d5f6e7 0%, #a7dbc9 55%, #c7b4e9 100%);
+  background: linear-gradient(125deg, #a5efd350 0%, #31594d55 36%, #21192d66 70%, #bfa1ea59 100%);
   clip-path: polygon(3% 0, 97% 0, 100% 13%, 100% 87%, 97% 100%, 3% 100%, 0 87%, 0 13%);
 }
 
@@ -746,7 +746,7 @@ body {
   flex: 0 0 .7em;
   height: .55em;
   transform: skewX(-28deg);
-  background: linear-gradient(90deg, #664889 0 39%, transparent 39% 59%, #664889 59%);
+  background: linear-gradient(90deg, #b9a3da 0 39%, transparent 39% 59%, #b9a3da 59%);
 }
 
 .registration-sheet-fields {
@@ -768,12 +768,12 @@ body {
   z-index: -1;
   pointer-events: none;
   clip-path: var(--outline);
-  background: linear-gradient(135deg, #f1dfff, #b698d7 53%, #d5fae7);
+  background: linear-gradient(135deg, #e8ccff83, #688c7b28 53%, #b9ebd08a);
 }
 
 .registration-sheet-fields::after {
   inset: 1px;
-  background: linear-gradient(135deg, #243b3b, #282237);
+  background: linear-gradient(135deg, #101d20eb, #171222e8);
 }
 
 .registration-sheet-fields .form-field {
@@ -815,7 +815,7 @@ body {
 }
 
 .form-card-mint .mint-status {
-  color: #263c3a;
+  color: #d3eadf;
 }
 
 .form-card-turquoise {
