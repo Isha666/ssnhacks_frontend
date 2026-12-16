@@ -203,22 +203,24 @@ export function App() {
   useLayoutEffect(() => {
     const grid = timelineGrid.current;
     if (!grid) return;
-    const details = grid.querySelector<HTMLElement>('.milestone-detail')!;
+    const details = grid.querySelector<HTMLElement>('.milestone-btn.is-active .milestone-dot')!;
     const model = grid.querySelector<HTMLElement>('.timeline-viewport')!;
     let frame = 0;
     const measure = () => {
       const host = grid.getBoundingClientRect();
-      const from = details.getBoundingClientRect();
+      const selected = details.getBoundingClientRect();
+      const panel = grid.querySelector<HTMLElement>('.milestone-detail')!.getBoundingClientRect();
       const to = model.getBoundingClientRect();
-      const stacked = to.top >= from.bottom;
-      const startX = (stacked ? from.left + from.width * .5 : from.right) - host.left;
-      const startY = (stacked ? from.bottom : from.top + from.height * .5) - host.top;
+      const stacked = to.top >= panel.bottom;
+      const from = stacked ? panel : selected;
+      const startX = from.left + from.width * .5 - host.left;
+      const startY = (stacked ? from.bottom : from.top) - host.top;
       const endX = to.left + to.width * .29 - host.left;
       const endY = to.top + to.height * .42 - host.top;
       const bendY = startY + (endY - startY) * .55;
       const d = stacked
         ? `M ${startX} ${startY} V ${bendY} Q ${startX} ${bendY + 12} ${startX + 12} ${bendY + 12} H ${endX - 12} Q ${endX} ${bendY + 12} ${endX} ${bendY + 24} V ${endY}`
-        : `M ${startX} ${startY} C ${startX + 45} ${startY}, ${endX - 70} ${endY}, ${endX} ${endY}`;
+        : `M ${startX} ${startY} C ${startX + 95} ${startY - 120}, ${endX - 90} ${endY - 70}, ${endX} ${endY}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
     };
@@ -602,6 +604,7 @@ export function App() {
         <section id="timeline" className="section" aria-labelledby="timeline-title">
           <header className="timeline-heading">
             <h2 id="timeline-title" className="section-title">Event timeline</h2>
+            <p>{EVENT_META.dates}</p>
           </header>
           <div className="section-grid timeline-grid" ref={timelineGrid}>
             <svg key={activeMilestone} className="roller-current" aria-hidden="true">
@@ -613,11 +616,9 @@ export function App() {
               style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
             >
               <div className="timeline-summary">
-                <p>{EVENT_META.dates}</p>
-
-              <div className="alarm-clock">
+                <div className="alarm-clock">
               <span className="countdown-label">
-                COUNTDOWN TO 09 JAN 2027 · 00:00 IST
+                UNTIL WE BUILD · 09 JAN 2027
               </span>
               <div className="countdown-strip" aria-label="Event countdown">
                 <div>
@@ -654,8 +655,17 @@ export function App() {
               </div>
 
               <p className="milestone-instruction">
-                Select a milestone to see its details and turn the rollers.
+                Choose a milestone · turn the story forward
               </p>
+              <div className="milestone-dial">
+              <svg className="dial-scale" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 0 172 Q 500 -65 1000 172" />
+                {Array.from({ length: 61 }, (_, i) => {
+                  const x = i / 60 * 1000;
+                  const y = 172 - 474 * (x / 1000) * (1 - x / 1000);
+                  return <line key={i} x1={x} x2={x} y1={y} y2={y - (i % 5 === 0 ? 16 : 8)} />;
+                })}
+              </svg>
               <ul
                 className="milestones-rail"
                 aria-label="Event milestones"
@@ -663,7 +673,7 @@ export function App() {
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
-                    <li key={m.id}>
+                    <li key={m.id} style={{ '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
                       <button
                         type="button"
                         aria-pressed={isActive}
@@ -671,20 +681,19 @@ export function App() {
                         onClick={() => setActiveMilestone(idx)}
                         className={`milestone-btn ${isActive ? 'is-active' : ''}`}
                       >
-                        <span className="milestone-dot" aria-hidden="true" />
+                        <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                         <span className="milestone-name">{m.label}</span>
-                        <span className="milestone-date">{m.date}</span>
-                        <span className="milestone-action" aria-hidden="true">
-                          {isActive ? 'Selected ✓' : 'View details ↘'}
-                        </span>
+                        <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Explore ↗'}</span>
                       </button>
                     </li>
                   );
                 })}
               </ul>
+              </div>
 
               <div id="milestone-details" className="milestone-detail" aria-live="polite">
-                <div>
+                <span className="milestone-number" aria-hidden="true">{String(activeMilestone + 1).padStart(2, '0')}</span>
+                <div className="milestone-copy">
                   <h3>{MILESTONES[activeMilestone].label}</h3>
                   <p>{MILESTONES[activeMilestone].date}</p>
                   {MILESTONES[activeMilestone].id === 'start' && (
@@ -695,12 +704,12 @@ export function App() {
                   <button type="button" className="btn btn-ghost"
                     disabled={activeMilestone === 0}
                     onClick={() => setActiveMilestone((index) => Math.max(0, index - 1))}>
-                    Previous
+                    ← Previous
                   </button>
                   <button type="button" className="btn btn-red"
                     disabled={activeMilestone === MILESTONES.length - 1}
                     onClick={() => setActiveMilestone((index) => Math.min(MILESTONES.length - 1, index + 1))}>
-                    Next
+                    Next →
                   </button>
                 </div>
               </div>
