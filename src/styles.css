@@ -1758,28 +1758,58 @@ body {
   .milestone-detail { margin-left: 0; }
 }
 
-/* Edge-lit glass: pale reflections on every side, converging into wine. */
+/* Smoked signal glass: a dark machined rim, red core and restrained reflections. */
 .milestone-detail {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #201820;
+  border-radius: 16px 5px 16px 5px;
   background:
-    radial-gradient(ellipse at center, #3e1026ed 0%, #571b35e6 38%, #ba729b80 78%, #f7c8e096 100%);
-  border-color: #ffd5e9a6;
-  box-shadow: inset 0 1px 0 #ffedf6b3, inset 0 -1px 0 #f1b4d280, inset 1px 0 0 #ffd7e980, inset -1px 0 0 #ffd7e980, 0 8px 18px #1c04102e;
+    linear-gradient(115deg, #ffffff12, transparent 28%, transparent 76%, #ffffff06),
+    radial-gradient(ellipse at 55% 46%, #942b3bbd, #4e1624e8 48%, #181019f5 100%);
+  box-shadow: inset 0 1px 0 #e6dce330, inset 1px 0 0 #e6dce319, inset 0 -2px 0 #0c070f80, 0 9px 20px #10050e40;
+  padding: 1.1rem;
 }
+.milestone-detail::before {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  border-radius: inherit;
+  background: linear-gradient(118deg, transparent 10%, #fff7fb0a 10.3%, #fff7fb03 36%, transparent 36.3%);
+  pointer-events: none;
+  z-index: -1;
+}
+.milestone-detail::after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 4px);
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid #21131c;
+  border-radius: 50%;
+  background: #d57d88;
+  box-shadow: 0 0 0 1px #9475804d;
+  pointer-events: none;
+}
+.milestone-detail h3 { color: #fff4f5; font-weight: 650; letter-spacing: -.02em; }
+.milestone-detail p { color: #ead0d5; line-height: 1.5; }
+.milestone-number {
+  align-self: start;
+  color: #f8c0c5;
+  font-size: 2.5rem;
+  border: 0;
+  padding: .5rem .65rem .5rem 0;
+  line-height: 1;
+}
+.milestone-number::before { content: 'EVENT'; display: block; margin-bottom: .4rem; font-size: .5rem; letter-spacing: .16em; font-weight: 500; color: #cba8b3; }
+.milestone-copy { padding-right: .4rem; }
+.milestone-controls { border-top: 1px solid #d1a1ae24; padding-top: .45rem; }
+.milestone-controls .btn { color: #f3dce2; font-size: .8rem; }
+.milestone-controls .btn:hover { color: #fff; }
 .current-charge { animation-duration: 2800ms; }
 .detail-charge { animation-delay: 1400ms; }
-
-/* Muted coral-pink reflections converge into the existing burgundy palette. */
-.milestone-detail {
-  background: radial-gradient(ellipse at center, #3b0b20f5 0%, #59132ded 46%, #a35579b8 83%, #d889a57d 100%);
-  border-color: #e4a1ba80;
-  box-shadow: inset 0 1px 0 #f6c2d57a, inset 0 -1px 0 #ca819f59, inset 1px 0 0 #efb0c645, inset -1px 0 0 #efb0c645, 0 8px 18px #1c04102e;
-}
-.milestone-detail h3 { color: #fff1f6; font-weight: 650; letter-spacing: -.02em; }
-.milestone-detail p { color: #efcad9; line-height: 1.5; }
-.milestone-number { color: #f4b0c8; }
-.milestone-detail::after { border-color: #ecacc5; }
-.milestone-controls { border-color: #dfa0b740; }
-.milestone-controls .btn { color: #f9dce9; }
  .timeline-summary { flex-direction: column; align-items: flex-start; gap: 1rem; }
 @media (min-width: 1000px) {
   .milestone-instruction {
