@@ -1,4 +1,4 @@
-import { lazy, useEffect, useState, type FormEvent } from 'react';
+import { lazy, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { LightStream } from './components/LightStream';
@@ -159,6 +159,42 @@ export function App() {
   const [submittedBuild, setSubmittedBuild] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const registrationForm = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const form = registrationForm.current;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!form || motion.matches || !('IntersectionObserver' in window)) return;
+
+    let disposed = false;
+    let stopAnimation: (() => void) | undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      void import('gsap').then(({ gsap }) => {
+        if (disposed || motion.matches || form.matches(':focus-within')) return;
+        const tween = gsap.fromTo(
+          form,
+          { '--rail-reveal': '12%' },
+          { '--rail-reveal': '100%', duration: 0.38, ease: 'power2.out' },
+        );
+        stopAnimation = () => {
+          tween.kill();
+          form.style.removeProperty('--rail-reveal');
+        };
+      }).catch(() => {
+        // The rails are visible by default if the optional animation fails.
+      });
+    }, { threshold: 0.2 });
+
+    observer.observe(form);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      stopAnimation?.();
+    };
+  }, []);
 
   const countdown = useCountdown(EVENT_META.eventStartAt);
 
@@ -637,6 +673,7 @@ export function App() {
 
             <div className="section-content">
               <form
+                ref={registrationForm}
                 className="form-card-mint"
                 onSubmit={handleRegister}
                 aria-labelledby="registration-title"

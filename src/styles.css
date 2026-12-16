@@ -719,7 +719,7 @@ body {
   position: absolute;
   inset: 5px 6px;
   z-index: -1;
-  background: linear-gradient(125deg, #a5efd350 0%, #31594d55 36%, #21192d66 70%, #bfa1ea59 100%);
+  background: linear-gradient(125deg, #79c4a795 0%, #345d52c2 36%, #2c2340ba 70%, #9376be9e 100%);
   clip-path: polygon(3% 0, 97% 0, 100% 13%, 100% 87%, 97% 100%, 3% 100%, 0 87%, 0 13%);
 }
 
@@ -728,8 +728,8 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: var(--mint-rail) top / 100% 9px no-repeat,
-    var(--mint-rail) bottom / 100% 9px no-repeat;
+  background: var(--mint-rail) top / var(--rail-reveal, 100%) 9px no-repeat,
+    var(--mint-rail) bottom / var(--rail-reveal, 100%) 9px no-repeat;
 }
 
 .registration-sheet-title {
