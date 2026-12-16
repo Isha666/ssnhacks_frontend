@@ -1880,3 +1880,7 @@ body {
   .folio-download-link { font-size: .72rem; }
 }
 @media (prefers-reduced-motion: reduce) { .brochure-folio { --book-open: 1; } }
+
+/* Reduce prize render area while preserving its framing and proportions. */
+.prize-viewport { width: 90%; height: 414px; align-self: center; }
+@media (max-width: 680px) { .prize-viewport { height: 270px; } }
