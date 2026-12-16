@@ -19,9 +19,9 @@ function drumTokens(
   if (item.id === 'start') return ['09', '10', 'JAN 2027'];
   if (item.id === 'ppt') return ['01', 'PPT', 'PENDING'];
   if (item.id === 'finalists') return ['30', 'TEAMS', 'SHORTLIST'];
-  if (item.id === 'submission') return ['10', 'BUILD', 'JAN 2027'];
-  if (item.id === 'judging') return ['10', 'DEMO', 'JAN 2027'];
-  if (item.id === 'closing') return ['10', 'FINALE', 'JAN 2027'];
+  if (item.id === 'submission') return ['04', 'BUILD', 'PENDING'];
+  if (item.id === 'judging') return ['05', 'DEMO', 'PENDING'];
+  if (item.id === 'closing') return ['06', 'FINALE', 'PENDING'];
   return [String(index + 1).padStart(2, '0'), 'EVENT', 'TBD'];
 }
 
@@ -54,8 +54,8 @@ function rollerTexture(
     ctx.translate(x + width / 2, canvas.height / 2);
     ctx.rotate(Math.PI / 2);
     ctx.fillStyle = '#120d1c';
-    const fontSize = value === 'JAN 2027' ? 70 : value.length > 5 ? 48 : 96;
-    ctx.font = `700 ${fontSize}px Syne, "Space Grotesk", Arial, sans-serif`;
+    const fontSize = value === 'JAN 2027' ? 76 : value.length > 5 ? 65 : 100;
+    ctx.font = `700 ${fontSize}px Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (value === 'JAN 2027') {
@@ -68,7 +68,7 @@ function rollerTexture(
   });
   const texture = new T.CanvasTexture(canvas);
   texture.colorSpace = T.SRGBColorSpace;
-  texture.anisotropy = 4;
+  texture.anisotropy = 8;
   return texture;
 }
 
@@ -255,10 +255,10 @@ export function createTimelineEngine(
       map: drumTex,
       emissiveMap: drumTex,
       emissive: new T.Color('#ffffff'),
-      emissiveIntensity: 0.34,
+      emissiveIntensity: 0.52,
       metalness: 0.35,
       roughness: 0.28,
-      clearcoat: 0.65,
+      clearcoat: 0.25,
       clearcoatRoughness: 0.18,
     });
     mesh(geometry, material, group);

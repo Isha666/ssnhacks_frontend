@@ -28,15 +28,15 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
     };
   }, [engine]);
 
-  useFrame((state) => {
+  const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
+
+  useFrame((state, delta) => {
     const t = state.clock.getElapsedTime();
-    const angle = ((activeMilestone + 0.5) / 6) * Math.PI * 2;
-    engine.rollers.forEach((roller, idx) => {
-      roller.rotation.x = T.MathUtils.lerp(
-        roller.rotation.x,
-        angle + Math.sin(t * 0.25 + idx) * 0.015,
-        0.08,
-      );
+    const turn = Math.PI * 2;
+    const angle = ((activeMilestone + 0.5) / MILESTONES.length) * turn;
+    engine.rollers.forEach((roller) => {
+      const distance = Math.atan2(Math.sin(angle - roller.rotation.x), Math.cos(angle - roller.rotation.x));
+      roller.rotation.x += distance * (reducedMotion.matches ? 1 : 1 - Math.exp(-12 * delta));
     });
 
     const clk = indiaClockAngles(Date.now());
@@ -56,7 +56,7 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
     engine.nodeRimMat.opacity = 0.68 + 0.28 * Math.sin(t * 1.8);
 
     if (hostRef.current) {
-      hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.12 - 0.18;
+      hostRef.current.rotation.y = -0.075;
     }
   });
 

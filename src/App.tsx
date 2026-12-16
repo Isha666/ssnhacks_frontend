@@ -1,4 +1,4 @@
-import { lazy, useEffect, useRef, useState, type FormEvent } from 'react';
+import { lazy, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { LightStream } from './components/LightStream';
@@ -562,21 +562,13 @@ export function App() {
         {/* 06 — Timeline: The Time Engine */}
         <section id="timeline" className="section">
           <div className="section-grid timeline-grid">
-            <div className="section-content">
-              <div className="section-eyebrow eyebrow-red">
-                <span className="eyebrow-line" aria-hidden="true" />
-                Timeline / Live Clock
-              </div>
-
-              <h2 className="section-title">
-                Make every
-                <br />
-                moment count.
-              </h2>
-
-              <p className="section-subtitle">
-                {EVENT_META.name} · {EVENT_META.dates}
-              </p>
+            <div
+              className="section-content"
+              style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
+            >
+              <div className="timeline-summary">
+                <h2>Event timeline</h2>
+                <p>{EVENT_META.dates}</p>
 
               <span className="countdown-label">
                 COUNTDOWN TO 09 JAN 2027 · 00:00 IST
@@ -612,25 +604,20 @@ export function App() {
                 LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
               </p>
 
-              <div className="section-actions">
-                <a href="#register" className="btn btn-red">
-                  Add to Calendar <span aria-hidden="true">↗</span>
-                </a>
-                <button type="button" className="btn btn-ghost">
-                  Event Guide
-                </button>
               </div>
-            </div>
 
-            <div className="milestones-col">
-              <span className="milestones-heading">EVENT MILESTONES</span>
-              <ul className="milestones-rail">
+              <ul
+                className="milestones-rail"
+                aria-label="Event milestones"
+              >
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
                     <li key={m.id}>
                       <button
                         type="button"
+                        aria-pressed={isActive}
+                        aria-controls="milestone-details"
                         onClick={() => setActiveMilestone(idx)}
                         className={`milestone-btn ${isActive ? 'is-active' : ''}`}
                       >
@@ -642,6 +629,28 @@ export function App() {
                   );
                 })}
               </ul>
+
+              <div id="milestone-details" className="milestone-detail" aria-live="polite">
+                <div>
+                  <h3>{MILESTONES[activeMilestone].label}</h3>
+                  <p>{MILESTONES[activeMilestone].date}</p>
+                  {MILESTONES[activeMilestone].id === 'start' && (
+                    <p>24-hour on-campus build at SSN College of Engineering, Chennai.</p>
+                  )}
+                </div>
+                <div className="milestone-controls">
+                  <button type="button" className="btn btn-ghost"
+                    disabled={activeMilestone === 0}
+                    onClick={() => setActiveMilestone((index) => Math.max(0, index - 1))}>
+                    Previous
+                  </button>
+                  <button type="button" className="btn btn-red"
+                    disabled={activeMilestone === MILESTONES.length - 1}
+                    onClick={() => setActiveMilestone((index) => Math.min(MILESTONES.length - 1, index + 1))}>
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="section-visual">
@@ -653,6 +662,10 @@ export function App() {
               >
                 <TimelineProp activeMilestone={activeMilestone} />
               </ViewportProp>
+              <button type="button" className="btn btn-ghost roller-control"
+                onClick={() => setActiveMilestone((index) => (index + 1) % MILESTONES.length)}>
+                Turn the rollers <span aria-hidden="true">↻</span>
+              </button>
             </div>
           </div>
         </section>
