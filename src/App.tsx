@@ -199,6 +199,8 @@ export function App() {
   const timelineGrid = useRef<HTMLDivElement>(null);
   const timelineWire = useRef<SVGPathElement>(null);
   const timelineCharge = useRef<SVGPathElement>(null);
+  const detailWire = useRef<SVGPathElement>(null);
+  const detailCharge = useRef<SVGPathElement>(null);
 
   useLayoutEffect(() => {
     const grid = timelineGrid.current;
@@ -209,23 +211,31 @@ export function App() {
     const measure = () => {
       const host = grid.getBoundingClientRect();
       const dial = grid.querySelector<HTMLElement>('.milestone-dial')!.getBoundingClientRect();
+      const panel = grid.querySelector<HTMLElement>('.milestone-detail')!.getBoundingClientRect();
+      const selected = details.getBoundingClientRect();
       const to = model.getBoundingClientRect();
       const stacked = window.innerWidth < 1000;
-      const endX = to.left - host.left + to.width * .12;
+      const sx = (stacked ? selected.left : selected.left + selected.width * .5) - host.left;
+      const sy = (stacked ? selected.top + selected.height * .5 : selected.top) - host.top;
+      const px = panel.left - host.left;
+      const py = panel.top - host.top;
+      const crest = dial.top - host.top + 4;
+      const detailPath = stacked
+        ? `M ${sx} ${sy} H 16 Q 4 ${sy} 4 ${sy + 12} V ${py + 16} Q 4 ${py + 28} 16 ${py + 28} H ${px}`
+        : `M ${sx} ${sy} V ${crest + 10} Q ${sx} ${crest} ${sx + 10} ${crest} H ${px - 22} Q ${px - 12} ${crest} ${px - 12} ${crest + 10} V ${py + 18} Q ${px - 12} ${py + 28} ${px} ${py + 28}`;
+      const endX = to.left - host.left + to.width * (stacked ? .12 : .88);
       const endY = to.top - host.top + to.height * .42;
       const gutter = host.width - 4;
-      const selected = details.getBoundingClientRect();
-      const lastStop = grid.querySelector<HTMLElement>('.milestones-rail > li:last-child .milestone-dot')!.getBoundingClientRect();
-      const startX = stacked ? lastStop.right - host.left : selected.left + selected.width * .5 - host.left;
-      const startY = stacked ? lastStop.top + lastStop.height * .5 - host.top : selected.top - host.top;
       const modelTop = to.top - host.top;
-      const lane = to.left - host.left - 16;
-      const crest = Math.max(12, dial.top - host.top - 12);
+      const right = panel.right - host.left;
+      const panelMid = py + panel.height * .5;
       const d = stacked
-        ? `M ${startX} ${startY} Q ${gutter} ${startY} ${gutter} ${startY + 18} V ${modelTop - 10} Q ${gutter} ${modelTop + 10} ${gutter - 20} ${modelTop + 10} H ${endX + 18} Q ${endX} ${modelTop + 10} ${endX} ${modelTop + 28} V ${endY}`
-        : `M ${startX} ${startY} V ${crest + 12} Q ${startX} ${crest} ${startX + 12} ${crest} H ${lane - 12} Q ${lane} ${crest} ${lane} ${crest - 12} V ${endY + 12} Q ${lane} ${endY} ${lane + 12} ${endY} H ${endX}`;
+        ? `M ${right} ${panelMid} H ${gutter - 12} Q ${gutter} ${panelMid} ${gutter} ${panelMid + 12} V ${modelTop - 10} Q ${gutter} ${modelTop + 10} ${gutter - 20} ${modelTop + 10} H ${endX + 18} Q ${endX} ${modelTop + 10} ${endX} ${modelTop + 28} V ${endY}`
+        : `M ${right} ${panelMid} H ${gutter - 10} Q ${gutter} ${panelMid} ${gutter} ${panelMid - 10} V ${endY + 10} Q ${gutter} ${endY} ${gutter - 10} ${endY} H ${endX}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
+      detailWire.current?.setAttribute('d', detailPath);
+      detailCharge.current?.setAttribute('d', detailPath);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -616,6 +626,8 @@ export function App() {
           </header>
           <div className="section-grid timeline-grid" ref={timelineGrid}>
             <svg key={activeMilestone} className="roller-current" aria-hidden="true">
+              <path ref={detailWire} className="current-wire detail-wire" />
+              <path ref={detailCharge} className="current-charge detail-charge" pathLength="1" />
               <path ref={timelineWire} className="current-wire" />
               <path ref={timelineCharge} className="current-charge" pathLength="1" />
             </svg>
@@ -676,7 +688,13 @@ export function App() {
                 })}
               </svg>
               <svg className="dial-mobile-route" viewBox="0 0 600 440" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M 150 40 C 150 76 450 68 450 104 S 150 132 150 168 S 450 196 450 232 S 150 260 150 296 S 450 324 450 360" />
+                <path d="M 90 40 Q 230 200 90 360" />
+                {Array.from({ length: 41 }, (_, i) => {
+                  const t = i / 40;
+                  const x = 90 + 280 * t * (1 - t);
+                  const y = 40 + 320 * t;
+                  return <line key={i} x1={x - (i % 5 === 0 ? 23 : 12)} x2={x - 3} y1={y} y2={y} />;
+                })}
               </svg>
               <ul
                 className="milestones-rail"
@@ -685,7 +703,7 @@ export function App() {
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
-                    <li key={m.id} style={{ '--narrow-x': `${idx % 2 === 0 ? 25 : 75}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
+                    <li key={m.id} style={{ '--narrow-x': `${15 + 46.6667 * (idx / 5) * (1 - idx / 5)}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
                       <button
                         type="button"
                         aria-pressed={isActive}

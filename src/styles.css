@@ -1734,3 +1734,26 @@ body {
 .milestone-detail h3 { color: #fff0f6; }
 .milestone-detail p { color: #d4bacb; }
 .milestone-controls { border-color: #bb7f9c35; }
+
+/* Blush light reflected across wine glass, without a compositing blur. */
+.milestone-detail {
+  border: 1px solid #ffc7df80;
+  border-radius: 9px 18px 9px 18px;
+  background: linear-gradient(125deg, #f6bed65c 0%, #af537d77 24%, #5a1734df 55%, #330d20ed 100%);
+  box-shadow: inset 0 1px 0 #ffe5f4a6, inset 1px 0 0 #ffd0e94d, inset 0 -1px 0 #bf749542, 0 8px 18px #1c04102e;
+}
+.milestone-detail h3 { color: #fff3f9; }
+.milestone-detail p { color: #efcfdf; }
+.milestone-number { color: #ffd0e7; }
+@media (max-width: 999px) {
+  .timeline-grid > .section-content { padding-left: 20px; padding-right: 24px; }
+  .milestone-dial { height: 415px; background: none; }
+  .timeline-grid .milestones-rail > li:nth-child(n) { left: var(--narrow-x); top: var(--narrow-y); width: calc(100% - var(--narrow-x) + 21px); transform: translate(-21px,-21px); }
+  .timeline-grid .milestone-btn { display: grid; grid-template-columns: 42px minmax(0,1fr); column-gap: .8rem; row-gap: .2rem; align-items: center; text-align: left; padding: 0; }
+  .timeline-grid .milestone-dot { grid-column: 1; grid-row: 1 / span 2; }
+  .timeline-grid .milestone-name { grid-column: 2; font-size: .85rem; }
+  .timeline-grid .milestone-action { grid-column: 2; font-size: .61rem; }
+  .dial-mobile-route { stroke: #f9b0cd; }
+  .dial-mobile-route line { stroke: #f5b6cb; stroke-width: 1; }
+  .milestone-detail { margin-left: 0; }
+}
