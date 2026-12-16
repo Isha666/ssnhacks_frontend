@@ -222,7 +222,7 @@ export function App() {
       const gutter = host.width - 4;
       const d = stacked
         ? `M ${selectedX} ${selectedY} C ${selectedX} ${selectedY - 35}, ${gutter} ${selectedY - 35}, ${gutter} ${selectedY + 20} L ${gutter} ${to.top - host.top - 12} Q ${gutter} ${to.top - host.top + 12} ${gutter - 24} ${to.top - host.top + 12} H ${endX + 20} Q ${endX} ${to.top - host.top + 12} ${endX} ${to.top - host.top + 32} V ${endY}`
-        : `M ${startX} ${startY} C ${startX + 95} ${startY - 120}, ${endX - 90} ${endY - 70}, ${endX} ${endY}`;
+        : `M ${startX} ${startY} C ${startX + 95} ${Math.max(12, startY - 65)}, ${endX - 60} ${Math.max(12, endY - 50)}, ${endX} ${endY}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
     };
@@ -233,9 +233,12 @@ export function App() {
     const observer = new ResizeObserver(schedule);
     [grid, details, model].forEach((node) => observer.observe(node));
     measure();
+    window.addEventListener('scroll', schedule, { passive: true });
+    document.fonts.ready.then(schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
+      window.removeEventListener('scroll', schedule);
     };
   }, [activeMilestone]);
 
@@ -609,7 +612,14 @@ export function App() {
               <h2 id="timeline-title" className="section-title">Event timeline</h2>
               <p>{EVENT_META.dates}</p>
             </div>
-                <div className="alarm-clock">
+          </header>
+          <div className="section-grid timeline-grid" ref={timelineGrid}>
+            <svg key={activeMilestone} className="roller-current" aria-hidden="true">
+              <path ref={timelineWire} className="current-wire" />
+              <path ref={timelineCharge} className="current-charge" pathLength="1" />
+            </svg>
+            <div className="timeline-summary">
+<div className="alarm-clock">
               <span className="countdown-label">
                 <span className="timer-status" aria-hidden="true" />
                 <span>UNTIL WE BUILD</span>
@@ -646,13 +656,7 @@ export function App() {
                 LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
               </p>
               </div>
-
-          </header>
-          <div className="section-grid timeline-grid" ref={timelineGrid}>
-            <svg key={activeMilestone} className="roller-current" aria-hidden="true">
-              <path ref={timelineWire} className="current-wire" />
-              <path ref={timelineCharge} className="current-charge" pathLength="1" />
-            </svg>
+            </div>
             <div
               className="section-content"
               style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}

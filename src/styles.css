@@ -1526,3 +1526,43 @@ body {
   .timeline-heading { grid-template-columns: minmax(0, 1fr); }
   .timeline-heading > * { min-width: 0; }
 }
+
+/* Title first; schedule and time instruments share an intentional two-column frame. */
+.timeline-heading { display: block; }
+.timeline-grid { grid-template-areas: "timer" "schedule" "machine"; grid-template-columns: minmax(0, 1fr); }
+.timeline-summary { grid-area: timer; min-width: 0; margin: 0; }
+.timeline-summary .alarm-clock { width: 100%; margin: 0; }
+.timeline-grid > .section-content { grid-area: schedule; }
+.timeline-machine { grid-area: machine; }
+.roller-current { overflow: hidden; }
+.milestone-detail {
+  padding: 1rem 1.2rem;
+  border: 1px solid #c87d9170;
+  border-radius: 4px 18px 4px 18px;
+  background: linear-gradient(120deg, #4b2439ed, #211824f5 58%, #341b2ceb);
+  box-shadow: inset 0 3px 0 #f0a8b729, 0 8px 20px #10071030;
+}
+.milestone-detail::after { content: ''; position: absolute; top: 12px; right: 12px; width: 15px; height: 4px; border-top: 1px solid #f2b5c2; border-bottom: 1px solid #f2b5c270; }
+.milestone-copy { border: 0; padding-left: 0; }
+.milestone-number { padding-right: .8rem; border-right: 1px solid #d38b9e50; }
+.milestone-controls { border-top: 1px solid #d38b9e33; padding-top: .3rem; }
+@media (min-width: 1000px) {
+  #timeline { padding-block: 1.5rem; gap: 1.25rem; }
+  .timeline-grid { grid-template-columns: minmax(0,1.9fr) minmax(285px,1fr); grid-template-areas: "schedule timer" "schedule machine"; column-gap: 2rem; row-gap: .7rem; align-items: start; }
+  .timeline-grid > .section-content { align-self: center; }
+  .timeline-summary .alarm-clock { padding: .65rem 1rem; }
+  .timeline-viewport { height: 200px; }
+  .timeline-machine { padding-top: 0; }
+  .milestone-dial { height: 190px; }
+  .milestone-detail { min-height: 145px; }
+  .milestone-number { font-size: 3.7rem; }
+}
+@media (min-width: 601px) and (max-width: 999px) {
+  .timeline-summary { justify-content: flex-start; }
+  .timeline-summary .alarm-clock { width: min(100%,430px); }
+}
+@media (max-width: 600px) {
+  .timeline-summary .alarm-clock { min-width: 0; }
+  .milestone-detail { padding: .85rem; gap: .65rem; }
+  .milestone-detail h3 { padding-right: .5rem; }
+}
