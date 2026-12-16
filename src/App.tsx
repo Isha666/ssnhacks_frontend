@@ -214,14 +214,16 @@ export function App() {
       const endX = to.left - host.left + to.width * .12;
       const endY = to.top - host.top + to.height * .42;
       const gutter = host.width - 4;
-      const small = window.innerWidth < 1000;
-      const startX = dial.right - host.left;
-      const startY = dial.top - host.top + (small ? dial.height * .5 : window.innerWidth >= 1000 ? 172 * .66 : 172);
+      const selected = details.getBoundingClientRect();
+      const lastStop = grid.querySelector<HTMLElement>('.milestones-rail > li:last-child .milestone-dot')!.getBoundingClientRect();
+      const startX = stacked ? lastStop.right - host.left : selected.left + selected.width * .5 - host.left;
+      const startY = stacked ? lastStop.top + lastStop.height * .5 - host.top : selected.top - host.top;
       const modelTop = to.top - host.top;
-      const lane = Math.max(startX + 14, to.left - host.left - 14);
+      const lane = to.left - host.left - 16;
+      const crest = Math.max(12, dial.top - host.top - 12);
       const d = stacked
         ? `M ${startX} ${startY} Q ${gutter} ${startY} ${gutter} ${startY + 18} V ${modelTop - 10} Q ${gutter} ${modelTop + 10} ${gutter - 20} ${modelTop + 10} H ${endX + 18} Q ${endX} ${modelTop + 10} ${endX} ${modelTop + 28} V ${endY}`
-        : `M ${startX} ${startY} H ${lane - 12} Q ${lane} ${startY} ${lane} ${startY - 12} V ${endY + 12} Q ${lane} ${endY} ${lane + 12} ${endY} H ${endX}`;
+        : `M ${startX} ${startY} V ${crest + 12} Q ${startX} ${crest} ${startX + 12} ${crest} H ${lane - 12} Q ${lane} ${crest} ${lane} ${crest - 12} V ${endY + 12} Q ${lane} ${endY} ${lane + 12} ${endY} H ${endX}`;
       timelineWire.current?.setAttribute('d', d);
       timelineCharge.current?.setAttribute('d', d);
     };
@@ -673,8 +675,8 @@ export function App() {
                   return <line key={i} x1={x} x2={x} y1={y} y2={y - (i % 5 === 0 ? 16 : 8)} />;
                 })}
               </svg>
-              <svg className="dial-mobile-route" viewBox="0 0 600 280" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M 100 40 H 500 C 595 40 595 175 500 175 H 100" />
+              <svg className="dial-mobile-route" viewBox="0 0 600 440" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 150 40 C 150 76 450 68 450 104 S 150 132 150 168 S 450 196 450 232 S 150 260 150 296 S 450 324 450 360" />
               </svg>
               <ul
                 className="milestones-rail"
@@ -683,7 +685,7 @@ export function App() {
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
-                    <li key={m.id} style={{ '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
+                    <li key={m.id} style={{ '--narrow-x': `${idx % 2 === 0 ? 25 : 75}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
                       <button
                         type="button"
                         aria-pressed={isActive}
