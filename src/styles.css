@@ -1768,18 +1768,18 @@ body {
 .current-charge { animation-duration: 2800ms; }
 .detail-charge { animation-delay: 1400ms; }
 
-/* Muted peach reflections converge into burgundy, with clear editorial type. */
+/* Muted coral-pink reflections converge into the existing burgundy palette. */
 .milestone-detail {
-  background: radial-gradient(ellipse at center, #390c18f5 0%, #591524ed 46%, #925044b8 83%, #c58b737d 100%);
-  border-color: #d6a08b80;
-  box-shadow: inset 0 1px 0 #f1c3a87a, inset 0 -1px 0 #c58c7359, inset 1px 0 0 #e3ae9345, inset -1px 0 0 #e3ae9345, 0 8px 18px #1c04102e;
+  background: radial-gradient(ellipse at center, #3b0b20f5 0%, #59132ded 46%, #a35579b8 83%, #d889a57d 100%);
+  border-color: #e4a1ba80;
+  box-shadow: inset 0 1px 0 #f6c2d57a, inset 0 -1px 0 #ca819f59, inset 1px 0 0 #efb0c645, inset -1px 0 0 #efb0c645, 0 8px 18px #1c04102e;
 }
-.milestone-detail h3 { color: #fff2e9; font-weight: 650; letter-spacing: -.02em; }
-.milestone-detail p { color: #f0cfc0; line-height: 1.5; }
-.milestone-number { color: #f1b79e; }
-.milestone-detail::after { border-color: #e5b396; }
-.milestone-controls { border-color: #d6a08b40; }
-.milestone-controls .btn { color: #f9dfcf; }
+.milestone-detail h3 { color: #fff1f6; font-weight: 650; letter-spacing: -.02em; }
+.milestone-detail p { color: #efcad9; line-height: 1.5; }
+.milestone-number { color: #f4b0c8; }
+.milestone-detail::after { border-color: #ecacc5; }
+.milestone-controls { border-color: #dfa0b740; }
+.milestone-controls .btn { color: #f9dce9; }
  .timeline-summary { flex-direction: column; align-items: flex-start; gap: 1rem; }
 @media (min-width: 1000px) {
   .milestone-instruction {
