@@ -1887,70 +1887,38 @@ body {
 
 /* 02 — About Section: The Impossible Assembly (CSS + Inline SVG + GSAP) */
 .about-section .about-grid {
-  grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+  grid-template-columns: minmax(0, 1.36fr) minmax(320px, 0.94fr);
   gap: 1.5rem;
   align-items: center;
 }
 
-.about-blueprint-frame {
+.about-content-col {
   position: relative;
-  padding: 2.15rem 2.25rem 2.2rem;
+  min-width: 0;
 }
 
-.about-blueprint-frame::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(155deg, rgba(24, 17, 46, 0.72) 0%, rgba(12, 10, 26, 0.56) 65%, rgba(28, 19, 54, 0.48) 100%);
-  clip-path: polygon(28px 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%, 0 28px);
-}
-
-.about-blueprint-outline {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  fill: none;
-  overflow: visible;
-}
-
-.bp-border-path {
-  stroke: rgba(211, 189, 249, 0.42);
-  stroke-width: 1.4;
-  vector-effect: non-scaling-stroke;
-}
-
-.bp-tick-path {
-  stroke: #e9d5ff;
-  stroke-width: 2;
-  stroke-opacity: 0.75;
-  vector-effect: non-scaling-stroke;
-}
-
-.about-blueprint-frame .section-title {
-  font-size: clamp(2.1rem, 3.6vw, 3.35rem);
-  margin-bottom: 1.05rem;
+.about-content-col .section-title {
+  font-size: clamp(2.15rem, 3.8vw, 3.55rem);
+  margin-bottom: 1.1rem;
+  color: #ffffff;
 }
 
 .about-lead {
   position: relative;
-  margin: 0 0 2.1rem;
-  padding-left: 1.1rem;
-  border-left: 2.5px solid #a58ae2;
-  color: #cbd5e1;
-  font-size: 0.96rem;
+  margin: 0 0 2.5rem;
+  padding-left: 1.15rem;
+  border-left: 3px solid #b69af7;
+  color: #e6e9f5;
+  font-size: 0.98rem;
   line-height: 1.62;
-  max-width: 54ch;
+  max-width: 56ch;
 }
 
-/* Assembly line: stepped ascending angular panels + illuminated SVG conduit */
+/* Assembly line: 3 slanted frosted-ice blocks + glowing plasma wire underneath */
 .about-assembly-line {
   position: relative;
-  padding-bottom: 2.4rem;
-  margin-bottom: 0.95rem;
+  padding-bottom: 3.1rem;
+  margin-bottom: 0.9rem;
 }
 
 .about-panels-stepped {
@@ -1958,74 +1926,119 @@ body {
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.15rem;
+  gap: 0.85rem;
   align-items: end;
 }
 
-.assembly-panel {
+.ice-block-btn {
   --panel-step: 0px;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  padding: 1.1rem 1.05rem 1.2rem;
-  min-height: 146px;
+  display: block;
+  min-height: 152px;
+  padding: 1.15rem 1.25rem 1.25rem 1.35rem;
   border: 0;
-  color: var(--text-primary);
+  background: transparent;
+  text-align: left;
   font-family: inherit;
+  color: #ffffff;
   cursor: pointer;
-  background: linear-gradient(155deg, rgba(66, 48, 114, 0.92) 0%, rgba(28, 20, 52, 0.96) 58%, rgba(44, 30, 82, 0.92) 100%);
-  clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 16px);
-  box-shadow: inset 0 1px 0 rgba(237, 233, 254, 0.45);
   transform: translateY(var(--panel-step));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.28s ease, box-shadow 0.28s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Simulated 3D thickness edge along top & bottom bevel */
-.assembly-panel::before {
-  content: '';
+.ice-block-btn--build { --panel-step: 0px; }
+.ice-block-btn--collaborate { --panel-step: -20px; }
+.ice-block-btn--compete { --panel-step: -40px; }
+
+/* Slanted frosted-ice crystal shell behind upright legible copy */
+.ice-block-shell {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(233, 213, 255, 0.42) 0, rgba(233, 213, 255, 0.08) 2px, transparent 14px, rgba(11, 7, 24, 0.65) calc(100% - 5px), rgba(167, 139, 250, 0.55) 100%);
-  clip-path: polygon(16px 0, 100% 0, calc(100% - 14px) 100%, 0 100%, 0 16px);
+  border-radius: 14px;
+  transform: skewX(-11deg);
+  background: linear-gradient(
+    142deg,
+    rgba(240, 232, 255, 0.26) 0%,
+    rgba(155, 118, 240, 0.16) 44%,
+    rgba(64, 40, 126, 0.42) 100%
+  );
+  border: 1.5px solid rgba(233, 213, 255, 0.52);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.82),
+    inset 1.5px 0 0 rgba(255, 255, 255, 0.48),
+    inset 0 -5px 0 rgba(36, 20, 74, 0.85),
+    0 12px 26px rgba(10, 5, 24, 0.58);
+  overflow: hidden;
+  transition:
+    background 0.28s ease,
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
-/* Metallic corner edge sheen */
-.assembly-panel::after {
-  content: '';
+.ice-block-bevel {
   position: absolute;
-  top: 0;
-  left: 16px;
-  right: 28%;
-  height: 2px;
-  pointer-events: none;
-  background: linear-gradient(90deg, #f5f3ff, #a78bfa 60%, transparent);
-  opacity: 0.72;
-  transition: opacity 0.25s ease;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.05) 36%,
+    transparent 54%,
+    rgba(196, 181, 253, 0.14) 100%
+  );
 }
 
-.assembly-panel--build { --panel-step: 0px; }
-.assembly-panel--collaborate { --panel-step: -18px; }
-.assembly-panel--compete { --panel-step: -36px; }
+.ice-block-sheen {
+  position: absolute;
+  top: -35%;
+  left: -40%;
+  width: 60%;
+  height: 170%;
+  transform: rotate(24deg);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  opacity: 0.45;
+  transition: transform 0.45s ease, opacity 0.28s ease;
+}
 
-.assembly-panel:hover,
-.assembly-panel:focus-visible,
-.assembly-panel.is-active {
+.ice-block-inner {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.ice-block-btn:hover,
+.ice-block-btn:focus-visible,
+.ice-block-btn.is-active {
   outline: none;
-  transform: translateY(calc(var(--panel-step) - 7px));
-  background: linear-gradient(155deg, rgba(108, 78, 184, 0.96) 0%, rgba(44, 30, 84, 0.98) 58%, rgba(76, 52, 136, 0.95) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 14px 32px rgba(139, 92, 246, 0.28);
+  transform: translateY(calc(var(--panel-step) - 9px));
 }
 
-.assembly-panel:hover::after,
-.assembly-panel:focus-visible::after,
-.assembly-panel.is-active::after {
-  opacity: 1;
+.ice-block-btn:hover .ice-block-shell,
+.ice-block-btn:focus-visible .ice-block-shell,
+.ice-block-btn.is-active .ice-block-shell {
+  background: linear-gradient(
+    142deg,
+    rgba(248, 244, 255, 0.38) 0%,
+    rgba(176, 140, 252, 0.28) 46%,
+    rgba(88, 56, 168, 0.56) 100%
+  );
+  border-color: #ffffff;
+  box-shadow:
+    inset 0 2.5px 0 #ffffff,
+    inset 2px 0 0 rgba(255, 255, 255, 0.8),
+    inset 0 -5px 0 rgba(167, 139, 250, 0.72),
+    0 0 0 1px rgba(243, 232, 255, 0.55),
+    0 18px 36px rgba(147, 102, 255, 0.44);
 }
 
-.assembly-panel-top {
+.ice-block-btn:hover .ice-block-sheen,
+.ice-block-btn.is-active .ice-block-sheen {
+  opacity: 0.9;
+  transform: rotate(24deg) translateX(185%);
+}
+
+.ice-block-top {
   width: 100%;
   display: flex;
   align-items: center;
@@ -2033,109 +2046,131 @@ body {
   margin-bottom: 0.55rem;
 }
 
-.assembly-panel-num {
-  font-size: 0.74rem;
+.ice-block-num {
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #c4b5fd;
+  color: #f3e8ff;
 }
 
-.assembly-panel-icon {
-  width: 24px;
-  height: 24px;
-  color: #ede9fe;
-  transition: transform 0.25s ease, color 0.25s ease;
-}
-
-.assembly-panel.is-active .assembly-panel-icon,
-.assembly-panel:hover .assembly-panel-icon {
-  transform: scale(1.1);
+.ice-block-icon {
+  width: 25px;
+  height: 25px;
   color: #ffffff;
+  transition: transform 0.25s ease;
 }
 
-.assembly-panel-icon svg {
+.ice-block-btn:hover .ice-block-icon,
+.ice-block-btn.is-active .ice-block-icon {
+  transform: scale(1.12);
+}
+
+.ice-block-icon svg {
   width: 100%;
   height: 100%;
 }
 
-.assembly-panel-title {
+.ice-block-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 1.04rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: #ffffff;
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.35rem;
 }
 
-.assembly-panel-desc {
-  font-size: 0.78rem;
-  line-height: 1.42;
-  color: #cbd5e1;
-  padding-right: 0.35rem;
+.ice-block-desc {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #f3efff;
 }
 
-.assembly-panel-vents {
+.ice-block-vents {
   margin-top: auto;
-  padding-top: 0.65rem;
-  width: 34px;
+  padding-top: 0.7rem;
+  width: 36px;
   height: 5px;
-  background: repeating-linear-gradient(115deg, rgba(221, 214, 254, 0.5) 0 3px, transparent 3px 6px);
-  opacity: 0.65;
+  background: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.65) 0 3px, transparent 3px 6px);
+  opacity: 0.7;
 }
 
-/* Connecting illuminated pathway extending to the right-side Assembly Cube */
-.assembly-conduit-svg {
+/* Glowing stepped plasma wire beneath the 3 ice blocks extending to the Assembly Cube */
+.assembly-wire-svg {
   position: absolute;
   left: 0;
-  right: -46px;
+  right: -135px;
   bottom: 0;
-  width: calc(100% + 46px);
-  height: 82px;
+  width: calc(100% + 135px);
+  height: 104px;
   fill: none;
   pointer-events: none;
   z-index: 1;
   overflow: visible;
 }
 
-.conduit-base {
+.wire-aura {
   stroke: rgba(167, 139, 250, 0.32);
-  stroke-width: 2;
+  stroke-width: 14;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: stroke 0.25s ease, stroke-width 0.25s ease;
 }
 
-.conduit-base.is-lit {
-  stroke: #e9d5ff;
+.wire-track {
+  stroke: rgba(34, 21, 70, 0.92);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wire-core {
+  stroke: url(#wireGlowGrad);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke-width 0.25s ease;
+}
+
+.wire-core.is-active {
+  stroke-width: 2.8;
+}
+
+.wire-segment {
+  stroke: #ffffff;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.wire-segment.is-lit {
+  opacity: 1;
+}
+
+.wire-pulse {
+  stroke: #ffffff;
   stroke-width: 3;
-}
-
-.conduit-pulse {
-  stroke: #f5f3ff;
-  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 14 86;
   stroke-dashoffset: 100;
-  opacity: 0.78;
-  animation: aboutConduitPulse 3.6s linear infinite;
+  opacity: 0.88;
+  animation: aboutConduitPulse 3.2s linear infinite;
 }
 
-.conduit-pulse.is-boosted {
-  stroke-width: 3.4;
+.wire-pulse.is-boosted {
+  stroke-width: 3.8;
   opacity: 1;
-  animation-duration: 1.9s;
+  animation-duration: 1.7s;
 }
 
-.conduit-node {
-  fill: #a78bfa;
-  stroke: #f5f3ff;
-  stroke-width: 1.4;
-  transition: r 0.25s ease, fill 0.25s ease;
+.wire-orb {
+  transition: transform 0.24s ease;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.conduit-node.is-lit {
-  fill: #ffffff;
-  r: 5.5;
+.wire-orb.is-lit {
+  transform: scale(1.3);
 }
 
 @keyframes aboutConduitPulse {
@@ -2150,10 +2185,10 @@ body {
 .btn-angled {
   clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
   border-radius: 2px;
-  padding-inline: 1.45rem;
+  padding-inline: 1.55rem;
 }
 
-/* Right column: Exploded Isometric Assembly Cube */
+/* Right column: Exploded Frosted Crystal Assembly Cube */
 .about-cube-stage {
   display: flex;
   align-items: center;
@@ -2162,7 +2197,7 @@ body {
 
 .assembly-cube-shell {
   position: relative;
-  width: min(100%, 440px);
+  width: min(100%, 450px);
   aspect-ratio: 1 / 1;
   display: grid;
   place-items: center;
@@ -2176,7 +2211,6 @@ body {
   overflow: visible;
 }
 
-/* Tilted orbital rings rotated cleanly around the assembly cube */
 .assembly-orbit-ring {
   position: absolute;
   left: 50%;
@@ -2187,19 +2221,19 @@ body {
 }
 
 .assembly-orbit-outer {
-  width: 86%;
+  width: 88%;
   aspect-ratio: 1;
-  border: 1.5px solid rgba(221, 214, 254, 0.28);
-  border-top-color: rgba(255, 255, 255, 0.92);
-  border-left-color: rgba(167, 139, 250, 0.65);
+  border: 1.6px solid rgba(221, 214, 254, 0.34);
+  border-top-color: #ffffff;
+  border-left-color: rgba(196, 181, 253, 0.72);
   transform: translate(-50%, -50%) perspective(720px) rotateX(68deg) rotateY(-16deg) rotateZ(0deg);
   animation: orbitSpinOuter 24s linear infinite;
 }
 
 .assembly-orbit-inner {
-  width: 70%;
+  width: 72%;
   aspect-ratio: 1;
-  border: 1.2px dashed rgba(196, 181, 253, 0.34);
+  border: 1.2px dashed rgba(216, 180, 254, 0.36);
   transform: translate(-50%, -50%) perspective(720px) rotateX(70deg) rotateY(14deg) rotateZ(0deg);
   animation: orbitSpinInner 18s linear infinite reverse;
 }
@@ -2233,33 +2267,22 @@ body {
 }
 
 .cube-layer polygon {
-  transition: stroke-width 0.25s ease, stroke 0.25s ease, opacity 0.25s ease;
+  transition: stroke-width 0.24s ease, stroke 0.24s ease;
 }
 
 .cube-layer.is-lit polygon {
   stroke: #ffffff;
-  stroke-width: 2.5;
+  stroke-width: 2.8;
 }
 
-.cube-core-beam {
-  transition: opacity 0.3s ease;
-}
-
-.about-blueprint-frame.stage-build ~ .about-cube-stage .cube-core-beam,
-.about-blueprint-frame.stage-collaborate ~ .about-cube-stage .cube-core-beam,
-.about-blueprint-frame.stage-compete ~ .about-cube-stage .cube-core-beam {
-  opacity: 1;
-}
-
-/* Pause idle animations cleanly when #about scrolls out of viewport */
-.about-section.is-paused .conduit-pulse,
+.about-section.is-paused .wire-pulse,
 .about-section.is-paused .assembly-orbit-ring,
 .about-section.is-paused .cube-layer-bob {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .about-section .conduit-pulse,
+  .about-section .wire-pulse,
   .about-section .assembly-orbit-ring,
   .about-section .cube-layer-bob {
     animation: none !important;
@@ -2272,18 +2295,14 @@ body {
     gap: 2.2rem;
   }
 
-  .about-blueprint-frame {
-    padding: 1.65rem 1.45rem 1.85rem;
-  }
-
-  .assembly-conduit-svg {
+  .assembly-wire-svg {
     right: 0;
     width: 100%;
   }
 
-  .assembly-panel--build { --panel-step: 0px; }
-  .assembly-panel--collaborate { --panel-step: -10px; }
-  .assembly-panel--compete { --panel-step: -20px; }
+  .ice-block-btn--build { --panel-step: 0px; }
+  .ice-block-btn--collaborate { --panel-step: -10px; }
+  .ice-block-btn--compete { --panel-step: -20px; }
 
   .assembly-cube-shell {
     width: min(100%, 380px);
@@ -2291,10 +2310,6 @@ body {
 }
 
 @media (max-width: 680px) {
-  .about-blueprint-frame {
-    padding: 1.35rem 1.05rem 1.55rem;
-  }
-
   .about-assembly-line {
     padding-bottom: 0.75rem;
   }
@@ -2304,12 +2319,17 @@ body {
     gap: 0.85rem;
   }
 
-  .assembly-panel {
+  .ice-block-btn {
     --panel-step: 0px !important;
     min-height: 0;
+    padding: 1rem 1.2rem;
   }
 
-  .assembly-conduit-svg {
+  .ice-block-shell {
+    transform: skewX(-5deg);
+  }
+
+  .assembly-wire-svg {
     display: none;
   }
 
