@@ -620,7 +620,9 @@ export function App() {
               <div className="timeline-summary">
                 <div className="alarm-clock">
               <span className="countdown-label">
-                UNTIL WE BUILD · 09 JAN 2027
+                <span className="timer-status" aria-hidden="true" />
+                <span>UNTIL WE BUILD</span>
+                <span className="timer-date">09 JAN 2027</span>
               </span>
               <div className="countdown-strip" aria-label="Event countdown">
                 <div>

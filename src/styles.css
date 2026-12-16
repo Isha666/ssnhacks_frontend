@@ -1436,3 +1436,62 @@ body {
   .timeline-viewport { height: 245px; }
 }
 @media (prefers-reduced-motion: reduce) { .current-charge { animation: none; opacity: 0; } }
+
+/* Rose-chrome countdown: a defined shell and four inset digital wells. */
+.alarm-clock {
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background:
+    linear-gradient(125deg, #783344, #351e2e 37%, #1c1825 65%, #542938) padding-box,
+    linear-gradient(135deg, #f1b5bb, #9c4c66 25%, #403044 54%, #d58e9e 83%, #f5c8c7) border-box;
+  box-shadow: inset 0 1px 0 #ffe6e52e, inset 0 0 0 4px #130e182b, 0 9px 22px #07050c59;
+}
+.alarm-clock::before,.alarm-clock::after {
+  background: linear-gradient(90deg, #3f2939, #b57587 45%, #3b2637);
+  height: 6px;
+  bottom: -6px;
+}
+.alarm-clock .countdown-label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  text-align: left;
+  letter-spacing: .14em;
+  color: #ffe2e6;
+  line-height: 1.3;
+}
+.timer-status { flex: none; width: 5px; height: 5px; border-radius: 50%; background: #ffb2b8; box-shadow: 0 0 6px #ff829655; }
+.timer-date { margin-left: auto; font-size: .55rem; letter-spacing: .08em; color: #e5b9c8; }
+.alarm-clock .countdown-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+  align-items: center;
+  gap: .3rem;
+  border: 1px solid #e99bab4d;
+  border-radius: 7px;
+  background: linear-gradient(145deg, #180e1a, #311422 62%, #170e19);
+  box-shadow: inset 0 2px 6px #07040db3, 0 1px 0 #ffe0e21a;
+}
+.alarm-clock .countdown-strip > div { min-width: 0; position: relative; padding: .15rem .05rem .3rem; }
+.alarm-clock .countdown-strip strong {
+  display: block;
+  padding: .15rem 0 .2rem;
+  border: 1px solid #e18a9b26;
+  border-radius: 4px;
+  background: linear-gradient(160deg, #652c3c70, #1b1423 55%, #46213285);
+  color: #ffc2c7;
+  line-height: 1.1;
+  text-shadow: 0 1px 0 #fff2, 0 0 9px #fd526746;
+  box-shadow: inset 0 1px 0 #ffc1cc12;
+}
+.alarm-clock .countdown-strip > div > span { display: block; margin-top: .4rem; font-size: .52rem; letter-spacing: .12em; color: #e8b9c7; }
+.alarm-clock .countdown-strip .countdown-sep { align-self: start; margin-top: .3rem; color: #f6a0af; font-size: 1.4rem; }
+.alarm-clock .ist-clock { border-top: 1px solid #d38a9d33; padding-top: .4rem; color: #dcb3c2; letter-spacing: .06em; }
+.alarm-clock .ist-clock strong { color: #ffe0e4; font-variant-numeric: tabular-nums; }
+@media (max-width: 380px) {
+  .alarm-clock .countdown-label { gap: .35rem; letter-spacing: .08em; }
+  .timer-date { font-size: .48rem; }
+  .alarm-clock .countdown-strip { gap: .2rem; padding-inline: .35rem; }
+  .alarm-clock .countdown-strip strong { font-size: 1.5rem; }
+  .alarm-clock .countdown-strip > div > span { font-size: .46rem; letter-spacing: .05em; }
+}
