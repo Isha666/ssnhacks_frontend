@@ -572,6 +572,7 @@ export function App() {
               <div className="timeline-summary">
                 <p>{EVENT_META.dates}</p>
 
+              <div className="alarm-clock">
               <span className="countdown-label">
                 COUNTDOWN TO 09 JAN 2027 · 00:00 IST
               </span>
@@ -605,6 +606,7 @@ export function App() {
               <p className="ist-clock">
                 LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
               </p>
+              </div>
 
               </div>
 
@@ -655,7 +657,12 @@ export function App() {
               </div>
             </div>
 
-            <div className="section-visual">
+            <div className="section-visual timeline-machine">
+              <svg key={activeMilestone} className="roller-current" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path className="current-wire" d="M0 80 H12 Q18 80 18 72 V46 Q18 40 25 40 H49"/>
+                <path className="current-charge" d="M0 80 H12 Q18 80 18 72 V46 Q18 40 25 40 H49" pathLength="1"/>
+                <circle cx="49" cy="40" r="1" />
+              </svg>
               <ViewportProp
                 cameraPosition={[0, 0.15, 5.2]}
                 fov={36}
