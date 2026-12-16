@@ -39,14 +39,9 @@ function lerp3(
   ];
 }
 
-interface SectionBounds {
-  top: number;
-  height: number;
-}
-
 /**
  * Unified WebGL Liquid-Silk Shader spanning all 10 sections cleanly,
- * using cached section bounds + smoothed scroll damping to stay steady across viewports.
+ * using document coordinates to keep its path steady across viewports.
  */
 export function FluidBackdrop() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -66,10 +61,15 @@ export function FluidBackdrop() {
     });
     if (!gl) return;
 
+    const rows = 64;
+    const vertices = new Float32Array((rows + 1) * 6);
     const vsSource = `
       attribute vec2 aPos;
+      attribute float aDocY;
+      varying float vDocY;
       varying vec2 vUv;
       void main() {
+        vDocY = aDocY;
         vUv = aPos * 0.5 + 0.5;
         gl_Position = vec4(aPos, 0.0, 1.0);
       }
@@ -80,8 +80,7 @@ export function FluidBackdrop() {
       varying vec2 vUv;
       uniform float uTime;
       uniform float uScroll;
-      uniform float uDocTop;
-      uniform float uDocBottom;
+      varying float vDocY;
       uniform float uHeadDocY;
       uniform vec2 uRes;
       uniform vec3 uColorA;
@@ -124,8 +123,7 @@ export function FluidBackdrop() {
       }
 
       void main() {
-        float screenY = 1.0 - vUv.y;
-        float docY = mix(uDocTop, uDocBottom, screenY);
+        float docY = vDocY;
 
         vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
         vec2 bgUv = (vUv - 0.5) * aspect * 1.35;
@@ -136,10 +134,7 @@ export function FluidBackdrop() {
           fbm(bgUv + vec2(0.0, t)),
           fbm(bgUv + vec2(5.2, 1.3 - t * 0.8))
         );
-        vec2 r = vec2(
-          fbm(bgUv + 2.5 * q + vec2(1.7, 9.2) + 0.14 * t),
-          fbm(bgUv + 2.3 * q + vec2(8.3, 2.8) - 0.12 * t)
-        );
+        vec2 r = vec2(noise(bgUv + 2.5 * q + vec2(1.7, 9.2) + 0.14 * t), q.y);
         float f = fbm(bgUv + 1.9 * r);
 
         float bgRidge = 1.0 - abs(sin((f * 3.2 + r.x * 1.4) * 3.14159));
@@ -153,7 +148,7 @@ export function FluidBackdrop() {
 
         // --- MAIN LIQUID-SILK STREAM ---
         float cx = streamCenterX(docY);
-        float warp = (r.x - 0.5) * 0.13 + (q.y - 0.5) * 0.07;
+        float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
         float dx = (vUv.x - cx + warp) * aspect.x;
         float dist = abs(dx);
 
@@ -170,7 +165,7 @@ export function FluidBackdrop() {
 
         col += streamCol * reveal;
 
-        float headX = streamCenterX(uHeadDocY);
+        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
@@ -191,26 +186,31 @@ export function FluidBackdrop() {
     };
 
     const program = gl.createProgram()!;
-    gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
-    gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+    const vertexShader = compile(gl.VERTEX_SHADER, vsSource);
+    const fragmentShader = compile(gl.FRAGMENT_SHADER, fsSource);
+    gl.attachShader(program, vertexShader);
+    gl.attachShader(program, fragmentShader);
     gl.linkProgram(program);
+    gl.deleteShader(vertexShader);
+    gl.deleteShader(fragmentShader);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      gl.deleteProgram(program);
+      return;
+    }
     gl.useProgram(program);
 
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]),
-      gl.STATIC_DRAW,
-    );
+    gl.bufferData(gl.ARRAY_BUFFER, vertices.byteLength, gl.DYNAMIC_DRAW);
     const loc = gl.getAttribLocation(program, 'aPos');
+    const docLoc = gl.getAttribLocation(program, 'aDocY');
     gl.enableVertexAttribArray(loc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(docLoc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 12, 0);
+    gl.vertexAttribPointer(docLoc, 1, gl.FLOAT, false, 12, 8);
 
     const uTime = gl.getUniformLocation(program, 'uTime');
     const uScroll = gl.getUniformLocation(program, 'uScroll');
-    const uDocTop = gl.getUniformLocation(program, 'uDocTop');
-    const uDocBottom = gl.getUniformLocation(program, 'uDocBottom');
     const uHeadDocY = gl.getUniformLocation(program, 'uHeadDocY');
     const uRes = gl.getUniformLocation(program, 'uRes');
     const uColorA = gl.getUniformLocation(program, 'uColorA');
@@ -219,30 +219,38 @@ export function FluidBackdrop() {
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
-    let sectionBounds: SectionBounds[] = [];
+    let centers: number[] = [];
+    let slopes: number[] = [];
+    let geometryDirty = true;
 
     const measureLayout = () => {
       viewH = Math.max(1, window.innerHeight);
-      const totalH = Math.max(viewH + 1, document.documentElement.scrollHeight);
-      maxScroll = Math.max(1, totalH - viewH);
-      const sections = Array.from(document.querySelectorAll('main > section'));
-      sectionBounds = sections.map((sec) => {
-        const el = sec as HTMLElement;
-        return { top: el.offsetTop, height: Math.max(1, el.offsetHeight) };
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
+      centers = Array.from(document.querySelectorAll('main > section'), (section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top + window.scrollY + rect.height / 2;
       });
+      const rates = centers.slice(1).map((center, i) => 1 / Math.max(1, center - centers[i]));
+      slopes = centers.map((_, i) => {
+        const left = rates[i - 1] ?? rates[i] ?? 1 / viewH;
+        const right = rates[i] ?? left;
+        return 2 * left * right / (left + right);
+      });
+      geometryDirty = true;
     };
 
-    const pxToDocY = (docPx: number): number => {
-      const count = sectionBounds.length;
-      if (count === 0) return (docPx / Math.max(1, maxScroll + viewH)) * 10;
-      if (docPx <= sectionBounds[0].top) return 0;
-      for (let i = 0; i < count; i++) {
-        const s = sectionBounds[i];
-        if (docPx < s.top + s.height || i === count - 1) {
-          return i + Math.max(0, Math.min(1.15, (docPx - s.top) / s.height));
-        }
-      }
-      return count;
+    // Interpolate between section centers in page coordinates, with matching
+    // tangents at the joins so short and tall sections share one smooth route.
+    const pxToDocY = (docPx: number) => {
+      const last = centers.length - 1;
+      if (last < 0) return docPx / viewH;
+      if (docPx <= centers[0]) return 0.5 + (docPx - centers[0]) * slopes[0];
+      if (docPx >= centers[last]) return last + 0.5 + (docPx - centers[last]) * slopes[last];
+      const i = centers.findIndex((center) => center > docPx) - 1;
+      const span = centers[i + 1] - centers[i];
+      const t = (docPx - centers[i]) / span;
+      return i + 0.5 + t * t * (3 - 2 * t)
+        + span * t * (1 - t) * ((1 - t) * slopes[i] - t * slopes[i + 1]);
     };
 
     const resize = () => {
@@ -259,25 +267,34 @@ export function FluidBackdrop() {
 
     const ro = new ResizeObserver(() => measureLayout());
     ro.observe(document.documentElement);
+    document.querySelectorAll('main > section').forEach((section) => ro.observe(section));
     window.addEventListener('resize', resize);
 
     let raf = 0;
     const start = performance.now();
-    let last = start;
-    let smoothY = window.scrollY;
+    let lastScrollY = -1;
+    let lastDraw = -Infinity;
+    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
 
     const render = (now: number) => {
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) * 0.001));
-      last = now;
-
-      const targetY = window.scrollY;
-      const alpha = reducedMotion ? 1 : 1 - Math.exp(-18 * dt);
-      smoothY += (targetY - smoothY) * alpha;
-      if (Math.abs(targetY - smoothY) < 0.25) smoothY = targetY;
-
-      const docTop = pxToDocY(smoothY);
-      const docBottom = pxToDocY(smoothY + viewH);
-      const docFocus = pxToDocY(smoothY + viewH * 0.50);
+      if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
+        raf = requestAnimationFrame(render);
+        return;
+      }
+      lastDraw = now;
+      const scrollY = window.scrollY;
+      if (geometryDirty || scrollY !== lastScrollY) {
+        for (let row = 0; row <= rows; row++) {
+          const fraction = row / rows;
+          const y = 1 - 2 * fraction;
+          const docY = pxToDocY(scrollY + viewH * fraction);
+          vertices.set([-1, y, docY, 1, y, docY], row * 6);
+        }
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+        geometryDirty = false;
+        lastScrollY = scrollY;
+      }
+      const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
       const headDocY = reducedMotion
@@ -300,16 +317,14 @@ export function FluidBackdrop() {
       const base = lerp3(p0.base, p1.base, mixT);
 
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
-      gl.uniform1f(uScroll, (smoothY / Math.max(1, maxScroll)) * 2.6);
-      gl.uniform1f(uDocTop, docTop);
-      gl.uniform1f(uDocBottom, docBottom);
+      gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
       gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform3f(uColorA, cA[0], cA[1], cA[2]);
       gl.uniform3f(uColorB, cB[0], cB[1], cB[2]);
       gl.uniform3f(uBase, base[0], base[1], base[2]);
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (rows + 1) * 2);
 
       if (!reducedMotion && !document.hidden) {
         raf = requestAnimationFrame(render);
@@ -318,9 +333,16 @@ export function FluidBackdrop() {
 
     raf = requestAnimationFrame(render);
 
+    const refreshStatic = () => {
+      if (!reducedMotion) return;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(render);
+    };
+    window.addEventListener('scroll', refreshStatic, { passive: true });
+    window.addEventListener('resize', refreshStatic);
     const onVisibility = () => {
       if (!document.hidden && !reducedMotion) {
-        last = performance.now();
+        geometryDirty = true;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(render);
       }
@@ -329,7 +351,11 @@ export function FluidBackdrop() {
 
     return () => {
       cancelAnimationFrame(raf);
+      gl.deleteBuffer(buf);
+      gl.deleteProgram(program);
       ro.disconnect();
+      window.removeEventListener('scroll', refreshStatic);
+      window.removeEventListener('resize', refreshStatic);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', onVisibility);
     };
