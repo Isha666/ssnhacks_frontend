@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ABOUT_PILLARS } from '../content/event';
+
+gsap.registerPlugin(ScrollTrigger);
 
 type StageId = (typeof ABOUT_PILLARS)[number]['id'];
 
@@ -105,6 +108,7 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const beamRef = useRef<HTMLSpanElement>(null);
   const panelRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -143,72 +147,112 @@ export function AboutSection() {
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!hasEntered || !sectionRef.current) return;
+  useLayoutEffect(() => {
+    const section = sectionRef.current;
+    const frame = frameRef.current;
+    if (!section || !frame) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
 
     const ctx = gsap.context(() => {
-      if (frameRef.current) {
-        gsap.fromTo(
-          frameRef.current,
-          { opacity: 0.25, y: 16 },
-          { opacity: 1, y: 0, duration: 0.54, ease: 'power3.out' },
-        );
-      }
-
       const orderedPanels = ABOUT_PILLARS.map((pillar) => panelRefs.current[pillar.id]).filter(
         (el): el is HTMLButtonElement => Boolean(el),
       );
-
-      gsap.fromTo(
-        orderedPanels,
-        { opacity: 0, y: 16 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.44,
-          stagger: 0.08,
-          ease: 'power2.out',
-          delay: 0.08,
-        },
-      );
-
-      if (rocketWrapRef.current) {
-        gsap.fromTo(
-          rocketWrapRef.current,
-          { y: 18, opacity: 0.25 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.6,
-            ease: 'power3.out',
-            delay: 0.1,
-          },
-        );
-      }
-
       const orderedPlates = ABOUT_PILLARS.map((pillar) => plateRefs.current[pillar.id]).filter(
         (el): el is HTMLButtonElement => Boolean(el),
       );
 
-      gsap.fromTo(
+      gsap.set(frame, {
+        clipPath: 'inset(0% 0% 100% 0%)',
+        y: -18,
+        scaleY: 0.94,
+        opacity: 0.4,
+        transformOrigin: 'top center',
+      });
+      if (beamRef.current) {
+        gsap.set(beamRef.current, { top: '0%', opacity: 0.95 });
+      }
+      gsap.set(orderedPanels, { opacity: 0, y: -10 });
+      if (rocketWrapRef.current) {
+        gsap.set(rocketWrapRef.current, { y: 20, opacity: 0.25 });
+      }
+      gsap.set(orderedPlates, { scale: 0.9, opacity: 0 });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      tl.to(frame, {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        y: 0,
+        scaleY: 1,
+        opacity: 1,
+        duration: 0.58,
+        ease: 'power3.out',
+        clearProps: 'clipPath,transform',
+      });
+
+      if (beamRef.current) {
+        tl.to(
+          beamRef.current,
+          {
+            top: '100%',
+            opacity: 0,
+            duration: 0.58,
+            ease: 'power3.out',
+          },
+          0,
+        );
+      }
+
+      tl.to(
+        orderedPanels,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.36,
+          stagger: 0.07,
+          ease: 'power2.out',
+          clearProps: 'transform',
+        },
+        0.24,
+      );
+
+      if (rocketWrapRef.current) {
+        tl.to(
+          rocketWrapRef.current,
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.5,
+            ease: 'power3.out',
+            clearProps: 'transform',
+          },
+          0.18,
+        );
+      }
+
+      tl.to(
         orderedPlates,
-        { scale: 0.9, opacity: 0 },
         {
           scale: 1,
           opacity: 1,
-          duration: 0.46,
-          stagger: 0.08,
+          duration: 0.38,
+          stagger: 0.07,
           ease: 'power2.out',
-          delay: 0.14,
+          clearProps: 'transform',
         },
+        0.28,
       );
     }, sectionRef);
 
     return () => ctx.revert();
-  }, [hasEntered]);
+  }, []);
 
   const handleToggleSelect = (id: StageId) => {
     setSelectedStage((current) => (current === id ? null : id));
@@ -226,6 +270,7 @@ export function AboutSection() {
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
           <div ref={frameRef} className="about-hex-enclosure">
+            <span ref={beamRef} className="about-unroll-beam" aria-hidden="true" />
             {/* Shared Never-Hidden SVG Gradients for Both Desktop & Mobile Hexagon Enclosures */}
             <svg width="0" height="0" className="prize-svg-defs" aria-hidden="true">
               <defs>

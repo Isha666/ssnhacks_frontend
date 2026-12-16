@@ -1903,6 +1903,19 @@ body {
   isolation: isolate;
 }
 
+.about-unroll-beam {
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #e5dcff 25%, #b5ebff 50%, #e5dcff 75%, transparent);
+  box-shadow: 0 0 14px rgba(181, 235, 255, 0.75);
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+}
+
 .about-hex-frame-svg {
   position: absolute;
   inset: 0;
