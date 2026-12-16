@@ -636,71 +636,68 @@ export function App() {
             </div>
 
             <div className="section-content">
-              <div className="section-eyebrow eyebrow-mint">
-                <span className="eyebrow-line" aria-hidden="true" />
-                Let&apos;s Register.
-              </div>
-
-              <h2 className="section-title">Make it official.</h2>
-              <p className="section-subtitle">
-                Your journey to SSN Hacks 1.0 starts here.
-              </p>
-
-              <form className="glass-card form-card-mint" onSubmit={handleRegister}>
-                <span className="form-card-eyebrow">TEAM REGISTRATION</span>
-
-                <label className="form-field">
-                  <span>Team name *</span>
-                  <input
-                    type="text"
-                    required
-                    value={regTeam}
-                    onChange={(e) => setRegTeam(e.target.value)}
-                    placeholder="e.g. Team Astra"
-                  />
-                </label>
-
-                <div className="form-two-col">
+              <form
+                className="form-card-mint"
+                onSubmit={handleRegister}
+                aria-labelledby="registration-title"
+              >
+                <h2 id="registration-title" className="registration-sheet-title">
+                  Team registration
+                </h2>
+                <div className="registration-sheet-fields">
                   <label className="form-field">
-                    <span>Team leader name *</span>
-                    <input type="text" required placeholder="Full name" />
+                    <span>Team name *</span>
+                    <input
+                      type="text"
+                      required
+                      value={regTeam}
+                      onChange={(e) => setRegTeam(e.target.value)}
+                      placeholder="e.g. Team Astra"
+                    />
                   </label>
-                  <label className="form-field">
-                    <span>Phone number *</span>
-                    <input type="tel" required placeholder="+91 98765 43210" />
-                  </label>
-                </div>
 
-                <div className="form-two-col">
-                  <label className="form-field">
-                    <span>Team leader email *</span>
-                    <input type="email" required placeholder="name@example.com" />
-                  </label>
-                  <label className="form-field">
-                    <span>College / Institution *</span>
-                    <input type="text" required placeholder="Your institution" />
-                  </label>
-                </div>
+                  <div className="form-two-col">
+                    <label className="form-field">
+                      <span>Team leader name *</span>
+                      <input type="text" required placeholder="Full name" />
+                    </label>
+                    <label className="form-field">
+                      <span>Phone number *</span>
+                      <input type="tel" required placeholder="+91 98765 43210" />
+                    </label>
+                  </div>
 
-                <div className="form-two-col">
-                  <label className="form-field">
-                    <span>Track *</span>
-                    <select defaultValue={TRACKS[0].id}>
-                      {TRACKS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.number} · {t.title}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="form-field">
-                    <span>Members *</span>
-                    <select defaultValue="3">
-                      <option value="2">2 / 4 (Members)</option>
-                      <option value="3">3 / 4 (Members)</option>
-                      <option value="4">4 / 4 (Members)</option>
-                    </select>
-                  </label>
+                  <div className="form-two-col">
+                    <label className="form-field">
+                      <span>Team leader email *</span>
+                      <input type="email" required placeholder="name@example.com" />
+                    </label>
+                    <label className="form-field">
+                      <span>College / Institution *</span>
+                      <input type="text" required placeholder="Your institution" />
+                    </label>
+                  </div>
+
+                  <div className="form-two-col">
+                    <label className="form-field">
+                      <span>Track *</span>
+                      <select defaultValue={TRACKS[0].id}>
+                        {TRACKS.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.number} · {t.title}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="form-field">
+                      <span>Members *</span>
+                      <select defaultValue="3">
+                        <option value="2">2 / 4 (Members)</option>
+                        <option value="3">3 / 4 (Members)</option>
+                        <option value="4">4 / 4 (Members)</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
 
                 <div className="form-submit-row">
@@ -708,7 +705,7 @@ export function App() {
                     {regSubmitted ? 'Slip Printed ✓' : 'Register team →'}
                   </button>
                   {regSubmitted && (
-                    <span className="mint-status">
+                    <span className="mint-status" role="status">
                       Preview slip printed for {regTeam || 'your team'}.
                     </span>
                   )}
