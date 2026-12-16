@@ -156,34 +156,32 @@ export function AboutSection() {
     if (reduceMotion) return;
 
     const ctx = gsap.context(() => {
-      const orderedPanels = ABOUT_PILLARS.map((pillar) => panelRefs.current[pillar.id]).filter(
-        (el): el is HTMLButtonElement => Boolean(el),
-      );
       const orderedPlates = ABOUT_PILLARS.map((pillar) => plateRefs.current[pillar.id]).filter(
         (el): el is HTMLButtonElement => Boolean(el),
       );
 
       gsap.set(frame, {
-        clipPath: 'inset(0% 0% 100% 0%)',
-        y: -18,
+        clipPath: 'inset(0% 0% 96% 0%)',
+        y: -16,
         scaleY: 0.94,
-        opacity: 0.4,
+        opacity: 0.72,
         transformOrigin: 'top center',
       });
       if (beamRef.current) {
-        gsap.set(beamRef.current, { top: '0%', opacity: 0.95 });
+        gsap.set(beamRef.current, { top: '4%', opacity: 0.95 });
       }
-      gsap.set(orderedPanels, { opacity: 0, y: -10 });
       if (rocketWrapRef.current) {
-        gsap.set(rocketWrapRef.current, { y: 20, opacity: 0.25 });
+        gsap.set(rocketWrapRef.current, { y: 26, opacity: 0.45 });
       }
-      gsap.set(orderedPlates, { scale: 0.9, opacity: 0 });
+      gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 84%',
-          once: true,
+          start: 'top 90%',
+          end: 'top 22%',
+          scrub: 0.45,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -192,9 +190,8 @@ export function AboutSection() {
         y: 0,
         scaleY: 1,
         opacity: 1,
-        duration: 0.58,
-        ease: 'power3.out',
-        clearProps: 'clipPath,transform',
+        duration: 1,
+        ease: 'none',
       });
 
       if (beamRef.current) {
@@ -203,25 +200,12 @@ export function AboutSection() {
           {
             top: '100%',
             opacity: 0,
-            duration: 0.58,
-            ease: 'power3.out',
+            duration: 1,
+            ease: 'none',
           },
           0,
         );
       }
-
-      tl.to(
-        orderedPanels,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.36,
-          stagger: 0.07,
-          ease: 'power2.out',
-          clearProps: 'transform',
-        },
-        0.24,
-      );
 
       if (rocketWrapRef.current) {
         tl.to(
@@ -229,11 +213,10 @@ export function AboutSection() {
           {
             y: 0,
             opacity: 1,
-            duration: 0.5,
-            ease: 'power3.out',
-            clearProps: 'transform',
+            duration: 0.85,
+            ease: 'power2.out',
           },
-          0.18,
+          0.15,
         );
       }
 
@@ -242,12 +225,11 @@ export function AboutSection() {
         {
           scale: 1,
           opacity: 1,
-          duration: 0.38,
-          stagger: 0.07,
+          duration: 0.65,
+          stagger: 0.1,
           ease: 'power2.out',
-          clearProps: 'transform',
         },
-        0.28,
+        0.25,
       );
     }, sectionRef);
 
