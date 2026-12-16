@@ -277,17 +277,21 @@ export function FluidBackdrop() {
 
       const docTop = pxToDocY(smoothY);
       const docBottom = pxToDocY(smoothY + viewH);
-      const docFocus = pxToDocY(smoothY + viewH * 0.58);
+      const docFocus = pxToDocY(smoothY + viewH * 0.50);
 
       const sectionsCount = SECTION_PALETTES.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
-        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.16));
+        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.22));
 
-      const fIdx = Math.max(0, Math.min(sectionsCount - 1, docFocus));
-      const i0 = Math.floor(fIdx);
+      // Anchor each section's pure palette at its center (i + 0.5) and transition
+      // smoothly across the boundary between sections instead of switching early.
+      const shifted = Math.max(0, Math.min(sectionsCount - 1, docFocus - 0.5));
+      const i0 = Math.floor(shifted);
       const i1 = Math.min(sectionsCount - 1, i0 + 1);
-      const mixT = fIdx - i0;
+      const rawT = shifted - i0;
+      const edge = Math.max(0, Math.min(1, (rawT - 0.26) / 0.48));
+      const mixT = edge * edge * (3 - 2 * edge);
       const p0 = SECTION_PALETTES[i0];
       const p1 = SECTION_PALETTES[i1];
 
