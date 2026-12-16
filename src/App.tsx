@@ -670,14 +670,14 @@ export function App() {
                 LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
               </p>
               </div>
+              <p className="milestone-instruction">
+                Choose a milestone · turn the story forward
+              </p>
             </div>
             <div
               className="section-content"
               style={{ '--milestone-progress': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}
             >
-              <p className="milestone-instruction">
-                Choose a milestone · turn the story forward
-              </p>
               <div className="milestone-dial">
               <svg className="dial-scale" viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M 0 172 Q 500 -65 1000 172" />
