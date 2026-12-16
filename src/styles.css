@@ -1143,3 +1143,66 @@ body {
     height: 240px;
   }
 }
+
+/* Registration sheet mounted between two geometric rails. */
+#register .section-title {
+  font-size: clamp(1.8rem, 3.5vw, 3rem);
+}
+
+#register .form-card-mint {
+  position: relative;
+  padding: clamp(1.15rem, 3vw, 2rem) clamp(1.25rem, 3vw, 2.25rem);
+  border: 1px solid #74cdbb63;
+  border-radius: 0;
+  background: linear-gradient(125deg, #17322f, #0d171e 34%, #0b141a 72%, #15322e);
+  box-shadow: 0 14px 32px #0005, inset 0 0 0 5px #081619;
+}
+
+#register .form-card-mint::before,
+#register .form-card-mint::after {
+  content: '';
+  position: absolute;
+  inset-block: -5px;
+  width: 6px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #173c36, #8fe2cd 45%, #38615c 70%, #102928);
+  box-shadow: 0 0 12px #74e5be25;
+}
+
+#register .form-card-mint::before { left: 0; }
+#register .form-card-mint::after { right: 0; }
+
+#register .form-card-eyebrow {
+  padding-block-end: .8rem;
+  border-bottom: 1px solid #84cabd45;
+}
+
+#register .form-field { min-width: 0; }
+
+#register .form-field span {
+  color: #c6e4df;
+}
+
+#register .form-field input,
+#register .form-field select {
+  min-width: 0;
+  width: 100%;
+  border-radius: 2px;
+  border-color: #54877c80;
+  background: #081217;
+  color-scheme: dark;
+}
+
+#register .form-field :is(input, select):focus-visible {
+  outline: 2px solid #9af4cf;
+  outline-offset: 2px;
+}
+
+#register .form-submit-row {
+  padding-top: .85rem;
+  border-top: 1px solid #84cabd45;
+}
+
+#register .form-submit-row .btn {
+  border-radius: 4px 13px 4px 13px;
+}
