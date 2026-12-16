@@ -1531,13 +1531,13 @@ body {
   overflow: visible;
 }
 .roller-current path { vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.current-wire { stroke: #f9dcb57a; stroke-width: 3; }
+.current-wire { stroke: #c94b638f; stroke-width: 3; }
 .current-charge {
-  stroke: #fff4da;
+  stroke: #ff718d;
   stroke-width: 5;
   stroke-dasharray: .23 .77;
   stroke-dashoffset: 1;
-  filter: drop-shadow(0 0 4px #ffba70);
+  filter: drop-shadow(0 0 4px #ed355b);
   animation: roller-charge 1300ms ease-out 2;
 }
 @keyframes roller-charge {
