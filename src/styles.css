@@ -1375,3 +1375,31 @@ body {
   .milestone-number { font-size:3.5rem; } .roller-current { display:none; }
 }
 @media(prefers-reduced-motion:reduce) { .current-charge { animation:none; opacity:0; } .timeline-grid .milestone-dot { transition:none; } }
+
+/* Keep the complete time engine in one laptop view without shrinking the page. */
+@media (min-width: 1000px) {
+  #timeline { min-height: calc(100svh - 64px); padding-block: 2rem; gap: 1rem; scroll-margin-top: 64px; }
+  .timeline-heading .section-title { font-size: clamp(3rem, 4.5vw, 4.5rem); line-height: 1.05; }
+  .timeline-heading > p { font-size: 1rem; margin-top: .35rem; }
+  .timeline-grid { grid-template-columns: minmax(0, 1.9fr) minmax(285px, 1fr); gap: 2rem; }
+  .timeline-machine { width: 100%; }
+  .timeline-summary { margin-bottom: .8rem; }
+  .alarm-clock { width: min(100%, 430px); padding: .65rem 1rem; }
+  .alarm-clock .countdown-label { margin-bottom: .4rem; font-size: .6rem; }
+  .alarm-clock .countdown-strip { padding: .4rem .6rem; }
+  .alarm-clock .countdown-strip strong { font-size: 2.1rem; }
+  .alarm-clock .ist-clock { margin-top: .4rem; }
+  .milestone-instruction { margin-top: .6rem; font-size: .75rem; }
+  .milestone-dial { height: 190px; }
+  .dial-scale { height: 173px; }
+  .timeline-grid .milestones-rail > li { top: calc(var(--stop-y) * .72); transform: translate(-50%, -22px); }
+  .timeline-grid .milestone-dot { width: 44px; height: 44px; font-size: 1rem; }
+  .timeline-grid .milestone-btn { gap: .4rem; }
+  .milestone-detail { gap: .5rem 1rem; padding-inline: .5rem; }
+  .milestone-number { font-size: 4rem; }
+  .milestone-detail h3 { font-size: clamp(1.35rem, 2vw, 1.9rem); }
+  .milestone-detail p { font-size: .8rem; }
+  .milestone-controls { margin-top: 0; }
+  .milestone-controls .btn { padding-block: .4rem; }
+  .timeline-viewport { height: clamp(260px, 43svh, 350px); }
+}
