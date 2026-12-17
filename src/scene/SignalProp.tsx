@@ -37,7 +37,7 @@ export function SignalProp() {
 
   return (
     <>
-      <ambientLight intensity={0.85} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 5, 5]} intensity={2.2} color="#a5b4fc" />
       <directionalLight position={[-4, 2, 4]} intensity={1.2} color="#6366f1" />
       <pointLight position={[0, 1.4, 3]} intensity={2.2} color="#6366f1" />

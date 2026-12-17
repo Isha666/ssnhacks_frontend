@@ -62,7 +62,7 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
 
   return (
     <>
-      <ambientLight intensity={1.05} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[0, 1.5, 6]} intensity={1.85} color="#fff0f3" />
       <directionalLight position={[4, 5, 6]} intensity={1.9} color="#ff8070" />
       <pointLight position={[0, 1, 4]} intensity={2.0} color="#e53946" />

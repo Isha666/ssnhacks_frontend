@@ -1,5 +1,14 @@
 import * as T from 'three';
-import { mesh, type Finishes } from './builders';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mesh, roundedDisc, type Finishes } from './builders';
+import { fresnelGlass } from './labHardware';
+import {
+  clockCase,
+  crystalDome,
+  domeZAt,
+  gearWheel,
+  taperedHand,
+} from './clockParts';
 
 export interface TimelineMilestoneItem {
   id: string;
@@ -72,27 +81,62 @@ function rollerTexture(
   return texture;
 }
 
-function gear(teeth: number, radius: number, depth: number) {
-  const shape = new T.Shape();
-  for (let i = 0; i < teeth * 4; i++) {
-    const angle = (i / (teeth * 4)) * Math.PI * 2;
-    const r = i % 4 < 2 ? radius : radius * 0.82;
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r;
-    if (i === 0) shape.moveTo(x, y);
-    else shape.lineTo(x, y);
+/** Printed dial: deep crimson-black sunburst, minute track, small text. */
+function dialTexture() {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const c = size / 2;
+    const bg = ctx.createRadialGradient(c, c * 0.8, 40, c, c, c);
+    bg.addColorStop(0, '#3a1420');
+    bg.addColorStop(0.65, '#1e0b12');
+    bg.addColorStop(1, '#0d0508');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, size, size);
+    // Sunburst brushing: fine radial lines catch light like a real dial.
+    ctx.globalAlpha = 0.07;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 720; i++) {
+      const a = (i / 720) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(c + Math.cos(a) * 40, c + Math.sin(a) * 40);
+      ctx.lineTo(c + Math.cos(a) * c, c + Math.sin(a) * c);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Minute track (dial radius 1.74 maps to c).
+    const R = (r: number) => (r / 1.74) * c;
+    ctx.strokeStyle = '#f6e9ec';
+    for (let i = 0; i < 60; i++) {
+      if (i % 5 === 0) continue; // hour markers are raised 3D parts
+      const a = (i / 60) * Math.PI * 2;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(c + Math.sin(a) * R(1.5), c - Math.cos(a) * R(1.5));
+      ctx.lineTo(c + Math.sin(a) * R(1.62), c - Math.cos(a) * R(1.62));
+      ctx.stroke();
+    }
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(c, c, R(1.65), 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#f6e9ec';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 44px "Space Grotesk", Arial, sans-serif';
+    ctx.fillText('SSN HACKS', c, c - R(0.62));
+    ctx.fillStyle = '#ff6072';
+    ctx.font = '600 32px "Space Grotesk", Arial, sans-serif';
+    ctx.fillText('IST  ·  24H BUILD', c, c + R(0.66));
   }
-  shape.closePath();
-  const geo = new T.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: true,
-    bevelSegments: 1,
-    bevelSize: 0.025,
-    bevelThickness: 0.025,
-    curveSegments: 3,
-  });
-  geo.translate(0, 0, -depth / 2);
-  return geo;
+  const tex = new T.CanvasTexture(canvas);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
 }
 
 const cubeEdgePairs: [number, number][] = [
@@ -186,7 +230,6 @@ export function createTimelineEngine(
     envMapIntensity: 1.45,
   });
   const glow = f.glow(CRIMSON, 1.05);
-  const coralGlow = f.glow(CORAL, 0.85);
 
   const pulseMat = new T.ShaderMaterial({
     transparent: true,
@@ -221,9 +264,9 @@ export function createTimelineEngine(
   });
 
   // Left axle inlet pedestal
-  mesh(new T.BoxGeometry(0.42, 2.75, 0.62), dark, machine, -5.1, -1.15, 0.2);
+  mesh(new RoundedBoxGeometry(0.42, 2.75, 0.62, 3, 0.07), dark, machine, -5.1, -1.15, 0.2);
   const leftCap = mesh(
-    new T.CylinderGeometry(0.62, 0.68, 0.62, 32),
+    roundedDisc(0.62, 0.68, 0.62, 64, 0.08),
     cubeChrome,
     machine,
     -5.2,
@@ -255,9 +298,9 @@ export function createTimelineEngine(
       map: drumTex,
       emissiveMap: drumTex,
       emissive: new T.Color('#ffffff'),
-      emissiveIntensity: 0.52,
-      metalness: 0.35,
-      roughness: 0.28,
+      emissiveIntensity: 0.3,
+      metalness: 0.2,
+      roughness: 0.34,
       clearcoat: 0.25,
       clearcoatRoughness: 0.18,
     });
@@ -306,84 +349,79 @@ export function createTimelineEngine(
     1.2,
   ).rotation.z = Math.PI;
 
-  // Mechanical clock housing + hands + rear gears
+  // Clock head: turned case + bezel, printed dial, raised chrome indices,
+  // tapered hands under a domed glass crystal, brass train wheels behind.
   const clock = new T.Group();
   machine.add(clock);
   clock.position.set(5.45, 0.15, 0.2);
-  mesh(new T.BoxGeometry(0.55, 2.55, 0.65), dark, machine, 5.45, -1.25, 0.2);
+  mesh(new RoundedBoxGeometry(0.55, 2.55, 0.65, 3, 0.08), dark, machine, 5.45, -1.25, 0.2);
 
-  const cylinder = (
-    r: number,
-    depth: number,
-    material: T.Material,
-    z: number,
-  ) => {
-    const geo = new T.CylinderGeometry(r, r, depth, 48);
-    geo.rotateX(Math.PI / 2);
-    return mesh(geo, material, clock, 0, 0, z);
-  };
-  cylinder(2.08, 0.9, cubeChrome, 0);
-  cylinder(1.86, 0.14, dark, 0.48);
-  cylinder(1.72, 0.08, new T.MeshBasicMaterial({ color: '#140c10' }), 0.58);
-  mesh(new T.TorusGeometry(1.9, 0.13, 12, 64), cubeChrome, clock, 0, 0, 0.62);
-  mesh(new T.TorusGeometry(1.7, 0.028, 6, 64), glow, clock, 0, 0, 0.65);
-
-  const tickPoints: number[] = [];
-  for (let i = 0; i < 60; i++) {
-    const angle = (i / 60) * Math.PI * 2;
-    const outer = 1.56;
-    const inner = i % 5 === 0 ? 1.32 : 1.44;
-    tickPoints.push(Math.sin(angle) * inner, Math.cos(angle) * inner, 0.67);
-    tickPoints.push(Math.sin(angle) * outer, Math.cos(angle) * outer, 0.67);
-  }
-  const marks = new T.BufferGeometry();
-  marks.setAttribute('position', new T.Float32BufferAttribute(tickPoints, 3));
-  clock.add(
-    new T.LineSegments(
-      marks,
-      new T.LineBasicMaterial({
-        color: '#ffecec',
-        transparent: true,
-        opacity: 0.92,
-      }),
-    ),
+  const DIAL_Z = 0.565;
+  mesh(clockCase(DIAL_Z - 0.005), cubeChrome, clock);
+  mesh(
+    new T.CircleGeometry(1.75, 96),
+    new T.MeshStandardMaterial({
+      map: dialTexture(),
+      metalness: 0.25,
+      roughness: 0.38,
+    }),
+    clock,
+    0,
+    0,
+    DIAL_Z,
   );
+  mesh(new T.TorusGeometry(1.775, 0.018, 6, 96), glow, clock, 0, 0, DIAL_Z + 0.01);
 
-  const hands = [
-    { length: 0.82, width: 0.08, material: f.pearl },
-    { length: 1.18, width: 0.054, material: f.pearl },
-    { length: 1.32, width: 0.026, material: glow },
-  ].map(({ length, width, material }) => {
+  // Applied hour markers (double at 12).
+  const indexGeo = new RoundedBoxGeometry(0.075, 0.27, 0.04, 2, 0.015);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const offsets = i === 0 ? [-0.055, 0.055] : [0];
+    for (const o of offsets) {
+      const marker = mesh(
+        indexGeo,
+        cubeChrome,
+        clock,
+        Math.sin(a) * 1.38 + Math.cos(a) * o,
+        Math.cos(a) * 1.38 - Math.sin(a) * o,
+        DIAL_Z + 0.02,
+      );
+      marker.rotation.z = -a;
+    }
+  }
+
+  const dome = crystalDome(1.8, 0.24, 0.66);
+  const handSpecs = [
+    { length: 0.9, width: 0.13, z: DIAL_Z + 0.045, material: f.pearl, cw: 0 },
+    { length: 1.3, width: 0.09, z: DIAL_Z + 0.075, material: f.pearl, cw: 0 },
+    { length: 1.45, width: 0.03, z: DIAL_Z + 0.105, material: glow, cw: 0.07 },
+  ];
+  const hands = handSpecs.map(({ length, width, z, material, cw }) => {
     const pivot = new T.Group();
     clock.add(pivot);
-    mesh(
-      new T.BoxGeometry(width, length, 0.045),
-      material,
-      pivot,
-      0,
-      length / 2,
-      0.75,
-    );
+    mesh(taperedHand(length, width, 0.018, cw), material, pivot, 0, 0, z);
     return pivot;
   });
-  mesh(new T.SphereGeometry(0.12, 16, 12), glow, clock, 0, 0, 0.82);
+  mesh(roundedDisc(0.085, 0.085, 0.05, 32, 0.015), cubeChrome, clock, 0, 0, DIAL_Z + 0.14)
+    .rotation.x = Math.PI / 2;
+  // Hands must sit under the crystal everywhere they sweep.
+  clock.userData.handClearance = Math.min(
+    ...handSpecs.map((h) => domeZAt(h.length, dome) - (h.z + 0.04)),
+  );
+  const crystal = mesh(dome.geometry, fresnelGlass('#ffffff', 0.04, 0.55), clock);
+  crystal.renderOrder = 2;
 
+  const brass = new T.MeshStandardMaterial({ color: '#d4a95a', metalness: 1, roughness: 0.3 });
+  const copper = new T.MeshStandardMaterial({ color: '#c97a4b', metalness: 1, roughness: 0.32 });
   const rearGears = [
-    { x: -1.15, y: -1.05, radius: 0.78, teeth: 18 },
-    { x: 0.15, y: -1.25, radius: 0.58, teeth: 14 },
-  ].map((item, i) =>
-    mesh(
-      gear(item.teeth, item.radius, 0.16),
-      i === 1 ? coralGlow : cubeChrome,
-      clock,
-      item.x,
-      item.y,
-      -0.66,
-    ),
+    { x: -1.15, y: -1.05, radius: 0.78, teeth: 24, mat: brass },
+    { x: 0.2, y: -1.28, radius: 0.58, teeth: 18, mat: copper },
+  ].map((item) =>
+    mesh(gearWheel(item.teeth, item.radius, 0.12), item.mat, clock, item.x, item.y, -0.62),
   );
 
   // Grounded support rails & feet
-  mesh(new T.BoxGeometry(11.4, 0.18, 1.3), dark, machine, 0.25, -2.5, 0.2);
+  mesh(new RoundedBoxGeometry(11.4, 0.18, 1.3, 3, 0.06), dark, machine, 0.25, -2.5, 0.2);
   for (const x of [-5.1, -0.85, 5.45]) {
     mesh(
       new T.CylinderGeometry(0.14, 0.22, 0.65, 16),
@@ -394,7 +432,7 @@ export function createTimelineEngine(
       0.2,
     );
     mesh(
-      new T.CylinderGeometry(0.54, 0.66, 0.18, 24),
+      roundedDisc(0.54, 0.66, 0.18, 48, 0.05),
       cubeChrome,
       machine,
       x,

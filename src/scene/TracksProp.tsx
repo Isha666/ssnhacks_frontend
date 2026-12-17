@@ -47,7 +47,7 @@ export function TracksProp({ activeIndex }: TracksPropProps) {
 
   return (
     <>
-      <ambientLight intensity={0.75} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[3, 5, 6]} intensity={1.9} color="#8aefdf" />
       <directionalLight position={[-4, 2, 4]} intensity={1.2} color="#b899ff" />
       <pointLight position={[0, 0.5, 4]} intensity={2.2} color="#42c9dc" />

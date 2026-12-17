@@ -77,7 +77,7 @@ export function PrizeProp() {
 
   return (
     <>
-      <ambientLight intensity={0.75} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 6, 6]} intensity={2.2} color="#ffe2a0" />
       <directionalLight position={[-4, 2, 4]} intensity={1.1} color="#e6b35b" />
       <pointLight position={[0, 1.5, 3]} intensity={2.4} color="#ffd199" />

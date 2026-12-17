@@ -57,7 +57,7 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
 
   return (
     <>
-      <ambientLight intensity={0.9} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 5, 5]} intensity={2.2} color="#edf1f6" />
       <directionalLight position={[-4, 2, 4]} intensity={1.2} color="#9ba5b3" />
       <pointLight position={[0, 1, 3]} intensity={2.0} color="#edf1f6" />

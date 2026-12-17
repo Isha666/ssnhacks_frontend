@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { mesh, type Finishes } from './builders';
+import { mesh, roundedDisc, type Finishes } from './builders';
 
 function glowTexture(size = 128) {
   const canvas = document.createElement('canvas');
@@ -96,7 +96,7 @@ export function createSignalBeacon(f: Finishes) {
     [1.4, 0.22, FLOOR_Y + 0.59, silverChrome],
   ];
   for (const [r, h, y, mat] of tiers) {
-    mesh(new T.CylinderGeometry(r, r * 1.03, h, 48), mat, root, 0, y, 0);
+    mesh(roundedDisc(r, r * 1.03, h, 64, 0.06), mat, root, 0, y, 0);
     rimRing(r + 0.012, y + h / 2 - 0.03, brightIris, root, 0.022);
   }
   rimRing(2.18, FLOOR_Y + 0.04, indigo, root, 0.045);
