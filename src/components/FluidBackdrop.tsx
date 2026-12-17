@@ -203,7 +203,7 @@ export function FluidBackdrop() {
 
         // --- MAIN LIQUID-SILK STREAM ---
         float cx = streamCenterX(docY);
-        float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0);
+        float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
         float dx = (vUv.x - cx + warp) * aspect.x;
         float dist = abs(dx);
 
@@ -221,11 +221,11 @@ export function FluidBackdrop() {
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
         col += streamCol * reveal * (1.0 - heroSpectrum * .86);
 
-        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0);
+        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * .12 * (1.0 - heroSpectrum * .92);
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
