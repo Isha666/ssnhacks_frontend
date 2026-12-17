@@ -152,7 +152,6 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
-          float phone = 1.0 - smoothstep(.68, .95, aspect.x);
           float convergence = smoothstep(.48, 1., travel);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
           float topLight = 1.0 - smoothstep(.05, .28, travel);
@@ -160,9 +159,8 @@ export function FluidBackdrop() {
           float quiet = max(edgeLight, max(topLight, bottomLight));
           quiet = mix(.32, 1., quiet);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
-          quiet *= mix(1., mix(.18, 1., smoothstep(.12,.42,abs(vUv.x-.5))), phone);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
-          vec2 field = vec2(mix(vUv.x, vUv.x * .48 + .28, phone), travel * mix(1., 2.1, phone));
+          vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
@@ -313,9 +311,9 @@ export function FluidBackdrop() {
       const lowPower =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         window.innerWidth < 768;
-      const scale = lowPower ? 0.4 : 0.46;
-      canvas.width = Math.max(128, Math.floor(window.innerWidth * scale));
-      canvas.height = Math.max(160, Math.floor(window.innerHeight * scale));
+      const scale = lowPower ? 0.42 : 0.56;
+      canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
+      canvas.height = Math.max(220, Math.floor(window.innerHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
       measureLayout();
     };
@@ -333,7 +331,7 @@ export function FluidBackdrop() {
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
 
     const render = (now: number) => {
-      if (now - lastDraw < (lowPower ? 40 : 30) && lastScrollY === window.scrollY && !geometryDirty) {
+      if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
         raf = requestAnimationFrame(render);
         return;
       }
@@ -353,7 +351,9 @@ export function FluidBackdrop() {
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
-      const headDocY = sectionsCount + 0.5;
+      const headDocY = reducedMotion
+        ? sectionsCount + 0.5
+        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.22));
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
