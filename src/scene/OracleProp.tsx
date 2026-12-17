@@ -36,7 +36,8 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
     };
   }, [oracle]);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     pulseRef.current = Math.max(0, pulseRef.current - delta * 1.8);
 

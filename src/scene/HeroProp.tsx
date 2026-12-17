@@ -27,7 +27,8 @@ export function HeroProp() {
     });
     geometries.forEach(g => g.dispose()); mats.forEach(m => m.dispose());
   }, [scene]);
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const bounds = state.gl.domElement.getBoundingClientRect();
     const visibleHeight = Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
     const visible = visibleHeight >= Math.min(bounds.height * .4, 180);

@@ -37,7 +37,8 @@ export function TracksProp({ activeIndex }: TracksPropProps) {
     };
   }, [tracks]);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     updateTracks(tracks, activeIndex, t, delta, reducedMotion);
     if (hostRef.current) {

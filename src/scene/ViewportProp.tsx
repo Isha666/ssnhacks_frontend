@@ -35,7 +35,7 @@ export function ViewportProp({
         window.clearTimeout(releaseTimer);
         if (entry.isIntersecting) {
           setShouldMount(true);
-        } else {
+        } else if (className !== 'hero-chandelier') {
           releaseTimer = window.setTimeout(() => setShouldMount(false), 1200);
         }
       },
@@ -57,7 +57,7 @@ export function ViewportProp({
       poolObserver.disconnect();
       activeObserver.disconnect();
     };
-  }, []);
+  }, [className]);
 
   return (
     <div

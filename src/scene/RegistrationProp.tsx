@@ -28,7 +28,8 @@ export function RegistrationProp({ printed, printSequence }: { printed: boolean;
     };
   }, [machine]);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     if (cycle.current.sequence !== printSequence) {
       cycle.current.sequence = printSequence;

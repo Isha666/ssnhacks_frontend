@@ -30,7 +30,8 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
 
   const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     const turn = Math.PI * 2;
     const angle = ((activeMilestone + 0.5) / MILESTONES.length) * turn;

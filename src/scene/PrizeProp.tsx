@@ -33,7 +33,8 @@ export function PrizeProp() {
     };
   }, [sceneData]);
 
-  useFrame((state, delta) => {
+  useFrame((state, frameDelta) => {
+    const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     if (startTimeRef.current === null) {
       startTimeRef.current = t;
