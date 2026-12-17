@@ -146,6 +146,13 @@ export function FluidBackdrop() {
         col += uColorA * bgSilk * 0.095;
         col += uColorB * pow(max(0.0001, bgSilk), 2.0) * 0.08;
 
+        // Hero spectrum merges into the lavender About palette in document space.
+        float heroSpectrum = 1.0 - smoothstep(0.45, 1.0, docY);
+        vec3 spectrum = mix(vec3(.35,.86,.72), vec3(.9,.38,.62), smoothstep(.1,.48,vUv.x));
+        spectrum = mix(spectrum, vec3(1.,.86,.4), smoothstep(.55,.85,vUv.x));
+        spectrum = mix(spectrum, vec3(.25,.4,.95), smoothstep(.5,.95,1.-vUv.y));
+        col += spectrum * bgSilk * .22 * heroSpectrum;
+
         // --- MAIN LIQUID-SILK STREAM ---
         float cx = streamCenterX(docY);
         float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
@@ -163,6 +170,7 @@ export function FluidBackdrop() {
                        + uColorB * (silkRibbon * strands * 0.46 + fineCore * 0.36)
                        + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
+        streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum * .75);
         col += streamCol * reveal;
 
         float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);

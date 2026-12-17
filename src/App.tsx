@@ -14,6 +14,8 @@ import {
 } from './content/event';
 import { ViewportProp } from './scene/ViewportProp';
 
+const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
+
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
 );
@@ -329,9 +331,9 @@ export function App() {
               <div className="hero-meta-row">
                 <span>{EVENT_META.dates}</span>
                 <span>·</span>
-                <span>{EVENT_META.finalists}</span>
+                <span>24 HOURS</span>
                 <span>·</span>
-                <span>{EVENT_META.prizePool} Pool</span>
+                <span>SSN, CHENNAI</span>
               </div>
 
               <div className="section-actions">
@@ -345,23 +347,11 @@ export function App() {
             </div>
 
             <div className="hero-logo-stage">
-              <div className="hero-logo-ring" aria-hidden="true">
-                <svg viewBox="0 0 240 240" className="hero-logo-svg">
-                  <circle
-                    cx="120"
-                    cy="120"
-                    r="96"
-                    className="logo-draw-circle"
-                  />
-                  <path
-                    d="M120 42 L140 100 L198 120 L140 140 L120 198 L100 140 L42 120 L100 100 Z"
-                    className="logo-draw-star"
-                  />
-                </svg>
-                <span className="hero-logo-caption">
-                  OFFICIAL LOGO (COMING SOON)
-                </span>
-              </div>
+              <div className="hero-construction-frame" aria-hidden="true" />
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" label="Chandelier and glass city woven into shape by a trail of light">
+                <HeroProp />
+              </ViewportProp>
+              <span className="hero-model-caption">THE IMPOSSIBLE TAKES SHAPE</span>
             </div>
           </div>
         </section>
