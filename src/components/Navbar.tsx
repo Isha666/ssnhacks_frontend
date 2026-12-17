@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { EVENT_META } from '../content/event';
 
@@ -73,7 +74,7 @@ export function Navbar() {
     document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   };
 
-  return (
+  return createPortal(
     <header className="site-nav">
       <div className="site-nav-inner">
         <a
@@ -160,6 +161,7 @@ export function Navbar() {
           ))}
         </nav>
       )}
-    </header>
+    </header>,
+    document.body,
   );
 }

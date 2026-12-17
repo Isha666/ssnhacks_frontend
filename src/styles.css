@@ -3770,3 +3770,10 @@ body {
 @media(max-width:600px) and (prefers-reduced-motion:reduce) {
  .hero-event-ribbon .hero-event-fact {opacity:1;transform:none;transition:none;}
 }
+
+@media(max-width:600px) {
+ .site-nav {z-index:1000;isolation:isolate;transform:translateZ(0);backface-visibility:hidden;background:#080a14;visibility:visible;}
+ .nav-mobile-actions {display:flex;}
+ .nav-menu-toggle {display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;}
+ .nav-mobile-drawer {max-height:calc(100svh - 70px);overflow-y:auto;background:#0e0b1a;}
+}

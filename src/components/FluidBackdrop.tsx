@@ -167,8 +167,10 @@ export function FluidBackdrop() {
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
-          vec2 phoneField = vec2(.5,.4) + mat2(.8,.6,-.6,.8) * (field - vec2(.5,.4));
+          vec2 phoneField = vec2(.5,.4) + mat2(.34,.94,-.94,.34) * (field - vec2(.5,.4));
           field = mix(field, phoneField, phone);
+          // The phone folds gather back onto the same screen-space beam.
+
           float folds = 1.0 - convergence;
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
@@ -194,7 +196,8 @@ export function FluidBackdrop() {
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float d = abs(field.x-rayX)*mix(aspect.x, .85, phone);
+            float sampleX = mix(field.x, vUv.x, phone * smoothstep(.45,.95,travel));
+            float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
             float width = .021 + .011*sin(field.y*9.+lane);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
