@@ -219,7 +219,7 @@ export function FluidBackdrop() {
                        + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-        col += streamCol * reveal * heroSpectrum * .14;
+        col += streamCol * reveal * (1.0 - heroSpectrum * .86);
 
         float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
@@ -333,7 +333,7 @@ export function FluidBackdrop() {
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
 
     const render = (now: number) => {
-      if (now - lastDraw < (lowPower ? 50 : 40) && !geometryDirty) {
+      if (now - lastDraw < (lowPower ? 40 : 30) && lastScrollY === window.scrollY && !geometryDirty) {
         raf = requestAnimationFrame(render);
         return;
       }
