@@ -1897,23 +1897,63 @@ body {
   min-width: 0;
 }
 
+.about-scroll-stage {
+  position: relative;
+}
+
 .about-hex-enclosure {
   position: relative;
   padding: 2.15rem 2.3rem 2rem;
   isolation: isolate;
 }
 
-.about-unroll-beam {
+/* 3D Metallic Paper Scroll Roller Bar riding down the unrolling lower lip */
+.about-paper-roller {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+  top: 3%;
+  height: 18px;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.paper-roller-shadow {
   position: absolute;
   left: 3%;
   right: 3%;
-  top: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, #e5dcff 25%, #b5ebff 50%, #e5dcff 75%, transparent);
-  box-shadow: 0 0 14px rgba(181, 235, 255, 0.75);
+  bottom: 12px;
+  height: 22px;
+  background: linear-gradient(180deg, transparent, rgba(12, 6, 30, 0.65));
   pointer-events: none;
-  z-index: 6;
-  opacity: 0;
+}
+
+.paper-roller-drum {
+  flex: 1;
+  height: 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #e2d6ff 32%,
+    #8869d8 68%,
+    #2e1c5e 100%
+  );
+  box-shadow:
+    0 0 18px rgba(176, 224, 255, 0.72),
+    0 6px 16px rgba(8, 4, 22, 0.75);
+}
+
+.paper-roller-cap {
+  width: 16px;
+  height: 18px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff, #9677ea 62%, #3a2374);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  flex-shrink: 0;
 }
 
 .about-hex-frame-svg {
@@ -2379,12 +2419,17 @@ body {
 }
 
 /* Right Side — 2D Launching Rocket, Tethers & Orbiting Pillar Plates */
+.about-section {
+  overflow: visible;
+}
+
 .about-rocket-stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   min-width: 0;
+  overflow: visible;
 }
 
 .rocket-scene-shell {
@@ -2395,6 +2440,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
 }
 
 .rocket-orbit-tethers-svg {
@@ -2472,12 +2518,14 @@ body {
   width: 74%;
   height: 90%;
   z-index: 2;
+  overflow: visible;
 }
 
 .rocket-launch-svg {
   width: 100%;
   height: 100%;
   display: block;
+  overflow: visible;
 }
 
 .launchpad-circuit-traces {
@@ -2708,9 +2756,14 @@ body {
     display: block;
   }
 
-  .about-hex-enclosure {
+  .about-scroll-stage {
     width: min(94%, 352px);
     margin: 0 auto;
+  }
+
+  .about-hex-enclosure {
+    width: 100%;
+    margin: 0;
     padding: 1.25rem 1.05rem 1.15rem;
   }
 

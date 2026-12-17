@@ -108,7 +108,7 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const beamRef = useRef<HTMLSpanElement>(null);
+  const rollerRef = useRef<HTMLDivElement>(null);
   const panelRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -120,6 +120,10 @@ export function AboutSection() {
     compete: null,
   });
   const rocketWrapRef = useRef<HTMLDivElement>(null);
+  const rocketShipRef = useRef<SVGGElement>(null);
+  const rocketPlumeRef = useRef<SVGGElement>(null);
+  const rocketHaloRef = useRef<HTMLDivElement>(null);
+  const rocketTethersRef = useRef<SVGSVGElement>(null);
 
   const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
   const [selectedStage, setSelectedStage] = useState<StageId | null>(null);
@@ -159,33 +163,36 @@ export function AboutSection() {
       const orderedPlates = ABOUT_PILLARS.map((pillar) => plateRefs.current[pillar.id]).filter(
         (el): el is HTMLButtonElement => Boolean(el),
       );
+      const scrollBands = gsap.utils.toArray<HTMLElement>('[data-scroll-band]', frame);
 
       gsap.set(frame, {
         clipPath: 'inset(0% 0% 96% 0%)',
-        y: -16,
-        scaleY: 0.94,
-        opacity: 0.72,
+        y: -14,
+        scaleY: 0.96,
+        opacity: 0.85,
         transformOrigin: 'top center',
       });
-      if (beamRef.current) {
-        gsap.set(beamRef.current, { top: '4%', opacity: 0.95 });
+      gsap.set(scrollBands, { opacity: 0.15, y: -12 });
+      if (rollerRef.current) {
+        gsap.set(rollerRef.current, { top: '4%', opacity: 1 });
       }
       if (rocketWrapRef.current) {
-        gsap.set(rocketWrapRef.current, { y: 26, opacity: 0.45 });
+        gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      const tl = gsap.timeline({
+      /* Phase 1: Scroll INTO #about -> Unroll Paper Scroll & Ink/Reveal Contents */
+      const enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 90%',
-          end: 'top 22%',
+          start: 'top 92%',
+          end: 'top 20%',
           scrub: 0.45,
           invalidateOnRefresh: true,
         },
       });
 
-      tl.to(frame, {
+      enterTl.to(frame, {
         clipPath: 'inset(0% 0% 0% 0%)',
         y: 0,
         scaleY: 1,
@@ -194,33 +201,55 @@ export function AboutSection() {
         ease: 'none',
       });
 
-      if (beamRef.current) {
-        tl.to(
-          beamRef.current,
+      if (rollerRef.current) {
+        enterTl.fromTo(
+          rollerRef.current,
+          { top: '3%', autoAlpha: 1 },
           {
-            top: '100%',
-            opacity: 0,
-            duration: 1,
+            top: '99%',
+            duration: 0.9,
             ease: 'none',
+            immediateRender: true,
           },
           0,
         );
+        enterTl.to(
+          rollerRef.current,
+          {
+            autoAlpha: 0,
+            duration: 0.12,
+            ease: 'power1.out',
+          },
+          0.88,
+        );
       }
 
+      enterTl.to(
+        scrollBands,
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.34,
+          stagger: 0.16,
+          ease: 'power2.out',
+        },
+        0.08,
+      );
+
       if (rocketWrapRef.current) {
-        tl.to(
+        enterTl.to(
           rocketWrapRef.current,
           {
             y: 0,
             opacity: 1,
-            duration: 0.85,
+            duration: 0.82,
             ease: 'power2.out',
           },
-          0.15,
+          0.16,
         );
       }
 
-      tl.to(
+      enterTl.to(
         orderedPlates,
         {
           scale: 1,
@@ -231,6 +260,77 @@ export function AboutSection() {
         },
         0.25,
       );
+
+      /* Phase 2: Scroll OUT OF #about -> Rocket Launches Upward & Exits Off-Screen */
+      const launchTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 10%',
+          end: 'bottom 5%',
+          scrub: 0.35,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      if (rocketPlumeRef.current) {
+        launchTl.to(
+          rocketPlumeRef.current,
+          {
+            scaleY: 2.35,
+            opacity: 1,
+            transformOrigin: '230px 314px',
+            duration: 0.5,
+            ease: 'power1.in',
+          },
+          0,
+        );
+      }
+
+      if (rocketShipRef.current) {
+        launchTl.to(
+          rocketShipRef.current,
+          {
+            y: -860,
+            duration: 1,
+            ease: 'power2.in',
+          },
+          0,
+        );
+        launchTl.to(
+          rocketShipRef.current,
+          {
+            opacity: 0,
+            duration: 0.18,
+            ease: 'none',
+          },
+          0.82,
+        );
+      }
+
+      if (rocketTethersRef.current) {
+        launchTl.to(
+          rocketTethersRef.current,
+          {
+            opacity: 0.18,
+            duration: 0.45,
+            ease: 'none',
+          },
+          0.08,
+        );
+      }
+
+      if (rocketHaloRef.current) {
+        launchTl.to(
+          rocketHaloRef.current,
+          {
+            scale: 1.08,
+            opacity: 0.42,
+            duration: 0.65,
+            ease: 'none',
+          },
+          0.12,
+        );
+      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -251,9 +351,9 @@ export function AboutSection() {
     >
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
-          <div ref={frameRef} className="about-hex-enclosure">
-            <span ref={beamRef} className="about-unroll-beam" aria-hidden="true" />
-            {/* Shared Never-Hidden SVG Gradients for Both Desktop & Mobile Hexagon Enclosures */}
+          <div className="about-scroll-stage">
+            <div ref={frameRef} className="about-hex-enclosure">
+              {/* Shared Never-Hidden SVG Gradients for Both Desktop & Mobile Hexagon Enclosures */}
             <svg width="0" height="0" className="prize-svg-defs" aria-hidden="true">
               <defs>
                 <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -345,19 +445,21 @@ export function AboutSection() {
             </svg>
 
             <div className="about-hex-inner">
-              <div className="about-kicker-row">
-                <span className="section-eyebrow">ABOUT THE IMPOSSIBLE.</span>
-                <span className="about-hex-telemetry" aria-hidden="true">
-                  SSN // BAY 01
-                </span>
+              <div data-scroll-band="header">
+                <div className="about-kicker-row">
+                  <span className="section-eyebrow">ABOUT THE IMPOSSIBLE.</span>
+                  <span className="about-hex-telemetry" aria-hidden="true">
+                    SSN // BAY 01
+                  </span>
+                </div>
+
+                <h2 id="about-heading" className="section-title">
+                  A platform to develop, build and ship{' '}
+                  <span className="text-accent">bold ideas.</span>
+                </h2>
               </div>
 
-              <h2 id="about-heading" className="section-title">
-                A platform to develop, build and ship{' '}
-                <span className="text-accent">bold ideas.</span>
-              </h2>
-
-              <p className="section-lead about-lead">
+              <p data-scroll-band="lead" className="section-lead about-lead">
                 SSN HACKS is the{' '}
                 <strong className="about-lead-highlight">
                   flagship hackathon of SSN College of Engineering
@@ -366,7 +468,7 @@ export function AboutSection() {
                 builders, designers and problem-solvers to turn concepts into live products.
               </p>
 
-              <div className="about-assembly-line">
+              <div data-scroll-band="assembly" className="about-assembly-line">
                 {/* Mobile Vertical Conduit Spine (flows through cards directly down into Rocket stage) */}
                 <svg
                   className="mobile-conduit-svg"
@@ -552,7 +654,7 @@ export function AboutSection() {
                 </svg>
               </div>
 
-              <div className="section-cta-row about-cta-row">
+              <div data-scroll-band="cta" className="section-cta-row about-cta-row">
                 <a href="#brochure" className="btn-chamfer btn-chamfer--lavender">
                   <span className="btn-chamfer-fill">
                     <span>Explore SSN HACKS</span>
@@ -567,6 +669,15 @@ export function AboutSection() {
                     : 'Tap or hover any block to power rocket orbit'}
                 </span>
               </div>
+            </div>
+            </div>
+
+            {/* Physical 3D Paper Scroll Drum Roller Riding the Unrolling Bottom Lip */}
+            <div ref={rollerRef} className="about-paper-roller" aria-hidden="true">
+              <span className="paper-roller-shadow" />
+              <span className="paper-roller-cap is-left" />
+              <span className="paper-roller-drum" />
+              <span className="paper-roller-cap is-right" />
             </div>
           </div>
 
@@ -593,13 +704,14 @@ export function AboutSection() {
 
         <div className="section-visual about-rocket-stage">
           <div className="rocket-scene-shell">
-            <div className="rocket-orbital-halo" aria-hidden="true">
+            <div ref={rocketHaloRef} className="rocket-orbital-halo" aria-hidden="true">
               <span className="rocket-orbit-track" />
               <span className="rocket-orbit-sweep" />
             </div>
 
             {/* Orbital Tether Anchors Connecting All 3 Plates Directly Onto the Ring Around Rocket */}
             <svg
+              ref={rocketTethersRef}
               className="rocket-orbit-tethers-svg"
               viewBox="0 0 490 540"
               fill="none"
@@ -747,13 +859,15 @@ export function AboutSection() {
                   </g>
                 </g>
 
-                <g className="rocket-thruster-plume">
-                  <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
-                  <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
-                  <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
-                </g>
+                {/* Rocket Vessel + Ignition Plume Group That Blasts Off Upward Upon Scroll Exit */}
+                <g ref={rocketShipRef} className="rocket-vessel-launch">
+                  <g ref={rocketPlumeRef} className="rocket-thruster-plume">
+                    <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
+                    <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
+                    <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
+                  </g>
 
-                <g className="rocket-vessel-float">
+                  <g className="rocket-vessel-float">
                   <polygon
                     points="182,216 140,282 152,306 184,266"
                     fill="url(#finLeft)"
@@ -846,6 +960,7 @@ export function AboutSection() {
                   <line x1="202" y1="248" x2="220" y2="248" stroke="#c3e7ff" strokeWidth="2" />
                   <line x1="240" y1="248" x2="258" y2="248" stroke="#e4d6ff" strokeWidth="2" />
                   <line x1="230" y1="26" x2="230" y2="126" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.1" />
+                  </g>
                 </g>
               </svg>
             </div>
