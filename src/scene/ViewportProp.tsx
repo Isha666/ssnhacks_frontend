@@ -40,7 +40,7 @@ export function ViewportProp({
       ([entry]) => {
         setInView(entry.isIntersecting);
       },
-      { rootMargin: '220px 0px', threshold: 0 },
+      { threshold: 0.01 },
     );
 
     poolObserver.observe(el);

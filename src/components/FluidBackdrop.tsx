@@ -313,7 +313,7 @@ export function FluidBackdrop() {
       const lowPower =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         window.innerWidth < 768;
-      const scale = lowPower ? 0.42 : 0.56;
+      const scale = lowPower ? 0.34 : 0.46;
       canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
       canvas.height = Math.max(220, Math.floor(window.innerHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -333,7 +333,7 @@ export function FluidBackdrop() {
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
 
     const render = (now: number) => {
-      if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
+      if (now - lastDraw < (lowPower ? 40 : 30)) {
         raf = requestAnimationFrame(render);
         return;
       }

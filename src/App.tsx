@@ -255,28 +255,7 @@ export function App() {
 
   const countdown = useCountdown(EVENT_META.eventStartAt);
 
-  useEffect(() => {
-    const loaders = [
-      () => import('./scene/CanvasHost'),
-      () => import('./scene/PrizeProp'),
-      () => import('./scene/TracksProp'),
-      () => import('./scene/TimelineProp'),
-      () => import('./scene/RegistrationProp'),
-      () => import('./scene/UplinkProp'),
-      () => import('./scene/OracleProp'),
-      () => import('./scene/SignalProp'),
-    ];
-    let idx = 0;
-    let timer = 0;
-    const step = () => {
-      if (idx < loaders.length) {
-        void loaders[idx++]();
-        timer = window.setTimeout(step, 180);
-      }
-    };
-    timer = window.setTimeout(step, 1200);
-    return () => window.clearTimeout(timer);
-  }, []);
+
 
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
