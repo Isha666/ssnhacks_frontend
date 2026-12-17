@@ -3777,3 +3777,58 @@ body {
  .nav-menu-toggle {display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;}
  .nav-mobile-drawer {max-height:calc(100svh - 70px);overflow-y:auto;background:#0e0b1a;}
 }
+
+/* A single prize ticket carries the amount and the reward categories. */
+.prize-ticket-section .ticket-layout {grid-template-columns:minmax(0,1.2fr) minmax(0,.9fr);gap:3rem;align-items:center;}
+.ticket-content {min-width:0;}
+.ticket-content h2 {font-family:var(--font-body);font-size:clamp(1.5rem,2.5vw,2.5rem);font-weight:500;letter-spacing:-.035em;margin:0 0 2.4rem;color:#fff3ce;}
+.prize-ticket-wrap {position:relative;isolation:isolate;margin:0 0 1.5rem;opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s ease;}
+.prize-ticket-wrap.ticket-visible {opacity:1;transform:none;}
+.ticket-backing {position:absolute;inset:0;background:linear-gradient(130deg,#ffe8a966,#b58a2530);border:1px solid #ffe3a54d;border-radius:23px;transform:rotate(-3deg) translate(0,-7px);z-index:-1;}
+.ticket-sheet {
+ position:relative;overflow:hidden;border-radius:20px;color:#211a0e;
+ background:linear-gradient(120deg,#fff5c7 0%,#f6db7d 34%,#fff1ba 63%,#e4bd53 100%);
+ border:1px solid #fff2bd;box-shadow:inset 0 2px 0 #fff9,inset 0 -2px 0 #a67c3c40;
+ mask-image:radial-gradient(circle at 0 62%,transparent 17px,#000 18px),radial-gradient(circle at 100% 62%,transparent 17px,#000 18px);
+ mask-composite:intersect;
+}
+.ticket-sheet::before {content:'';position:absolute;inset:7px;border:1px solid #775d2930;border-radius:14px;pointer-events:none;}
+.ticket-main {position:relative;display:flex;flex-direction:column;align-items:center;padding:2rem 1.6rem 1.8rem;gap:.8rem;}
+.ticket-event {font-size:.68rem;letter-spacing:.17em;font-weight:600;color:#58451e;}
+.ticket-amount {font-family:var(--font-display);font-size:clamp(3rem,6.7vw,6.2rem);font-weight:800;line-height:1.1;letter-spacing:-.065em;white-space:nowrap;color:#17140c;}
+.ticket-pool-label {font-size:clamp(.75rem,1.15vw,1rem);text-transform:uppercase;font-weight:600;letter-spacing:.16em;}
+.ticket-perforation {height:1px;margin:0 2rem;border-top:1px dashed #71541b9c;}
+.ticket-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:1.2rem 1.4rem 1.4rem;gap:0;}
+.ticket-options button {font:500 clamp(.7rem,1vw,.95rem)/1.4 var(--font-body);background:none;border:0;border-right:1px solid #6e521f66;color:#473718;cursor:pointer;padding:.4rem .7rem;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.ticket-options button:last-child {border-right:0;}
+.ticket-options button span {opacity:.35;transition:transform .2s,opacity .2s;}
+.ticket-options button[aria-selected=true] {color:#130f08;font-weight:700;text-decoration:underline;text-underline-offset:6px;}
+.ticket-options button:hover span,.ticket-options button[aria-selected=true] span {opacity:1;transform:translate(1px,-1px);}
+.ticket-options button:focus-visible {outline:2px solid #4d3511;outline-offset:1px;border-radius:3px;}
+.ticket-highlight {min-height:3.4rem;color:#eee0bd;font-size:clamp(.9rem,1.2vw,1.1rem);line-height:1.6;padding:.2rem .3rem;}
+.ticket-highlight p {margin:0;}
+.ticket-explore {display:inline-flex;align-items:center;gap:1.5rem;color:#ffe9a1;text-decoration:none;border-bottom:1px solid #ffe9a16b;padding:.5rem 0;font-weight:500;}
+.ticket-explore:hover {border-bottom-color:#ffe9a1;}
+.prize-ticket-section .ticket-visual {min-width:0;}
+@media(max-width:1000px) {
+ .prize-ticket-section .ticket-layout {grid-template-columns:minmax(0,1fr);gap:2rem;}
+ .ticket-content {width:100%;max-width:700px;justify-self:center;}
+ .ticket-amount {font-size:clamp(3rem,10vw,6rem);}
+ .ticket-options button {font-size:.9rem;}
+ .prize-ticket-section .ticket-visual {order:initial;}
+}
+@media(max-width:600px) {
+ .ticket-content h2 {margin-bottom:1.8rem;font-size:1.6rem;}
+ .ticket-main {padding:1.7rem 1rem 1.5rem;gap:.7rem;}
+ .ticket-amount {font-size:clamp(2.6rem,12vw,4.5rem);}
+ .ticket-event {font-size:.58rem;}
+ .ticket-pool-label {font-size:.68rem;letter-spacing:.12em;}
+ .ticket-options {padding:1rem .8rem;}
+ .ticket-options button {font-size:.66rem;padding:.4rem .3rem;gap:.2rem;}
+ .ticket-options button span {display:none;}
+ .ticket-highlight {min-height:4rem;}
+ .ticket-sheet {mask-image:radial-gradient(circle at 0 64%,transparent 12px,#000 13px),radial-gradient(circle at 100% 64%,transparent 12px,#000 13px);}
+}
+@media(prefers-reduced-motion:reduce) {.prize-ticket-wrap {opacity:1;transform:none;transition:none;}}
+.ticket-amount {font-family:'Local Space Grotesk',var(--font-body);font-weight:700;letter-spacing:-.055em;font-size:clamp(3rem,7.5vw,7rem);}
+@media(max-width:600px) {.ticket-amount {font-size:clamp(2.6rem,12vw,4.5rem);}}
