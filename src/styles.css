@@ -3777,3 +3777,9 @@ body {
  .nav-menu-toggle {display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;}
  .nav-mobile-drawer {max-height:calc(100svh - 70px);overflow-y:auto;background:#0e0b1a;}
 }
+
+/* Native section stops keep navigation deliberate without trapping tall content. */
+html { scroll-snap-type:y proximity; scroll-padding-top:72px; }
+.page-main > .section {scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:0;}
+@media(max-width:600px) {html {scroll-padding-top:66px;}}
+@media(prefers-reduced-motion:reduce) {html {scroll-snap-type:none;}}
