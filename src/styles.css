@@ -3739,3 +3739,13 @@ body {
  .section-content a[href^="mailto:"] {overflow-wrap:anywhere;}
  .oracle-viewport {width:100%;max-width:100%;}
 }
+
+@media(max-width:600px) {
+ .section-hero .hero-grid {display:flex;flex-direction:column;align-items:stretch;}
+ .section-hero .section-content {display:contents;}
+ .section-hero .hero-title {order:0;}
+ .section-hero .hero-journey {order:1;}
+ .section-hero .hero-logo-stage {order:2;align-self:center;margin:0 auto .8rem;}
+ .section-hero .hero-event-ribbon {order:3;margin-top:.4rem;}
+ .section-hero .section-actions {order:4;}
+}
