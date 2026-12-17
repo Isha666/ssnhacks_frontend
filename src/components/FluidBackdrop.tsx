@@ -147,7 +147,8 @@ export function FluidBackdrop() {
         col += uColorB * pow(max(0.0001, bgSilk), 2.0) * 0.08;
 
         // Six distinct light trajectories converge into the purple continuation.
-        float heroSpectrum = 1.0 - smoothstep(.72, 1.08, docY);
+        float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
+        col = mix(col, vec3(.009, .006, .012), heroSpectrum);
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
@@ -156,9 +157,16 @@ export function FluidBackdrop() {
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;
-          field.x += folds * (.085 * sin(field.y * 16. + field.x * 9. + t)
-                            + .042 * sin(field.y * 37. - field.x * 14. - t));
-          field.y += folds * .12 * sin(vUv.x * 17. + travel * 8. - t);
+          // Rotate the field locally around two eddies to wrap the colored bands.
+          vec2 upper = field - vec2(.71, .26);
+          vec2 lower = field - vec2(.27, .64);
+          float twist = folds * (3.8 * exp(-dot(upper, upper) * 13.0)
+                               - 3.2 * exp(-dot(lower, lower) * 17.0));
+          vec2 pivot = mix(vec2(.27, .64), vec2(.71, .26), smoothstep(.25, .75, field.x));
+          field = pivot + mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * (field - pivot);
+          field.x += folds * (.14 * sin(field.y * 15. + field.x * 9. + t)
+                            + .055 * sin(field.y * 32. - field.x * 16. - t));
+          field.y += folds * .09 * sin(vUv.x * 17. + travel * 8. - t);
 
           for (int i=0; i<6; i++) {
             float lane = float(i);
@@ -174,14 +182,15 @@ export function FluidBackdrop() {
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
             float d = abs(field.x-rayX)*aspect.x;
-            float width = .012 + .006*sin(travel*9.+lane);
+            float width = .021 + .011*sin(field.y*9.+lane);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
-            float filamentEdges = exp(-rim * rim) * folds;
+            float grain = .5 + .5 * cos(d / width * 19.0 + lane);
+            float filamentEdges = (exp(-rim * rim) + grain * core * .65) * folds;
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
             vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-            col += tint*(core*.50+halo*.20+filamentEdges*.23)*filament*quiet*heroSpectrum;
+            col += tint*(core*.47+halo*.12+filamentEdges*.36)*filament*quiet*heroSpectrum;
           }
         }
 
@@ -202,14 +211,14 @@ export function FluidBackdrop() {
                        + uColorB * (silkRibbon * strands * 0.46 + fineCore * 0.36)
                        + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
-        streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum * .75);
-        col += streamCol * reveal;
+        streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
+        col += streamCol * reveal * (1.0 - heroSpectrum * .86);
 
         float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow;
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
