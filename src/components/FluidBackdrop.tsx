@@ -61,7 +61,7 @@ export function FluidBackdrop() {
     });
     if (!gl) return;
 
-    const rows = 64;
+    const rows = window.innerWidth <= 600 ? 128 : 64;
     const vertices = new Float32Array((rows + 1) * 6);
     const vsSource = `
       attribute vec2 aPos;
@@ -86,6 +86,7 @@ export function FluidBackdrop() {
       uniform vec3 uColorA;
       uniform vec3 uColorB;
       uniform vec3 uBase;
+      uniform float uPhone;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -126,8 +127,12 @@ export function FluidBackdrop() {
         float docY = vDocY;
 
         vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
-        vec2 bgUv = (vUv - 0.5) * aspect * 1.35;
+        float phone = uPhone;
+        vec2 bgUv = (vUv - .5) * aspect * 1.35;
         bgUv.y = docY * .72;
+        vec2 phoneUv = vec2((vUv.x - .5) * .85, docY * .46);
+        phoneUv = mat2(.91, .41, -.41, .91) * phoneUv;
+        bgUv = mix(bgUv, phoneUv, phone);
 
         float t = uTime * 0.09;
         vec2 q = vec2(
@@ -158,20 +163,23 @@ export function FluidBackdrop() {
           float bottomLight = smoothstep(.78, 1., travel);
           float quiet = max(edgeLight, max(topLight, bottomLight));
           quiet = mix(.32, 1., quiet);
+          quiet *= mix(1., mix(.16, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
-          vec2 field = vec2(vUv.x, travel);
+          vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
+          vec2 phoneField = vec2(.5,.4) + mat2(.8,.6,-.6,.8) * (field - vec2(.5,.4));
+          field = mix(field, phoneField, phone);
           float folds = 1.0 - convergence;
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
           vec2 lower = field - vec2(.27, .64);
-          float twist = folds * (3.8 * exp(-dot(upper, upper) * 13.0)
+          float twist = folds * mix(1., .48, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
                                - 3.2 * exp(-dot(lower, lower) * 17.0));
           vec2 pivot = mix(vec2(.27, .64), vec2(.71, .26), smoothstep(.25, .75, field.x));
           field = pivot + mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * (field - pivot);
-          field.x += folds * (.14 * sin(field.y * 15. + field.x * 9. + t)
-                            + .055 * sin(field.y * 32. - field.x * 16. - t));
-          field.y += folds * .09 * sin(vUv.x * 17. + travel * 8. - t);
+          field.x += folds * (.14 * sin(field.y * mix(15.,9.,phone) + field.x * mix(9.,6.,phone) + t)
+                            + .055 * sin(field.y * mix(32.,18.,phone) - field.x * mix(16.,10.,phone) - t));
+          field.y += folds * .09 * sin(vUv.x * mix(17.,10.,phone) + travel * mix(8.,5.,phone) - t);
 
           for (int i=0; i<6; i++) {
             float lane = float(i);
@@ -186,7 +194,7 @@ export function FluidBackdrop() {
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float d = abs(field.x-rayX)*aspect.x;
+            float d = abs(field.x-rayX)*mix(aspect.x, .85, phone);
             float width = .021 + .011*sin(field.y*9.+lane);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
@@ -270,6 +278,7 @@ export function FluidBackdrop() {
     const uColorA = gl.getUniformLocation(program, 'uColorA');
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
+    const uPhone = gl.getUniformLocation(program, 'uPhone');
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
@@ -370,6 +379,7 @@ export function FluidBackdrop() {
       const cB = lerp3(p0.b, p1.b, mixT);
       const base = lerp3(p0.base, p1.base, mixT);
 
+      gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);

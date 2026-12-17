@@ -131,6 +131,20 @@ export function App() {
 
   const registrationForm = useRef<HTMLFormElement>(null);
   const brochureFolio = useRef<HTMLDivElement>(null);
+  const heroFacts = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = heroFacts.current;
+    if (!element) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        element.classList.add('facts-visible');
+        observer.disconnect();
+      }
+    }, { threshold: .2, rootMargin: '0px 0px -8% 0px' });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const book = brochureFolio.current;
@@ -322,7 +336,7 @@ export function App() {
                 </div>
               </div>
 
-              <div className="hero-event-ribbon" aria-label="Event details">
+              <div ref={heroFacts} className="hero-event-ribbon" aria-label="Event details">
                 <span className="hero-event-fact"><small>JANUARY 2027</small><strong>09—10</strong></span>
                 <span className="hero-event-fact"><small>BUILD WINDOW</small><strong>24 <em>hours</em></strong></span>
                 <span className="hero-event-fact"><small>SSN COLLEGE OF ENGINEERING</small><strong>Chennai</strong></span>
