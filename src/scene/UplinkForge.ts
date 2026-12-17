@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { mesh, random, type Finishes } from './builders';
+import { mesh, roundedDisc, random, type Finishes } from './builders';
 
 const noiseGLSL = `float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 
@@ -103,7 +103,7 @@ export function createUplinkForge(f: Finishes) {
     [1.45, 0.22, FLOOR_Y + 0.59, silverChrome],
   ];
   for (const [r, h, y, mat] of tiers) {
-    mesh(new T.CylinderGeometry(r, r * 1.03, h, 48), mat, root, 0, y, 0);
+    mesh(roundedDisc(r, r * 1.03, h, 64, 0.06), mat, root, 0, y, 0);
     rimRing(r + 0.012, y + h / 2 - 0.03, blueBright, root, 0.026);
   }
   rimRing(2.28, FLOOR_Y + 0.04, blueAccent, root, 0.048);

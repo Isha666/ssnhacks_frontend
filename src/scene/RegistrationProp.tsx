@@ -59,7 +59,7 @@ export function RegistrationProp({ printed, printSequence }: { printed: boolean;
 
   return (
     <>
-      <ambientLight intensity={0.8} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 6, 5]} intensity={2.1} color="#9af4cf" />
       <pointLight position={[0, 1.5, 3.5]} intensity={2.2} color="#1ba88c" />
       <group ref={hostRef} position={[0, -0.1, 0]} />

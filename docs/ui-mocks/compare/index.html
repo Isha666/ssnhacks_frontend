@@ -1,0 +1,113 @@
+<!doctype html><meta charset="utf-8"><title>3D props: before vs after</title>
+<style>
+body{background:#0b0b10;color:#eee;font:16px/1.5 system-ui,sans-serif;margin:0;padding:32px;max-width:1500px;margin:auto}
+h1{font-size:28px} h2{font-size:22px;margin:48px 0 4px} .note{color:#bbb;margin:0 0 12px} .hint{color:#888;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px} figure{margin:0} figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-weight:700;letter-spacing:.08em;font-size:13px;margin-bottom:6px;color:#ff9}
+figure:last-child figcaption{color:#8f8}
+.wipe{position:relative;width:100%;max-width:1100px;cursor:ew-resize;user-select:none;border-radius:8px;overflow:hidden}
+.wipe>img,.wipe .top img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wipe .top{position:absolute;inset:0;width:50%;overflow:hidden} .wipe .top img{width:auto;height:100%;max-width:none}
+.bar{position:absolute;top:0;bottom:0;left:50%;width:3px;background:#fff;box-shadow:0 0 8px #000}
+.tag{position:absolute;top:8px;background:#000a;padding:2px 8px;border-radius:4px;font-size:12px;font-weight:700} .tag.l{left:8px;color:#ff9} .tag.r{right:8px;color:#8f8}
+</style>
+<h1>3D props: before vs after</h1>
+<p>Same viewport (1440×900 at 2× pixel density), same scroll position, real Chrome. Left/BEFORE is <code>main</code>, right/AFTER is <code>feat/3d-realism</code>. Animated parts (coins, clock hands, particles) are mid-motion, so their exact positions differ.</p>
+
+<section>
+  <h2>1. Prizes: reward mechanism</h2>
+  <p class="note">Numerals and coins were cream plastic with a glow; now real gold with reflections. Rounded coin rims.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="0-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="0-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:1162/1100">
+    <img src="0-after.png"><div class="top"><img src="0-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>2. Tracks: five lab capsules (rebuilt from scratch)</h2>
+  <p class="note">New thick glass with bright rounded rims (clear face-on, reflective at edges), machined chrome hoods, stepped bases, hex bolts, LED seams.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="1-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="1-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:1226/850">
+    <img src="1-after.png"><div class="top"><img src="1-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>3. Timeline: time engine and clock (clock rebuilt from scratch)</h2>
+  <p class="note">New clock: chrome case and stepped bezel, domed glass, brushed dial with raised chrome markers, tapered hands, brass gear. Drums shade properly.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="2-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="2-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:1266/700">
+    <img src="2-after.png"><div class="top"><img src="2-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>4. Registration: ink printer</h2>
+  <p class="note">Chrome now reflects the studio instead of looking black; rounded feet and tank rings; brushed roller.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="3-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="3-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:1074/890">
+    <img src="3-after.png"><div class="top"><img src="3-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>5. Submit: uplink capsule</h2>
+  <p class="note">Chrome reflections; pedestal discs have rounded machined edges instead of razor-sharp ones.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="4-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="4-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:868/810">
+    <img src="4-after.png"><div class="top"><img src="4-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>6. FAQ: oracle crystal</h2>
+  <p class="note">Chrome reflections; rounded pedestal edges catch thin highlight lines.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="5-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="5-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:854/810">
+    <img src="5-after.png"><div class="top"><img src="5-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<section>
+  <h2>7. Contact: signal beacon</h2>
+  <p class="note">Infinity loop reads as polished chrome; rounded pedestal edges.</p>
+  <div class="pair">
+    <figure><figcaption>BEFORE (main)</figcaption><img src="6-before.png"></figure>
+    <figure><figcaption>AFTER (feat/3d-realism)</figcaption><img src="6-after.png"></figure>
+  </div>
+  <p class="hint">Drag across the image to wipe between before and after:</p>
+  <div class="wipe" style="aspect-ratio:1326/960">
+    <img src="6-after.png"><div class="top"><img src="6-before.png"></div><div class="bar"></div>
+    <span class="tag l">BEFORE</span><span class="tag r">AFTER</span>
+  </div>
+</section>
+<script>
+document.querySelectorAll('.wipe').forEach(w=>{const top=w.querySelector('.top'),bar=w.querySelector('.bar'),img=top.querySelector('img');
+const fit=()=>{img.style.width=w.clientWidth+'px'};fit();addEventListener('resize',fit);
+const set=x=>{const r=w.getBoundingClientRect();const p=Math.min(Math.max((x-r.left)/r.width,0),1)*100;top.style.width=p+'%';bar.style.left=p+'%'};
+w.addEventListener('pointermove',e=>set(e.clientX));w.addEventListener('pointerdown',e=>set(e.clientX));});
+</script>

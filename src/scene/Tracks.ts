@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type { Finishes } from './builders';
-import { mesh, random } from './builders';
+import { mesh, random, roundedDisc } from './builders';
+import { boltRing, fresnelGlass, thickGlassTube, turned } from './labHardware';
 import { TRACKS } from '../content/event';
 
 const cyan = '#67f5ff';
@@ -308,17 +309,12 @@ export function createTracks(f: Finishes) {
     roughness: 0.24,
     clearcoat: 0.85,
   });
-  const glassChamberMat = new T.MeshPhysicalMaterial({
-    color: '#b8f4ff',
-    metalness: 0.05,
-    roughness: 0.06,
-    clearcoat: 1,
-    clearcoatRoughness: 0.04,
-    envMapIntensity: 1.55,
-    transparent: true,
-    opacity: 0.2,
-    depthWrite: false,
-    side: T.DoubleSide,
+  // Thick borosilicate glass: clear face-on, reflective at the edges.
+  const glassChamberMat = fresnelGlass('#c8f6ff', 0.07, 0.8);
+  const boltMat = new T.MeshStandardMaterial({
+    color: '#b9c2cf',
+    metalness: 1,
+    roughness: 0.32,
   });
   const rearShieldMat = new T.MeshPhysicalMaterial({
     color: '#0b1424',
@@ -330,36 +326,49 @@ export function createTracks(f: Finishes) {
     side: T.DoubleSide,
   });
 
-  const chamberGeo = new T.CylinderGeometry(1.04, 1.04, 3.04, 36, 1, true);
+  // Glass runs flange to hood; wall 0.06 thick with rounded lips.
+  const chamberGeo = thickGlassTube(1.04, 0.06, -1.74, 1.68, 72);
   const shieldGeo = new T.CylinderGeometry(
-    1.01,
-    1.01,
-    2.96,
+    0.955,
+    0.955,
+    3.38,
     24,
     1,
     true,
     Math.PI * 0.66,
     Math.PI * 0.68,
   );
-  const basePlinthGeo = new T.CylinderGeometry(1.1, 1.24, 0.26, 36);
-  const baseCapGeo = new T.CylinderGeometry(1.06, 1.1, 0.14, 36);
+  // Turned metal parts (radius, y) - stepped like machined lab hardware.
+  const baseFlangeGeo = turned([
+    [0, -1.74], [0.99, -1.74], [1.0, -1.76], [1.1, -1.76], [1.125, -1.77],
+    [1.135, -1.79], [1.135, -1.83], [1.125, -1.85], [1.1, -1.86], [0, -1.86],
+  ]);
+  const basePlinthGeo = turned([
+    [0, -1.86], [1.12, -1.86], [1.15, -1.875], [1.17, -1.9], [1.22, -1.93],
+    [1.245, -1.96], [1.255, -2.0], [1.255, -2.11], [1.24, -2.15],
+    [1.2, -2.175], [1.12, -2.185], [0, -2.185],
+  ]);
+  const hoodGeo = (() => {
+    const pts: [number, number][] = [
+      [0, 1.7], [0.99, 1.7], [1.0, 1.68], [1.1, 1.68], [1.125, 1.69],
+      [1.135, 1.71], [1.135, 1.79], [1.12, 1.815],
+    ];
+    // Shallow domed shoulder up to the crown.
+    for (let i = 1; i <= 10; i++) {
+      const a = (i / 10) * (Math.PI / 2);
+      pts.push([0.42 + 0.68 * Math.cos(a), 1.83 + 0.27 * Math.sin(a)]);
+    }
+    pts.push([0.42, 2.17], [0.4, 2.2], [0.34, 2.215], [0, 2.215]);
+    return turned(pts);
+  })();
+  const seamGlowGeo = new T.TorusGeometry(1.14, 0.012, 6, 72);
   const ringOuterGeo = new T.TorusGeometry(1.09, 0.044, 10, 48);
   const ringMidGeo = new T.TorusGeometry(1.06, 0.032, 8, 48);
   const glowRingGeo = new T.TorusGeometry(1.07, 0.02, 8, 48);
-  const domeGeo = new T.SphereGeometry(
-    1.06,
-    32,
-    14,
-    0,
-    Math.PI * 2,
-    0,
-    Math.PI * 0.44,
-  );
-  domeGeo.scale(1, 0.44, 1);
   const crownCapGeo = new T.CylinderGeometry(0.32, 0.46, 0.12, 24);
-  const strutGeo = new T.CylinderGeometry(0.028, 0.028, 3.06, 8);
+  const strutGeo = new T.CylinderGeometry(0.028, 0.028, 3.44, 16);
   const borderStripGeo = new T.BoxGeometry(0.024, 2.94, 0.024);
-  const couplerGeo = new T.CylinderGeometry(0.14, 0.18, 0.38, 16);
+  const couplerGeo = roundedDisc(0.14, 0.18, 0.38, 32, 0.04);
   const labelGeo = new T.PlaneGeometry(1.78, 0.56);
 
   const R = 5.6;
@@ -391,14 +400,15 @@ export function createTracks(f: Finishes) {
     });
     borderMaterials.push(cyanBorder, purpleBorder);
 
-    mesh(basePlinthGeo, darkBaseMat, bay, 0, -2.04, 0);
-    mesh(baseCapGeo, railMaterial, bay, 0, -1.84, 0);
-    mesh(couplerGeo, railMaterial, bay, 0, -2.26, 0);
-    const botRing = mesh(ringOuterGeo, railMaterial, bay, 0, -1.78, 0);
-    botRing.rotation.x = Math.PI / 2;
-    const botGlow = mesh(glowRingGeo, cyanBorder, bay, 0, -1.74, 0);
+    // Base: chrome flange bolted onto a dark plinth, LED seam between.
+    mesh(basePlinthGeo, darkBaseMat, bay);
+    mesh(baseFlangeGeo, railMaterial, bay);
+    mesh(couplerGeo, railMaterial, bay, 0, -2.36, 0);
+    bay.add(boltRing(boltMat, 10, 1.065, -1.745, 0.032));
+    const botGlow = mesh(seamGlowGeo, cyanBorder, bay, 0, -1.862, 0);
     botGlow.rotation.x = Math.PI / 2;
-    const footGlow = mesh(glowRingGeo, purpleBorder, bay, 0, -2.14, 0);
+    const footGlow = mesh(glowRingGeo, purpleBorder, bay, 0, -2.2, 0);
+    footGlow.scale.setScalar(1.08);
     footGlow.rotation.x = Math.PI / 2;
 
     const midRing = mesh(ringMidGeo, railMaterial, bay, 0, -0.78, 0);
@@ -408,17 +418,18 @@ export function createTracks(f: Finishes) {
 
     const topCollar = mesh(ringOuterGeo, railMaterial, bay, 0, 1.32, 0);
     topCollar.rotation.x = Math.PI / 2;
-    const topRing = mesh(ringOuterGeo, railMaterial, bay, 0, 1.72, 0);
-    topRing.rotation.x = Math.PI / 2;
     const topGlow = mesh(glowRingGeo, purpleBorder, bay, 0, 1.35, 0);
     topGlow.rotation.x = Math.PI / 2;
-    const crownGlow = mesh(glowRingGeo, cyanBorder, bay, 0, 1.76, 0);
+    // Hood: turned chrome cap with bolts under the flange and a dark crown.
+    mesh(hoodGeo, railMaterial, bay);
+    bay.add(boltRing(boltMat, 10, 1.065, 1.675, 0.032, true));
+    mesh(crownCapGeo, darkBaseMat, bay, 0, 2.25, 0);
+    const crownGlow = mesh(seamGlowGeo, cyanBorder, bay, 0, 1.815, 0);
+    crownGlow.scale.setScalar(0.985);
     crownGlow.rotation.x = Math.PI / 2;
-    mesh(domeGeo, railMaterial, bay, 0, 1.74, 0);
-    mesh(crownCapGeo, darkBaseMat, bay, 0, 2.22, 0);
 
     for (const side of [-1, 1]) {
-      mesh(strutGeo, railMaterial, bay, side * 1.06, -0.02, 0);
+      mesh(strutGeo, railMaterial, bay, side * 1.075, -0.03, 0);
       mesh(
         borderStripGeo,
         side < 0 ? cyanBorder : purpleBorder,
