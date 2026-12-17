@@ -203,7 +203,7 @@ export function FluidBackdrop() {
 
         // --- MAIN LIQUID-SILK STREAM ---
         float cx = streamCenterX(docY);
-        float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
+        float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0);
         float dx = (vUv.x - cx + warp) * aspect.x;
         float dist = abs(dx);
 
@@ -221,11 +221,11 @@ export function FluidBackdrop() {
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
         col += streamCol * reveal * (1.0 - heroSpectrum * .86);
 
-        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
+        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * .12 * (1.0 - heroSpectrum * .92);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
@@ -313,9 +313,9 @@ export function FluidBackdrop() {
       const lowPower =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         window.innerWidth < 768;
-      const scale = lowPower ? 0.34 : 0.46;
-      canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
-      canvas.height = Math.max(220, Math.floor(window.innerHeight * scale));
+      const scale = lowPower ? 0.4 : 0.46;
+      canvas.width = Math.max(128, Math.floor(window.innerWidth * scale));
+      canvas.height = Math.max(160, Math.floor(window.innerHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
       measureLayout();
     };
@@ -333,7 +333,7 @@ export function FluidBackdrop() {
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
 
     const render = (now: number) => {
-      if (now - lastDraw < (lowPower ? 40 : 30)) {
+      if (now - lastDraw < (lowPower ? 40 : 30) && lastScrollY === window.scrollY && !geometryDirty) {
         raf = requestAnimationFrame(render);
         return;
       }
@@ -353,9 +353,7 @@ export function FluidBackdrop() {
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
-      const headDocY = reducedMotion
-        ? sectionsCount + 0.5
-        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.22));
+      const headDocY = sectionsCount + 0.5;
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.

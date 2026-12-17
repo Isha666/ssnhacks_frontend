@@ -29,11 +29,17 @@ export function ViewportProp({
     const el = hostRef.current;
     if (!el) return;
 
+    let releaseTimer = 0;
     const poolObserver = new IntersectionObserver(
       ([entry]) => {
-        setShouldMount(entry.isIntersecting);
+        window.clearTimeout(releaseTimer);
+        if (entry.isIntersecting) {
+          setShouldMount(true);
+        } else {
+          releaseTimer = window.setTimeout(() => setShouldMount(false), 1200);
+        }
       },
-      { rootMargin: '850px 0px' },
+      { rootMargin: '450px 0px' },
     );
 
     const activeObserver = new IntersectionObserver(
@@ -47,6 +53,7 @@ export function ViewportProp({
     activeObserver.observe(el);
 
     return () => {
+      window.clearTimeout(releaseTimer);
       poolObserver.disconnect();
       activeObserver.disconnect();
     };
