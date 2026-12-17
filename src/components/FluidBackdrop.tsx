@@ -165,6 +165,7 @@ export function FluidBackdrop() {
           quiet = mix(.32, 1., quiet);
           quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
+          quiet = mix(quiet, .68, phone);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
@@ -198,8 +199,8 @@ export function FluidBackdrop() {
             float rayX = mix(crossing, target, convergence);
             float sampleX = mix(field.x, vUv.x, phone * smoothstep(.78,1.,travel));
             float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
-            float phoneWave = vUv.x * 2.4 + travel * 7.0
-                            + .65 * sin(vUv.x * 5.0 + travel * 4.0 + t) + lane * .72;
+            float phoneWave = vUv.x * .45 + travel * 9.0
+                            + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t) + lane * .72;
             float phoneDistance = abs(sin(phoneWave)) * .28;
             d = mix(d, phoneDistance, phone * (1.0 - convergence));
             float width = .021 + .011*sin(field.y*9.+lane);
