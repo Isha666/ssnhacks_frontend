@@ -127,7 +127,7 @@ export function FluidBackdrop() {
 
         vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
         vec2 bgUv = (vUv - 0.5) * aspect * 1.35;
-        bgUv.y -= uScroll;
+        bgUv.y = docY * .72;
 
         float t = uTime * 0.09;
         vec2 q = vec2(
@@ -157,7 +157,7 @@ export function FluidBackdrop() {
           float topLight = 1.0 - smoothstep(.05, .28, travel);
           float bottomLight = smoothstep(.78, 1., travel);
           float quiet = max(edgeLight, max(topLight, bottomLight));
-          quiet = mix(.08, 1., quiet);
+          quiet = mix(.32, 1., quiet);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;
@@ -189,7 +189,7 @@ export function FluidBackdrop() {
             float width = .021 + .011*sin(field.y*9.+lane);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
-            float grain = .5 + .5 * cos(d / width * 19.0 + lane);
+            float grain = .5 + .5 * cos(d / width * 10.0 + lane);
             float filamentEdges = (exp(-rim * rim) + grain * core * .65) * folds;
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
@@ -209,7 +209,7 @@ export function FluidBackdrop() {
         float veil = exp(-dist * dist * 18.0);
         float silkRibbon = exp(-dist * dist * 135.0);
         float strands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0 + f * 6.0 - uTime * 1.15)), 2.8);
-        float fineCore = exp(-dist * dist * 850.0) * (0.65 + 0.35 * sin(docY * 14.0 - uTime * 1.8));
+        float fineCore = exp(-dist * dist * 850.0) * 0.82;
 
         vec3 streamCol = uColorA * (veil * 0.27 + silkRibbon * 0.33)
                        + uColorB * (silkRibbon * strands * 0.46 + fineCore * 0.36)
