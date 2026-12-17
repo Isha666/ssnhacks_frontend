@@ -325,14 +325,14 @@ export function App() {
               </h1>
 
               <p className="section-subtitle">
-                A national student hackathon.<br />
-                Pitch online. Build at SSN.
+                <span className="hero-description-lead">A national student hackathon.</span>
+                <span className="hero-description-route"><span>Pitch online</span><span aria-hidden="true">↗</span><span>Build at SSN</span></span>
               </p>
 
               <div className="hero-event-ribbon" aria-label="Event details">
-                <span>{EVENT_META.dates}</span>
-                <span>24 HOURS</span>
-                <span>SSN, CHENNAI</span>
+                <span className="hero-event-fact"><small>JANUARY 2027</small><strong>09—10</strong></span>
+                <span className="hero-event-fact"><small>BUILD WINDOW</small><strong>24 <em>hours</em></strong></span>
+                <span className="hero-event-fact"><small>SSN COLLEGE OF ENGINEERING</small><strong>Chennai</strong></span>
               </div>
 
               <div className="section-actions">
