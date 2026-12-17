@@ -126,7 +126,7 @@ export function AboutSection() {
   const rocketTethersRef = useRef<SVGSVGElement>(null);
 
   const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
-  const [selectedStage, setSelectedStage] = useState<StageId | null>(null);
+  const [selectedStage, setSelectedStage] = useState<StageId | null>('collaborate');
   const [inView, setInView] = useState(false);
   const [hasEntered, setHasEntered] = useState(false);
 
@@ -204,7 +204,7 @@ export function AboutSection() {
       if (rollerRef.current) {
         enterTl.fromTo(
           rollerRef.current,
-          { top: '3%', autoAlpha: 1 },
+          { top: '3%', opacity: 1 },
           {
             top: '99%',
             duration: 0.9,
@@ -216,7 +216,7 @@ export function AboutSection() {
         enterTl.to(
           rollerRef.current,
           {
-            autoAlpha: 0,
+            opacity: 0,
             duration: 0.12,
             ease: 'power1.out',
           },
