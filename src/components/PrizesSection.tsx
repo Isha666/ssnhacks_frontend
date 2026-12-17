@@ -23,14 +23,14 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
     <section id="prizes" className="section prizes-section prize-ticket-section" aria-labelledby="prize-ticket-heading">
       <div className="section-grid ticket-layout">
         <div className="ticket-content">
-          <h2 id="prize-ticket-heading">Prizes &amp; recognition</h2>
           <div className="prize-ticket-wrap" ref={ticketRef}>
-            <div className="ticket-backing" aria-hidden="true" />
             <div className="ticket-sheet">
+              <svg className="ticket-engraving" viewBox="0 0 700 300" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M32 14 H668 Q668 32 686 32 V268 Q668 268 668 286 H32 Q32 268 14 268 V32 Q32 32 32 14 Z" />
+              </svg>
               <div className="ticket-main">
                 <span className="ticket-event">{EVENT_META.name} {EVENT_META.version}</span>
-                <strong className="ticket-amount">{EVENT_META.prizePool}</strong>
-                <span className="ticket-pool-label">Total prize pool</span>
+                <h2 className="ticket-title" id="prize-ticket-heading">Prizes</h2>
               </div>
               <div className="ticket-perforation" aria-hidden="true" />
               <div className="ticket-options" role="tablist" aria-label="Prize highlights">
@@ -52,7 +52,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
                     }}
                     tabIndex={activeIndex === index ? 0 : -1}
                   >
-                    {index === 0 ? 'Cash prizes' : prize.eyebrow}
+                    {index === 0 ? 'Cash prizes' : index === 1 ? 'Recognition' : 'Opportunities'}
                     <span aria-hidden="true">↗</span>
                   </button>
                 ))}
@@ -60,9 +60,8 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
             </div>
           </div>
           <div className="ticket-highlight" id="ticket-highlight" role="tabpanel" aria-labelledby={`ticket-tab-${activePrize.id}`}>
-            <p>{activePrize.description}</p>
+            <p>{['Cash prizes for the winning teams.', 'Track winners and jury awards.', 'Mentorship and industry exposure.'][activeIndex]}</p>
           </div>
-          <a href="#tracks" className="ticket-explore">Explore the tracks <span aria-hidden="true">↗</span></a>
         </div>
         <div className="section-visual ticket-visual">{visualSlot}</div>
       </div>
