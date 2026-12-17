@@ -185,8 +185,8 @@ export function AboutSection() {
       const enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 92%',
-          end: 'top 20%',
+          start: 'top 74%',
+          end: 'top 14%',
           scrub: 0.45,
           invalidateOnRefresh: true,
         },
@@ -265,8 +265,8 @@ export function AboutSection() {
       const launchTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 10%',
-          end: 'bottom 5%',
+          start: 'top 18%',
+          end: 'bottom 22%',
           scrub: 0.35,
           invalidateOnRefresh: true,
         },
