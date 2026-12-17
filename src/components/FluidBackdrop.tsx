@@ -157,17 +157,17 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
-          float convergence = smoothstep(.48, 1., travel);
+          float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.78,1.,travel), phone);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
           float topLight = 1.0 - smoothstep(.05, .28, travel);
           float bottomLight = smoothstep(.78, 1., travel);
           float quiet = max(edgeLight, max(topLight, bottomLight));
           quiet = mix(.32, 1., quiet);
-          quiet *= mix(1., mix(.16, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
+          quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
-          vec2 phoneField = vec2(.5,.4) + mat2(.34,.94,-.94,.34) * (field - vec2(.5,.4));
+          vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
           field = mix(field, phoneField, phone);
           // The phone folds gather back onto the same screen-space beam.
 
@@ -196,8 +196,12 @@ export function FluidBackdrop() {
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float sampleX = mix(field.x, vUv.x, phone * smoothstep(.45,.95,travel));
+            float sampleX = mix(field.x, vUv.x, phone * smoothstep(.78,1.,travel));
             float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
+            float phoneWave = vUv.x * 2.4 + travel * 7.0
+                            + .65 * sin(vUv.x * 5.0 + travel * 4.0 + t) + lane * .72;
+            float phoneDistance = abs(sin(phoneWave)) * .28;
+            d = mix(d, phoneDistance, phone * (1.0 - convergence));
             float width = .021 + .011*sin(field.y*9.+lane);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);

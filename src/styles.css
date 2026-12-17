@@ -3865,3 +3865,15 @@ body {
  .ticket-event {font-size:.55rem;}
  .ticket-highlight {font-size:.9rem;}
 }
+
+@media(max-width:600px) {
+ .section-hero {padding-top:2rem;padding-bottom:2rem;}
+ .section-hero .hero-title-stacked {margin-bottom:.55rem;}
+ .section-hero .hero-journey {margin:.45rem 0 .65rem;}
+ .hero-journey-heading {margin-bottom:.8rem;}
+ .hero-journey-stages {padding-bottom:40px;}
+ .hero-journey-link {height:40px;}
+ .section-hero .hero-chandelier {height:285px;}
+ .section-hero .hero-logo-stage {margin-bottom:.4rem;}
+ .section-hero .hero-event-ribbon {margin-bottom:1rem;}
+}
