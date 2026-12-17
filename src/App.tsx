@@ -324,13 +324,24 @@ export function App() {
                 </span>
               </h1>
 
-              <p className="section-subtitle">
-                <span className="hero-description-lead">
-                  <span className="hero-description-scope">National student</span>
-                  <strong>Hackathon.</strong>
-                </span>
-                <span className="hero-description-route"><span>Pitch online</span><span aria-hidden="true">↗</span><span>Build at SSN</span></span>
-              </p>
+              <div className="hero-journey">
+                <p className="hero-journey-heading">A national student hackathon.</p>
+                <div className="hero-journey-stages">
+                  <div className="hero-journey-stage">
+                    <span className="hero-journey-tag">Online</span>
+                    <strong>Pitch your idea</strong>
+                  </div>
+                  <svg className="hero-journey-link" viewBox="0 0 240 64" aria-hidden="true">
+                    <path className="journey-track" d="M 4 46 C 80 60 140 0 230 24" />
+                    <path className="journey-light" pathLength="1" d="M 4 46 C 80 60 140 0 230 24" />
+                    <path className="journey-arrow" d="m 220 14 12 10-15 5" />
+                  </svg>
+                  <div className="hero-journey-stage">
+                    <span className="hero-journey-tag">At SSN</span>
+                    <strong>Build it in 24 hours</strong>
+                  </div>
+                </div>
+              </div>
 
               <div className="hero-event-ribbon" aria-label="Event details">
                 <span className="hero-event-fact"><small>JANUARY 2027</small><strong>09—10</strong></span>

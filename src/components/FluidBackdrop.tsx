@@ -158,6 +158,7 @@ export function FluidBackdrop() {
           float bottomLight = smoothstep(.78, 1., travel);
           float quiet = max(edgeLight, max(topLight, bottomLight));
           quiet = mix(.32, 1., quiet);
+          quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;
@@ -180,7 +181,7 @@ export function FluidBackdrop() {
             if(i==3) hue=vec3(.25,.65,1.);
             if(i==4) hue=vec3(.95,.3,.18);
             if(i==5) hue=vec3(.63,.32,1.);
-            float origin = -.08 + lane*.24;
+            float origin = -.08 + lane*.26;
             float sway = sin(field.y*8. + lane*1.7 + uTime*.24)*.15;
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
