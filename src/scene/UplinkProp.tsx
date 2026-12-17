@@ -69,7 +69,7 @@ export function UplinkProp({ step }: { step: number }) {
 
   return (
     <>
-      <ambientLight intensity={1.0} />
+      <ambientLight intensity={0.25} />
       <directionalLight position={[4, 5, 5]} intensity={2.4} color="#dbeafe" />
       <directionalLight position={[-4, 2, 4]} intensity={1.4} color="#60a5fa" />
       <pointLight position={[0, 1, 3]} intensity={2.6} color="#3b82f6" />

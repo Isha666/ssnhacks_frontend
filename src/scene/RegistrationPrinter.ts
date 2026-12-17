@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { mesh, random, type Finishes } from './builders';
+import { mesh, roundedDisc, random, type Finishes } from './builders';
 
 const MINT = '#5ffad1';
 const GOLD = '#ffbf5e';
@@ -77,7 +77,7 @@ export function createRegistrationPrinter(f: Finishes) {
   for (const fx of [-1.62, 1.62]) {
     for (const fz of [-0.72, 0.72]) {
       mesh(
-        new T.CylinderGeometry(0.28, 0.36, 0.24, 20),
+        roundedDisc(0.28, 0.36, 0.24, 32, 0.05),
         chrome,
         printer,
         fx,
@@ -85,7 +85,7 @@ export function createRegistrationPrinter(f: Finishes) {
         fz,
       );
       mesh(
-        new T.CylinderGeometry(0.42, 0.46, 0.14, 20),
+        roundedDisc(0.42, 0.46, 0.14, 32, 0.04),
         chrome,
         printer,
         fx,
@@ -93,7 +93,7 @@ export function createRegistrationPrinter(f: Finishes) {
         fz,
       );
       mesh(
-        new T.CylinderGeometry(0.45, 0.47, 0.07, 20),
+        roundedDisc(0.45, 0.47, 0.07, 32, 0.025),
         dark,
         printer,
         fx,
@@ -248,7 +248,7 @@ export function createRegistrationPrinter(f: Finishes) {
   printer.add(tankGroup);
 
   mesh(
-    new T.CylinderGeometry(1.12, 1.18, 0.22, 32),
+    roundedDisc(1.12, 1.18, 0.22, 64, 0.05),
     chrome,
     tankGroup,
     0,
@@ -256,7 +256,7 @@ export function createRegistrationPrinter(f: Finishes) {
     0,
   );
   mesh(
-    new T.CylinderGeometry(1.04, 1.08, 0.12, 32),
+    roundedDisc(1.04, 1.08, 0.12, 64, 0.035),
     copper,
     tankGroup,
     0,
@@ -285,7 +285,7 @@ export function createRegistrationPrinter(f: Finishes) {
   });
   mesh(new T.LatheGeometry(jarProfile, 32), glassJarMat, tankGroup);
   mesh(
-    new T.CylinderGeometry(0.58, 0.56, 0.24, 28),
+    roundedDisc(0.58, 0.56, 0.24, 48, 0.05),
     chrome,
     tankGroup,
     0,
@@ -293,7 +293,7 @@ export function createRegistrationPrinter(f: Finishes) {
     0,
   );
   mesh(
-    new T.CylinderGeometry(0.5, 0.5, 0.07, 28),
+    roundedDisc(0.5, 0.5, 0.07, 48, 0.025),
     dark,
     tankGroup,
     0,

@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { SceneRealism } from './SceneRealism';
 
 interface CanvasHostProps {
   children: ReactNode;
@@ -21,7 +22,10 @@ export default function CanvasHost({
       camera={{ position: cameraPosition, fov }}
       gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
     >
-      <Suspense fallback={null}>{children}</Suspense>
+      <Suspense fallback={null}>
+        <SceneRealism />
+        {children}
+      </Suspense>
     </Canvas>
   );
 }

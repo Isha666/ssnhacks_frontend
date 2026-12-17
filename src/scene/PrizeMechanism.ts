@@ -6,7 +6,7 @@ import {
   mergeVertices,
 } from 'three/addons/utils/BufferGeometryUtils.js';
 import glyphs from './prizeGlyphs.json';
-import { mesh, random, type Finishes } from './builders';
+import { mesh, random, roundedDisc, type Finishes } from './builders';
 
 export function createPrizeMechanism(f: Finishes) {
   const root = new T.Group();
@@ -25,20 +25,23 @@ export function createPrizeMechanism(f: Finishes) {
   frame.roughness = 0.28;
   frame.envMapIntensity = 0.85;
 
+  // Real gold: saturated warm base, fully metallic, colour comes from
+  // reflections (not a cream albedo plus self-glow, which read as plastic).
   const gold = new T.MeshPhysicalMaterial({
-    color: '#fff0c8',
-    emissive: '#ffe0a1',
-    emissiveIntensity: 0.22,
-    metalness: 0.85,
-    roughness: 0.25,
-    clearcoat: 1,
-    envMapIntensity: 0.85,
+    color: '#f3c565',
+    emissive: '#ffcf7a',
+    emissiveIntensity: 0.05,
+    metalness: 1,
+    roughness: 0.2,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.1,
+    envMapIntensity: 1.3,
   });
 
   const side = new T.MeshStandardMaterial({
-    color: '#e4b86d',
-    metalness: 0.9,
-    roughness: 0.25,
+    color: '#c99540',
+    metalness: 1,
+    roughness: 0.3,
   });
 
   const amber = f.glow('#ffbf30', 1.6);
@@ -233,6 +236,7 @@ export function createPrizeMechanism(f: Finishes) {
   laurel.position.y = 1.08;
   const leafFinish = new T.MeshPhysicalMaterial({
     color: '#d8d2e2',
+    // Satin, not mirror: fully metallic leaves mirror the dark studio and go black.
     metalness: 0.7,
     roughness: 0.24,
     clearcoat: 1,
@@ -307,22 +311,24 @@ export function createFloatingCoins(count = 20) {
   const rand = random(771);
   const dummy = new T.Object3D();
 
+  // Minted gold coins: fully metallic so faces flash as they turn.
   const finish = new T.MeshStandardMaterial({
-    color: '#cf9641',
+    color: '#e0a84e',
     emissive: '#d39d4a',
-    emissiveIntensity: 0.18,
-    metalness: 0.78,
-    roughness: 0.32,
+    emissiveIntensity: 0.05,
+    metalness: 1,
+    roughness: 0.28,
   });
   const edge = new T.MeshStandardMaterial({
-    color: '#ffe2a0',
+    color: '#f6d58a',
     emissive: '#ffcb78',
-    emissiveIntensity: 0.22,
-    metalness: 0.65,
-    roughness: 0.3,
+    emissiveIntensity: 0.06,
+    metalness: 1,
+    roughness: 0.22,
   });
 
-  const geometry = new T.CylinderGeometry(1, 1, 0.16, 24, 1);
+  // Rounded rim like a real minted coin, not a sharp-edged puck.
+  const geometry = roundedDisc(1, 1, 0.16, 32, 0.05, 3);
   geometry.rotateX(Math.PI / 2);
   const body = new T.InstancedMesh(geometry, finish, count);
   const rimGeometry = new T.TorusGeometry(0.9, 0.035, 6, 24);
