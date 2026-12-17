@@ -317,10 +317,9 @@ export function App() {
                 The Impossible Factory
               </div>
 
-              <h1 className="hero-title">
-                Build the
-                <br />
-                <span>impossible.</span>
+              <h1 className="hero-title hero-title-kinetic" aria-label="Build the impossible.">
+                <span className="hero-title-prelude" aria-hidden="true">Build <em>the</em></span>
+                <span className="hero-title-main" aria-hidden="true">{Array.from('IMPOSSIBLE.').map((letter, i) => <span className="hero-letter" key={i} style={{ '--letter': i } as CSSProperties}>{letter}</span>)}</span>
               </h1>
 
               <p className="section-subtitle">

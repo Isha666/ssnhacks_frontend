@@ -146,12 +146,35 @@ export function FluidBackdrop() {
         col += uColorA * bgSilk * 0.095;
         col += uColorB * pow(max(0.0001, bgSilk), 2.0) * 0.08;
 
-        // Hero spectrum merges into the lavender About palette in document space.
-        float heroSpectrum = 1.0 - smoothstep(0.45, 1.0, docY);
-        vec3 spectrum = mix(vec3(.35,.86,.72), vec3(.9,.38,.62), smoothstep(.1,.48,vUv.x));
-        spectrum = mix(spectrum, vec3(1.,.86,.4), smoothstep(.55,.85,vUv.x));
-        spectrum = mix(spectrum, vec3(.25,.4,.95), smoothstep(.5,.95,1.-vUv.y));
-        col += spectrum * bgSilk * .22 * heroSpectrum;
+        // Six distinct light trajectories converge into the purple continuation.
+        float heroSpectrum = 1.0 - smoothstep(.72, 1.08, docY);
+        vec3 spectrum = vec3(.65,.4,1.);
+        if (docY < 1.08) {
+          float travel = min(docY, 1.);
+          float convergence = smoothstep(.35, 1., travel);
+          float quiet = mix(.52, 1., smoothstep(.35,.67,vUv.x));
+          for (int i=0; i<6; i++) {
+            float lane = float(i);
+            vec3 hue = vec3(.18,.95,.72);
+            if(i==1) hue=vec3(1.,.22,.52);
+            if(i==2) hue=vec3(1.,.83,.22);
+            if(i==3) hue=vec3(.20,.47,1.);
+            if(i==4) hue=vec3(.95,.3,.18);
+            if(i==5) hue=vec3(.63,.32,1.);
+            float origin = -.08 + lane*.24;
+            float sway = sin(travel*7. + lane*1.7 + uTime*.24)*.13;
+            float crossing = origin + sin(travel*4.4 + lane)*.19 + sway;
+            float target = streamCenterX(docY);
+            float rayX = mix(crossing, target, convergence);
+            float d = abs(vUv.x-rayX)*aspect.x;
+            float width = .012 + .006*sin(travel*9.+lane);
+            float core = exp(-d*d/(width*width));
+            float halo = exp(-d*d/(width*width*18.));
+            float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
+            vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
+            col += tint*(core*.52+halo*.16)*filament*quiet*heroSpectrum;
+          }
+        }
 
         // --- MAIN LIQUID-SILK STREAM ---
         float cx = streamCenterX(docY);
