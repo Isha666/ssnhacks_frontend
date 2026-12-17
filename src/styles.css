@@ -3749,3 +3749,13 @@ body {
  .section-hero .hero-event-ribbon {order:3;margin-top:.4rem;}
  .section-hero .section-actions {order:4;}
 }
+
+.hero-journey-link {stroke-width:3;}
+.journey-track {opacity:.9;stroke:#dbb7ff;}
+.journey-light {stroke:#f9efff;stroke-width:7;stroke-dasharray:.065 .935;filter:drop-shadow(0 0 4px #dba7ff);}
+@media(max-width:600px) {
+ .hero-journey-stages {position:relative;grid-template-columns:1fr 1fr;gap:1rem;padding-bottom:52px;}
+ .hero-journey-stage:last-child {align-items:flex-end;text-align:right;}
+ .hero-journey-stage strong {font-size:.95rem;}
+ .hero-journey-link {position:absolute;bottom:0;left:5%;width:90%;height:50px;}
+}
