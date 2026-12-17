@@ -153,7 +153,11 @@ export function FluidBackdrop() {
         if (docY < 1.08) {
           float travel = min(docY, 1.);
           float convergence = smoothstep(.48, 1., travel);
-          float quiet = mix(.68, 1., smoothstep(.26,.64,vUv.x));
+          float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
+          float topLight = 1.0 - smoothstep(.05, .28, travel);
+          float bottomLight = smoothstep(.78, 1., travel);
+          float quiet = max(edgeLight, max(topLight, bottomLight));
+          quiet = mix(.08, 1., quiet);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;

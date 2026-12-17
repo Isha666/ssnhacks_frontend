@@ -312,21 +312,26 @@ export function App() {
         <section id="hero" className="section section-hero">
           <div className="section-grid hero-grid">
             <div className="section-content">
-              <h1 className="hero-title hero-title-kinetic" aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
-                <span className="hero-title-main" aria-hidden="true">{Array.from(EVENT_META.name).map((letter, i) => <span className="hero-letter" key={i} style={{ '--letter': i } as CSSProperties}>{letter === ' ' ? '\u00a0' : letter}</span>)}</span>
-                <span className="hero-event-version" aria-hidden="true">{EVENT_META.version}</span>
+              <h1 className="hero-title hero-title-kinetic hero-title-stacked" aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
+                <span className="hero-title-top" aria-hidden="true">
+                  <span className="hero-title-word">SSN</span>
+                  <span className="hero-event-version">{EVENT_META.version}</span>
+                </span>
+                <span className="hero-title-main" aria-hidden="true">
+                  {Array.from('HACKS').map((letter, index) => (
+                    <span className="hero-letter" key={index} style={{ '--letter': index } as CSSProperties}>{letter}</span>
+                  ))}
+                </span>
               </h1>
 
               <p className="section-subtitle">
-                A 24-hour national-level hackathon at{' '}
-                <strong>{EVENT_META.venue}</strong>.
+                A national student hackathon.<br />
+                Pitch online. Build at SSN.
               </p>
 
-              <div className="hero-meta-row">
+              <div className="hero-event-ribbon" aria-label="Event details">
                 <span>{EVENT_META.dates}</span>
-                <span>·</span>
                 <span>24 HOURS</span>
-                <span>·</span>
                 <span>SSN, CHENNAI</span>
               </div>
 

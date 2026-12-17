@@ -42,9 +42,10 @@ export function HeroProp() {
     scene.group.rotation.y = reduced ? 0 : state.pointer.x * .07;
   });
   return <>
-    <ambientLight intensity={.7}/>
-    <directionalLight position={[4,6,5]} intensity={2} color="#d3bdf9"/>
-    <directionalLight position={[-4,2,4]} intensity={1.2} color="#a4e9db"/>
+    <ambientLight intensity={.9}/>
+    <directionalLight position={[4,6,5]} intensity={2.8} color="#e8d5ff"/>
+    <directionalLight position={[-4,2,4]} intensity={1.8} color="#a4e9db"/>
+    <pointLight position={[0, 0, 1]} intensity={1.3} color="#d8b4ff"/>
     <primitive object={scene.group}/>
   </>;
 }
