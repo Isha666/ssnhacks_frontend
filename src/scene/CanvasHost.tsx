@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Canvas } from '@react-three/fiber';
 
 interface CanvasHostProps {
@@ -14,10 +14,22 @@ export default function CanvasHost({
   fov,
   inView,
 }: CanvasHostProps) {
+  const [reducedMotion, setReducedMotion] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const lowPower = navigator.hardwareConcurrency <= 4 || window.matchMedia('(pointer: coarse)').matches;
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReducedMotion(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   return (
     <Canvas
-      dpr={[1, 1.35]}
-      frameloop={inView ? 'always' : 'demand'}
+      dpr={lowPower ? 1 : [1, 1.35]}
+      frameloop={inView && !reducedMotion ? 'always' : 'demand'}
       camera={{ position: cameraPosition, fov }}
       gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
     >
