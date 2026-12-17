@@ -1,5 +1,5 @@
-import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import { SceneRealism } from './SceneRealism';
 
 interface CanvasHostProps {
@@ -9,24 +9,20 @@ interface CanvasHostProps {
   inView: boolean;
 }
 
-function RenderFrames({ active, lowPower }: { active: boolean; lowPower: boolean }) {
-  const invalidate = useThree((state) => state.invalidate);
-  useFrame((state, delta) => {
-    // Resume the animation clock without jumping across time spent scrolling.
-    state.clock.elapsedTime -= Math.max(0, delta - .05);
-  }, -100);
+function ContinuousFrames({ active, lowPower }: { active: boolean; lowPower: boolean }) {
+  const invalidate = useThree(state => state.invalidate);
   useEffect(() => {
     if (!active) return;
     let frame = 0;
-    let lastDraw = -Infinity;
-    const draw = (time: number) => {
-      if (time - lastDraw >= (lowPower ? 32 : 21)) {
-        lastDraw = time;
+    let previous = -Infinity;
+    const render = (time: number) => {
+      if (time - previous >= (lowPower ? 40 : 32)) {
+        previous = time;
         invalidate();
       }
-      frame = requestAnimationFrame(draw);
+      frame = requestAnimationFrame(render);
     };
-    frame = requestAnimationFrame(draw);
+    frame = requestAnimationFrame(render);
     return () => cancelAnimationFrame(frame);
   }, [active, lowPower, invalidate]);
   return null;
@@ -41,27 +37,6 @@ export default function CanvasHost({
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-  const [scrolling, setScrolling] = useState(false);
-  const scrollingRef = useRef(false);
-  useEffect(() => {
-    let timer = 0;
-    const onScroll = () => {
-      if (!scrollingRef.current) {
-        scrollingRef.current = true;
-        setScrolling(true);
-      }
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        scrollingRef.current = false;
-        setScrolling(false);
-      }, 140);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.clearTimeout(timer);
-    };
-  }, []);
   const lowPower = navigator.hardwareConcurrency <= 4 || window.matchMedia('(pointer: coarse)').matches;
 
   useEffect(() => {
@@ -73,13 +48,13 @@ export default function CanvasHost({
 
   return (
     <Canvas
-      dpr={lowPower ? 1 : [1, 1.35]}
+      dpr={lowPower ? 1 : [1, 1.1]}
       frameloop="demand"
       camera={{ position: cameraPosition, fov }}
       gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
     >
       <Suspense fallback={null}>
-        <RenderFrames active={inView && !reducedMotion && !scrolling} lowPower={lowPower} />
+        <ContinuousFrames active={inView && !reducedMotion} lowPower={lowPower} />
         <SceneRealism />
         {children}
       </Suspense>
