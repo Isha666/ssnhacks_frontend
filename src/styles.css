@@ -3877,3 +3877,15 @@ body {
  .section-hero .hero-logo-stage {margin-bottom:.4rem;}
  .section-hero .hero-event-ribbon {margin-bottom:1rem;}
 }
+
+.ticket-main {min-height:255px;justify-content:center;}
+.ticket-content .ticket-title {font-size:clamp(2rem,4.2vw,4.2rem);letter-spacing:.045em;}
+.ticket-description {margin:0;max-width:420px;text-align:center;color:#553311;font-size:clamp(.85rem,1.15vw,1.1rem);line-height:1.5;animation:ticket-copy-in .25s ease-out;}
+@keyframes ticket-copy-in {from {opacity:0;transform:translateY(4px);} to {opacity:1;transform:none;}}
+@media(max-width:600px) {
+ .ticket-main {min-height:200px;}
+ .ticket-content .ticket-title {font-size:clamp(1.55rem,7.8vw,2.8rem);letter-spacing:.025em;}
+ .ticket-description {font-size:.8rem;max-width:230px;}
+ .hero-journey {text-shadow:0 1px 5px #000;}
+}
+@media(prefers-reduced-motion:reduce) {.ticket-description {animation:none;}}
