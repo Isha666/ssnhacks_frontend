@@ -6,7 +6,7 @@ import { createAboutEngine } from './HeroEngine';
 import { weaveEntrance } from './HeroWeave';
 
 export function HeroProp() {
-  const elapsed = useRef<number | null>(null);
+  const elapsed = useRef(0);
   const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const scene = useMemo(() => {
     const engine = createAboutEngine(materials());
@@ -28,8 +28,12 @@ export function HeroProp() {
     geometries.forEach(g => g.dispose()); mats.forEach(m => m.dispose());
   }, [scene]);
   useFrame((state, delta) => {
-    elapsed.current ??= performance.now();
-    const f = reduced ? 1 : Math.min(1, (performance.now() - elapsed.current) / 1600);
+    const bounds = state.gl.domElement.getBoundingClientRect();
+    const visibleHeight = Math.min(bounds.bottom, window.innerHeight) - Math.max(bounds.top, 0);
+    const visible = visibleHeight >= Math.min(bounds.height * .4, 180);
+    if (visible) elapsed.current += Math.min(delta, .06);
+    const f = reduced ? 1 : Math.min(1, elapsed.current / 1.6);
+    state.gl.domElement.dataset.formation = f.toFixed(3);
     scene.weave.formation.value = f;
     scene.weave.material.uniforms.formation.value = f;
     scene.weave.material.uniforms.ratio.value = state.gl.getPixelRatio();
