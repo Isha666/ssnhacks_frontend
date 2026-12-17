@@ -1,6 +1,7 @@
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
+import { SectionBeam } from './components/SectionBeam';
 import { LightStream } from './components/LightStream';
 import { AboutSection } from './components/AboutSection';
 import { PrizesSection } from './components/PrizesSection';
@@ -286,6 +287,7 @@ export function App() {
 
       <main className="page-main">
         <LightStream />
+        <SectionBeam />
 
         {/* 01 — Hero: The Impossible Factory */}
         <section id="hero" className="section section-hero">
