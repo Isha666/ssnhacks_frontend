@@ -3725,3 +3725,17 @@ body {
  .hero-journey-heading,.hero-journey-stage,.journey-light {animation:none;}
  .journey-light {stroke-dashoffset:.45;}
 }
+
+/* Let compact section content shrink within the smallest phone grids. */
+.section-grid > .section-content,
+.section-grid > .section-visual {min-width:0;max-width:100%;}
+@media(max-width:360px) {
+ .site-nav-inner {gap:.4rem;padding-inline:12px;}
+ .nav-brand {gap:.3rem;}
+ .nav-brand-name {font-size:.8rem;}
+ .nav-brand-version {font-size:.65rem;}
+ .nav-mobile-actions {gap:.4rem;}
+ .nav-mobile-actions .btn {padding:.5rem .7rem;}
+ .section-content a[href^="mailto:"] {overflow-wrap:anywhere;}
+ .oracle-viewport {width:100%;max-width:100%;}
+}
