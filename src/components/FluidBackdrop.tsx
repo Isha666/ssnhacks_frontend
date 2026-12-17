@@ -152,6 +152,7 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
+          float phone = 1.0 - smoothstep(.68, .95, aspect.x);
           float convergence = smoothstep(.48, 1., travel);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
           float topLight = 1.0 - smoothstep(.05, .28, travel);
@@ -159,8 +160,9 @@ export function FluidBackdrop() {
           float quiet = max(edgeLight, max(topLight, bottomLight));
           quiet = mix(.32, 1., quiet);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
+          quiet *= mix(1., mix(.18, 1., smoothstep(.12,.42,abs(vUv.x-.5))), phone);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
-          vec2 field = vec2(vUv.x, travel);
+          vec2 field = vec2(mix(vUv.x, vUv.x * .48 + .28, phone), travel * mix(1., 2.1, phone));
           float folds = 1.0 - convergence;
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
