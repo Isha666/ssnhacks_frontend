@@ -3469,3 +3469,19 @@ body {
  .section-hero .hero-title-main {font-size:clamp(1.7rem,8.2vw,3.25rem);}
 }
 @media(prefers-reduced-motion:reduce) { .hero-title-kinetic .hero-letter {animation:none;} }
+
+.hero-title-kinetic .hero-event-version {
+  display: inline-block;
+  margin-top: .45rem;
+  padding: .22em .65em;
+  background: #140f1e;
+  color: #e8d6ff;
+  border: 1px solid #cdb0f377;
+  clip-path: polygon(0 0, 88% 0, 100% 30%, 100% 100%, 12% 100%, 0 70%);
+  font: 600 clamp(1rem, 2vw, 1.6rem)/1.25 var(--font-body);
+  letter-spacing: .13em;
+}
+.section-hero .section-content {
+  background: radial-gradient(ellipse at 24% 55%, #08060bbd, #08060b52 57%, transparent 79%);
+}
+.section-hero .section-subtitle { color: #e2dceb; }

@@ -312,14 +312,9 @@ export function App() {
         <section id="hero" className="section section-hero">
           <div className="section-grid hero-grid">
             <div className="section-content">
-              <div className="section-eyebrow eyebrow-cyan">
-                <span className="eyebrow-line" aria-hidden="true" />
-                The Impossible Factory
-              </div>
-
-              <h1 className="hero-title hero-title-kinetic" aria-label="Build the impossible.">
-                <span className="hero-title-prelude" aria-hidden="true">Build the</span>
-                <span className="hero-title-main" aria-hidden="true">{Array.from('IMPOSSIBLE.').map((letter, i) => <span className="hero-letter" key={i} style={{ '--letter': i } as CSSProperties}>{letter}</span>)}</span>
+              <h1 className="hero-title hero-title-kinetic" aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
+                <span className="hero-title-main" aria-hidden="true">{Array.from(EVENT_META.name).map((letter, i) => <span className="hero-letter" key={i} style={{ '--letter': i } as CSSProperties}>{letter === ' ' ? '\u00a0' : letter}</span>)}</span>
+                <span className="hero-event-version" aria-hidden="true">{EVENT_META.version}</span>
               </h1>
 
               <p className="section-subtitle">

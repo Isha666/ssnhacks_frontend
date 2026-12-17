@@ -153,7 +153,7 @@ export function FluidBackdrop() {
         if (docY < 1.08) {
           float travel = min(docY, 1.);
           float convergence = smoothstep(.48, 1., travel);
-          float quiet = mix(.38, 1., smoothstep(.26,.64,vUv.x));
+          float quiet = mix(.68, 1., smoothstep(.26,.64,vUv.x));
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel);
           float folds = 1.0 - convergence;
@@ -171,9 +171,9 @@ export function FluidBackdrop() {
           for (int i=0; i<6; i++) {
             float lane = float(i);
             vec3 hue = vec3(.18,.95,.72);
-            if(i==1) hue=vec3(1.,.22,.52);
+            if(i==1) hue=vec3(1.,.29,.69);
             if(i==2) hue=vec3(1.,.83,.22);
-            if(i==3) hue=vec3(.20,.47,1.);
+            if(i==3) hue=vec3(.25,.65,1.);
             if(i==4) hue=vec3(.95,.3,.18);
             if(i==5) hue=vec3(.63,.32,1.);
             float origin = -.08 + lane*.24;
@@ -190,7 +190,7 @@ export function FluidBackdrop() {
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
             vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-            col += tint*(core*.47+halo*.12+filamentEdges*.36)*filament*quiet*heroSpectrum;
+            col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum;
           }
         }
 
