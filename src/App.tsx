@@ -325,7 +325,10 @@ export function App() {
               </h1>
 
               <p className="section-subtitle">
-                <span className="hero-description-lead">A national student hackathon.</span>
+                <span className="hero-description-lead">
+                  <span className="hero-description-scope">National student</span>
+                  <strong>Hackathon.</strong>
+                </span>
                 <span className="hero-description-route"><span>Pitch online</span><span aria-hidden="true">↗</span><span>Build at SSN</span></span>
               </p>
 
