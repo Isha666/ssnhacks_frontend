@@ -3889,3 +3889,29 @@ body {
  .hero-journey {text-shadow:0 1px 5px #000;}
 }
 @media(prefers-reduced-motion:reduce) {.ticket-description {animation:none;}}
+
+/* Phone title plaque, cut from smoked glass with a folded edition tab. */
+@media(max-width:600px) {
+ .section-hero .hero-title-stacked {
+  position:relative;isolation:isolate;width:100%;padding:1.55rem 1rem 1.25rem;margin:.3rem 0 1.1rem;
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  background:linear-gradient(135deg,#e0c1ff,#a773d0 40%,#9ef6dc 85%,#f8e9ff);
+ }
+ .section-hero .hero-title-stacked::before {
+  content:'';position:absolute;inset:2px;z-index:-1;
+  clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);
+  background:linear-gradient(125deg,#ba94e548,transparent 35%,#97e9d62b),linear-gradient(145deg,#34203ef2,#130d1cf5 65%,#30243bea);
+  pointer-events:none;
+ }
+ .section-hero .hero-title-top {display:block;width:auto;margin-left:1.5rem;transform:skewX(-7deg);}
+ .section-hero .hero-title-word {font-size:15.5vw;line-height:.95;}
+ .section-hero .hero-title-stacked .hero-title-main {font-size:12.4vw;justify-content:center;width:100%;margin-top:.4rem;padding:0 .3rem .08em 0;line-height:1.05;}
+ .hero-title-stacked .hero-title-main::after {display:none;}
+ .section-hero .hero-title-stacked .hero-event-version {
+  position:absolute;top:-1.45rem;right:-.8rem;font-size:1.35rem;
+  padding:.3rem .85rem;background:linear-gradient(135deg,#f3d7ff,#c697ef);
+  clip-path:polygon(0 0,100% 0,100% 100%,25% 100%);
+  box-shadow:inset 0 1px 0 #fff9;
+ }
+ .hero-journey-heading {text-align:center;}
+}

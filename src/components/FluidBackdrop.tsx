@@ -200,7 +200,7 @@ export function FluidBackdrop() {
             float sampleX = mix(field.x, vUv.x, phone * smoothstep(.78,1.,travel));
             float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
             float phoneWave = vUv.x * .45 + travel * 9.0
-                            + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t) + lane * .72;
+                            + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t * 2.8) + lane * .72 - uTime * .18;
             float phoneDistance = abs(sin(phoneWave)) * .28;
             d = mix(d, phoneDistance, phone * (1.0 - convergence));
             float width = .021 + .011*sin(field.y*9.+lane);
