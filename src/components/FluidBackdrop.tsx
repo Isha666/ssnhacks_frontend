@@ -151,8 +151,15 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
-          float convergence = smoothstep(.35, 1., travel);
-          float quiet = mix(.52, 1., smoothstep(.35,.67,vUv.x));
+          float convergence = smoothstep(.48, 1., travel);
+          float quiet = mix(.38, 1., smoothstep(.26,.64,vUv.x));
+          // Bend the sampling field so strands fold back and bunch like marbled ink.
+          vec2 field = vec2(vUv.x, travel);
+          float folds = 1.0 - convergence;
+          field.x += folds * (.085 * sin(field.y * 16. + field.x * 9. + t)
+                            + .042 * sin(field.y * 37. - field.x * 14. - t));
+          field.y += folds * .12 * sin(vUv.x * 17. + travel * 8. - t);
+
           for (int i=0; i<6; i++) {
             float lane = float(i);
             vec3 hue = vec3(.18,.95,.72);
@@ -162,17 +169,19 @@ export function FluidBackdrop() {
             if(i==4) hue=vec3(.95,.3,.18);
             if(i==5) hue=vec3(.63,.32,1.);
             float origin = -.08 + lane*.24;
-            float sway = sin(travel*7. + lane*1.7 + uTime*.24)*.13;
-            float crossing = origin + sin(travel*4.4 + lane)*.19 + sway;
+            float sway = sin(field.y*8. + lane*1.7 + uTime*.24)*.15;
+            float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float d = abs(vUv.x-rayX)*aspect.x;
+            float d = abs(field.x-rayX)*aspect.x;
             float width = .012 + .006*sin(travel*9.+lane);
             float core = exp(-d*d/(width*width));
+            float rim = abs(d - width * 1.55) / (width * .38);
+            float filamentEdges = exp(-rim * rim) * folds;
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
             vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-            col += tint*(core*.52+halo*.16)*filament*quiet*heroSpectrum;
+            col += tint*(core*.50+halo*.20+filamentEdges*.23)*filament*quiet*heroSpectrum;
           }
         }
 

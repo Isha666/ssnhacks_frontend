@@ -318,7 +318,7 @@ export function App() {
               </div>
 
               <h1 className="hero-title hero-title-kinetic" aria-label="Build the impossible.">
-                <span className="hero-title-prelude" aria-hidden="true">Build <em>the</em></span>
+                <span className="hero-title-prelude" aria-hidden="true">Build the</span>
                 <span className="hero-title-main" aria-hidden="true">{Array.from('IMPOSSIBLE.').map((letter, i) => <span className="hero-letter" key={i} style={{ '--letter': i } as CSSProperties}>{letter}</span>)}</span>
               </h1>
 
@@ -350,7 +350,6 @@ export function App() {
               <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" label="Chandelier and glass city woven into shape by a trail of light">
                 <HeroProp />
               </ViewportProp>
-              <span className="hero-model-caption">THE IMPOSSIBLE TAKES SHAPE</span>
             </div>
           </div>
         </section>
