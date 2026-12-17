@@ -58,21 +58,20 @@ export function SceneRealism() {
     const f = frame.current;
     // Props attach their parts in effects (some lazily), so re-scan for new
     // lights/materials for the first few seconds, then rarely.
-    if (f < 240 ? f % 15 === 1 : f % 300 === 0) {
+    if (f === 2 || f === 60) {
       rebuildEnvIfLightsChanged();
       applyRealism(scene);
     }
 
     // Settle the contact shadow under the object once its entrance is done.
     const shadow = shadowRef.current;
-    if (!shadow || f > 260 || f % 20 !== 5) return;
+    if (!shadow || (f !== 5 && f !== 65)) return;
     shadow.visible = false;
     box.makeEmpty();
-    scene.traverse((o) => {
-      const mesh = o as T.Mesh;
-      if (!mesh.isMesh || !o.visible || o.userData.realismSkip) return;
-      box.expandByObject(o);
-    });
+    for (const object of scene.children) {
+      if (object === shadow || !object.visible || object.userData.realismSkip) continue;
+      box.expandByObject(object);
+    }
     shadow.visible = true;
     if (box.isEmpty()) return;
     box.getSize(size);
