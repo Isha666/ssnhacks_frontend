@@ -18,6 +18,17 @@ Before/after sheet: `docs/ui-mocks/realism-before-after.png` (left = before, rig
 
 Bug found and fixed during the pass: making the laurel leaves fully metallic turned them black (mirror metal reflects the dark studio). Restored to satin.
 
+## From-scratch rebuilds (branch `feat/3d-realism`)
+
+| Object | Rebuilt as | Code |
+|---|---|---|
+| Tracks capsules | Thick glass tubes with rounded lips; glass is clear face-on and reflective at the edges (Fresnel), kept alpha-blended so the particles stay visible. Turned chrome hood and stepped flange on a dark plinth, hex bolt rings, LED seams. | `src/scene/labHardware.ts`, `src/scene/Tracks.ts` |
+| Timeline clock | Turned chrome case with stepped bezel, printed sunburst dial with minute track, raised chrome hour markers, tapered hands with seconds counterweight, domed glass crystal, brass/copper train wheels with real teeth and lightening holes. Rounded pedestals, rail and feet. Drums glow less so their shading shows. | `src/scene/clockParts.ts`, `src/scene/TimelineEngine.ts` |
+
+Interactions re-checked in real Chrome (agent-browser): selecting "Gaming & XR" brings its capsule forward; selecting "Closing ceremony" rolls the drums to 06 / FINALE / PENDING; clock hands follow live India time.
+
+Guards: `tests/lab-hardware.test.ts` (Fresnel shader hook still applies on the current three.js, glass stays alpha-blended, tube wall and bolt placement) and `tests/clock.test.ts` (`hands sweep under the glass crystal and never poke through it`, verified to fail when the hands are raised into the glass; gears are solid metal; crystal, hand and gear geometry).
+
 ## Verification
 
 | Leg | Evidence | Engine |
@@ -26,7 +37,7 @@ Bug found and fixed during the pass: making the laurel leaves fully metallic tur
 | Props render | not possible: Obscura has no WebGL (`getContext('webgl')` = false) | Obscura |
 | Each prop renders with the new look | screenshots of all 7, compared side by side | agent-browser (real Chrome) |
 | No runtime errors | fresh browser session, scrolled through all 7, console has no errors | agent-browser (real Chrome) |
-| Typecheck, unit tests, production build | `pnpm typecheck`, `pnpm test` (15 pass), `pnpm build` | Node |
+| Typecheck, unit tests, production build | `pnpm typecheck`, `pnpm test` (24 pass), `pnpm build` | Node |
 | Laurel test really guards the bug | bug reintroduced → test failed; restored → passed | Node |
 
 Not verified: frame rate on low-end phones. Each canvas now builds one small environment map at mount (cheap, but not measured on a device).
