@@ -88,6 +88,14 @@ export function FluidBackdrop() {
       uniform vec3 uBase;
       uniform float uPhone;
       uniform float uDesktopHero;
+      uniform vec4 uHeroTitleBounds;
+      uniform vec4 uHeroInfoBounds;
+
+      float readingMask(vec2 p, vec4 bounds) {
+        vec2 enter = smoothstep(bounds.xy - vec2(.025,.025), bounds.xy, p);
+        vec2 leave = 1.0 - smoothstep(bounds.zw, bounds.zw + vec2(.025,.025), p);
+        return enter.x * enter.y * leave.x * leave.y;
+      }
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -167,17 +175,19 @@ export function FluidBackdrop() {
           quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           quiet = mix(quiet, .68, phone);
-          float desktopReading = (1.0 - smoothstep(.47,.66,vUv.x))
-                               * smoothstep(.04,.18,travel)
-                               * (1.0 - smoothstep(.69,.83,travel));
-          // Preserve the original marbling, with a steady light floor in the central gap.
-          float middleGap = smoothstep(.40,.54,vUv.x)
-                          * (1.0 - smoothstep(.76,.90,vUv.x)) * uDesktopHero;
-          quiet = mix(quiet, max(quiet, .48), uDesktopHero);
-          quiet *= 1.0 - desktopReading * .45 * uDesktopHero;
-          quiet = max(quiet, middleGap * .8);
-          col += (uColorA * bgSilk + uColorB * bgCloud * .35)
-               * middleGap * .055 * heroSpectrum;
+          float middleGap = smoothstep(.52,.61,vUv.x)
+                          * (1.0 - smoothstep(.72,.80,vUv.x)) * uDesktopHero;
+          vec2 screenPoint = vec2(vUv.x, 1.0 - vUv.y);
+          float reading = max(readingMask(screenPoint, uHeroTitleBounds),
+                              readingMask(screenPoint, uHeroInfoBounds));
+          float aboveTitle = 1.0 - smoothstep(uHeroTitleBounds.y - .10,
+                                             uHeroTitleBounds.y, screenPoint.y);
+          float outerEdges = max(1.0 - smoothstep(.0,.045,vUv.x),
+                                 smoothstep(.86,1.0,vUv.x));
+          float placement = max(aboveTitle * .78, outerEdges * .68);
+          placement = max(placement, middleGap * .20);
+          placement = max(placement, .025) * (1.0 - reading * .97);
+          quiet = mix(quiet, placement, uDesktopHero);
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
@@ -300,15 +310,27 @@ export function FluidBackdrop() {
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
+    const uHeroTitleBounds = gl.getUniformLocation(program, 'uHeroTitleBounds');
+    const uHeroInfoBounds = gl.getUniformLocation(program, 'uHeroInfoBounds');
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
     let slopes: number[] = [];
     let geometryDirty = true;
+    let titleBounds = [0, 0, 0, 0];
+    let infoBounds = [0, 0, 0, 0];
 
     const measureLayout = () => {
       viewH = Math.max(1, window.innerHeight);
+      const title = document.querySelector('#hero h1')?.getBoundingClientRect();
+      const content = document.querySelector('#hero .section-content')?.getBoundingClientRect();
+      if (title && content) {
+        titleBounds = [title.left - 16, title.top + window.scrollY - 12,
+                       title.right + 16, title.bottom + window.scrollY + 12];
+        infoBounds = [content.left - 16, title.bottom + window.scrollY,
+                      content.right + 16, content.bottom + window.scrollY + 16];
+      }
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       centers = Array.from(document.querySelectorAll('main > section'), (section) => {
         const rect = section.getBoundingClientRect();
@@ -402,6 +424,12 @@ export function FluidBackdrop() {
 
       gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
       gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
+      gl.uniform4f(uHeroTitleBounds, titleBounds[0] / window.innerWidth,
+        (titleBounds[1] - window.scrollY) / viewH, titleBounds[2] / window.innerWidth,
+        (titleBounds[3] - window.scrollY) / viewH);
+      gl.uniform4f(uHeroInfoBounds, infoBounds[0] / window.innerWidth,
+        (infoBounds[1] - window.scrollY) / viewH, infoBounds[2] / window.innerWidth,
+        (infoBounds[3] - window.scrollY) / viewH);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
