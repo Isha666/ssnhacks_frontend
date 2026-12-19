@@ -1,46 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ABOUT_PILLARS } from '../content/event';
+import { ABOUT_PILLARS, EVENT_META } from '../content/event';
 
 gsap.registerPlugin(ScrollTrigger);
 
 type StageId = (typeof ABOUT_PILLARS)[number]['id'];
 
-const STAGE_ORDER: Record<StageId, number> = {
-  build: 0,
-  collaborate: 1,
-  compete: 2,
-};
-
 const STAGE_INDEX_LABEL: Record<StageId, string> = {
   build: '01',
   collaborate: '02',
   compete: '03',
-};
-
-const CONDUIT_NODE_COORDS: Record<StageId, { x: number; y: number; pathToLaunchpad: string }> = {
-  build: {
-    x: 116,
-    y: 120,
-    pathToLaunchpad: 'M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124',
-  },
-  collaborate: {
-    x: 362,
-    y: 100,
-    pathToLaunchpad: 'M 362 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124',
-  },
-  compete: {
-    x: 604,
-    y: 78,
-    pathToLaunchpad: 'M 604 78 L 760 78 L 835 124 L 915 124',
-  },
-};
-
-const MOBILE_NODE_Y: Record<StageId, { y: number; pathToLaunchpad: string }> = {
-  build: { y: 42, pathToLaunchpad: 'M 14 42 L 14 316' },
-  collaborate: { y: 124, pathToLaunchpad: 'M 14 124 L 14 316' },
-  compete: { y: 206, pathToLaunchpad: 'M 14 206 L 14 316' },
 };
 
 function PillarIcon({ id, className }: { id: StageId; className?: string }) {
@@ -109,11 +79,6 @@ export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const rollerRef = useRef<HTMLDivElement>(null);
-  const panelRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
-    build: null,
-    collaborate: null,
-    compete: null,
-  });
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -163,30 +128,27 @@ export function AboutSection() {
       const orderedPlates = ABOUT_PILLARS.map((pillar) => plateRefs.current[pillar.id]).filter(
         (el): el is HTMLButtonElement => Boolean(el),
       );
-      const scrollBands = gsap.utils.toArray<HTMLElement>('[data-scroll-band]', frame);
 
       gsap.set(frame, {
         clipPath: 'inset(0% 0% 96% 0%)',
         y: -14,
-        scaleY: 0.96,
         opacity: 0.85,
         transformOrigin: 'top center',
       });
-      gsap.set(scrollBands, { opacity: 0.15, y: -12 });
       if (rollerRef.current) {
-        gsap.set(rollerRef.current, { top: '4%', opacity: 1 });
+        gsap.set(rollerRef.current, { y: -frame.offsetHeight + 16, opacity: 1 });
       }
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      /* Phase 1: Scroll INTO #about -> Unroll Paper Scroll & Ink/Reveal Contents */
+      /* One shared sheet reveal; content is never staggered into separate stages. */
       const enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 74%',
-          end: 'top 14%',
+          start: 'top 85%',
+          end: 'top 30%',
           scrub: 0.45,
           invalidateOnRefresh: true,
         },
@@ -195,46 +157,16 @@ export function AboutSection() {
       enterTl.to(frame, {
         clipPath: 'inset(0% 0% 0% 0%)',
         y: 0,
-        scaleY: 1,
         opacity: 1,
         duration: 1,
         ease: 'none',
       });
 
       if (rollerRef.current) {
-        enterTl.fromTo(
-          rollerRef.current,
-          { top: '3%', opacity: 1 },
-          {
-            top: '99%',
-            duration: 0.9,
-            ease: 'none',
-            immediateRender: true,
-          },
-          0,
-        );
-        enterTl.to(
-          rollerRef.current,
-          {
-            opacity: 0,
-            duration: 0.12,
-            ease: 'power1.out',
-          },
-          0.88,
-        );
+        enterTl.fromTo(rollerRef.current,
+          { y: () => -frame.offsetHeight + 16 },
+          { y: 0, duration: 1, ease: 'none' }, 0);
       }
-
-      enterTl.to(
-        scrollBands,
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.34,
-          stagger: 0.16,
-          ease: 'power2.out',
-        },
-        0.08,
-      );
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -331,355 +263,45 @@ export function AboutSection() {
     >
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
-          <div className="about-scroll-stage">
-            <div ref={frameRef} className="about-hex-enclosure">
-              {/* Shared Never-Hidden SVG Gradients for Both Desktop & Mobile Hexagon Enclosures */}
-            <svg width="0" height="0" className="prize-svg-defs" aria-hidden="true">
-              <defs>
-                <linearGradient id="hexFrameFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#3c3274" stopOpacity="0.88" />
-                  <stop offset="52%" stopColor="#201a48" stopOpacity="0.84" />
-                  <stop offset="100%" stopColor="#322866" stopOpacity="0.90" />
-                </linearGradient>
-                <linearGradient id="hexFrameGloss" x1="0%" y1="0%" x2="80%" y2="75%">
-                  <stop offset="0%" stopColor="#f4efff" stopOpacity="0.24" />
-                  <stop offset="38%" stopColor="#c7b5ff" stopOpacity="0.08" />
-                  <stop offset="100%" stopColor="#a68cff" stopOpacity="0" />
-                </linearGradient>
-                <linearGradient id="hexFrameBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#ffffff" stopOpacity="0.96" />
-                  <stop offset="48%" stopColor="#c2d4ff" stopOpacity="0.74" />
-                  <stop offset="100%" stopColor="#f2ecff" stopOpacity="0.94" />
-                </linearGradient>
-              </defs>
-            </svg>
-
-            {/* Desktop Chamfered Hexagon Card — Cool Glossy Frosted Silver-Indigo Contrast Over GLSL */}
-            <svg
-              className="about-hex-frame-svg about-hex-frame-svg--desktop"
-              viewBox="0 0 860 660"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-
-              <polygon
-                points="38,24 132,24 150,10 308,10 326,24 812,24 846,72 846,588 812,636 530,636 512,648 340,648 322,636 46,636 14,588 14,72"
-                fill="url(#hexFrameFill)"
-                stroke="url(#hexFrameBorder)"
-                strokeWidth="1.8"
-                vectorEffect="non-scaling-stroke"
-              />
-              <polygon
-                points="38,24 132,24 150,10 308,10 326,24 620,24 280,340 14,380 14,72"
-                fill="url(#hexFrameGloss)"
-              />
-
-              <path
-                d="M 14 114 L 14 72 L 38 24 L 92 24"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.6"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M 764 636 L 812 636 L 846 588 L 846 540"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.6"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            {/* Mobile Compact Chamfered Hexagon SVG Card (floats compactly over GLSL background!) */}
-            <svg
-              className="about-hex-frame-svg about-hex-frame-svg--mobile"
-              viewBox="0 0 360 560"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <polygon
-                points="24,10 92,10 104,2 204,2 216,10 336,10 352,28 352,532 336,550 226,550 214,558 146,558 134,550 24,550 8,532 8,28"
-                fill="url(#hexFrameFill)"
-                stroke="url(#hexFrameBorder)"
-                strokeWidth="1.6"
-                vectorEffect="non-scaling-stroke"
-              />
-              <polygon
-                points="24,10 92,10 104,2 204,2 216,10 310,10 140,220 8,260 8,28"
-                fill="url(#hexFrameGloss)"
-              />
-              <path
-                d="M 8 64 L 8 28 L 24 10 L 58 10"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.4"
-                vectorEffect="non-scaling-stroke"
-              />
-              <path
-                d="M 302 550 L 336 550 L 352 532 L 352 496"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="2.4"
-                vectorEffect="non-scaling-stroke"
-              />
-            </svg>
-
-            <div className="about-hex-inner">
-              <div data-scroll-band="header">
-                <div className="about-kicker-row">
-                  <span className="section-eyebrow">ABOUT THE IMPOSSIBLE.</span>
-                  <span className="about-hex-telemetry" aria-hidden="true">
-                    SSN // BAY 01
-                  </span>
-                </div>
-
-                <h2 id="about-heading" className="section-title">
-                  A platform to develop, build and ship{' '}
-                  <span className="text-accent">bold ideas.</span>
-                </h2>
-              </div>
-
-              <p data-scroll-band="lead" className="section-lead about-lead">
-                SSN HACKS is the{' '}
-                <strong className="about-lead-highlight">
-                  flagship hackathon of SSN College of Engineering
-                </strong>{' '}
-                — a <strong className="about-lead-highlight">24-hour launchbay</strong> for
-                builders, designers and problem-solvers to turn concepts into live products.
-              </p>
-
-              <div data-scroll-band="assembly" className="about-assembly-line">
-                {/* Mobile Vertical Conduit Spine (flows through cards directly down into Rocket stage) */}
-                <svg
-                  className="mobile-conduit-svg"
-                  viewBox="0 0 28 320"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path d="M 14 26 L 14 316" className="conduit-rail-bg" />
-                  <path d="M 14 26 L 14 316" className="conduit-rail-idle" />
-
-                  {activeStage && (
-                    <>
-                      <path
-                        key={`m-glow-${activeStage}`}
-                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
-                        className="conduit-forward-glow"
-                      />
-                      <path
-                        key={`m-core-${activeStage}`}
-                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
-                        className="conduit-forward-core"
-                      />
-                      <path
-                        key={`m-pulse-${activeStage}`}
-                        d={MOBILE_NODE_Y[activeStage].pathToLaunchpad}
-                        className="conduit-forward-pulse"
-                      />
-                    </>
-                  )}
-
-                  {ABOUT_PILLARS.map((pillar) => {
-                    const node = MOBILE_NODE_Y[pillar.id];
-                    const isSource = activeStage === pillar.id;
-                    const isLit =
-                      activeStage !== null &&
-                      STAGE_ORDER[pillar.id] >= STAGE_ORDER[activeStage];
-
-                    return (
-                      <g
-                        key={pillar.id}
-                        className={`conduit-node ${isSource ? 'is-source' : ''} ${
-                          isLit ? 'is-lit' : ''
-                        }`}
-                      >
-                        <line x1="14" y1={node.y} x2="27" y2={node.y} className="conduit-drop-stem" />
-                        <circle cx="14" cy={node.y} r="6.5" className="conduit-node-halo" />
-                        <circle cx="14" cy={node.y} r="3.2" className="conduit-node-core" />
-                      </g>
-                    );
-                  })}
-                </svg>
-
-                <div className="about-panels-stepped" role="list" aria-label="Hackathon stages">
-                  {ABOUT_PILLARS.map((pillar) => {
-                    const isActive = activeStage === pillar.id;
-                    const stepIndex = STAGE_ORDER[pillar.id];
-                    const indexCode = STAGE_INDEX_LABEL[pillar.id];
-
-                    return (
-                      <button
-                        key={pillar.id}
-                        ref={(el) => {
-                          panelRefs.current[pillar.id] = el;
-                        }}
-                        type="button"
-                        role="listitem"
-                        aria-pressed={selectedStage === pillar.id}
-                        data-stage={pillar.id}
-                        style={{ '--step-index': stepIndex } as React.CSSProperties}
-                        className={`crystal-card-btn crystal-card-btn--${pillar.id} ${
-                          isActive ? 'is-active' : ''
-                        }`}
-                        onMouseEnter={() => setHoveredStage(pillar.id)}
-                        onMouseLeave={() => setHoveredStage(null)}
-                        onFocus={() => setHoveredStage(pillar.id)}
-                        onBlur={() => setHoveredStage(null)}
-                        onClick={() => handleToggleSelect(pillar.id)}
-                      >
-                        <div className="crystal-card-tab">
-                          <span className="crystal-card-tab-fill">
-                            <span className="crystal-card-tab-icon">
-                              <PillarIcon id={pillar.id} className="pillar-icon-svg" />
-                            </span>
-                            <span className="crystal-card-index">{indexCode}</span>
-                          </span>
-                        </div>
-
-                        <div className="crystal-card-body">
-                          <div className="crystal-card-fill">
-                            <span className="crystal-card-edge-light" aria-hidden="true" />
-                            <h3 className="crystal-card-title">{pillar.title}</h3>
-                            <p className="crystal-card-copy">{pillar.description}</p>
-                            <div className="crystal-card-ice-bars" aria-hidden="true">
-                              <span />
-                              <span />
-                              <span />
-                              <span />
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Desktop Forward Conduit Wire — Bridged Directly Into Rocket Launchpad Base! */}
-                <svg
-                  className="forward-conduit-svg"
-                  viewBox="0 0 920 144"
-                  fill="none"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="forwardWireBase" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#9d7eff" stopOpacity="0.34" />
-                      <stop offset="60%" stopColor="#c7b2ff" stopOpacity="0.62" />
-                      <stop offset="100%" stopColor="#b5ebff" stopOpacity="0.92" />
-                    </linearGradient>
-                  </defs>
-
-                  <path
-                    d="M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124"
-                    className="conduit-rail-bg"
-                  />
-
-                  <path
-                    d="M 116 120 L 258 120 L 292 100 L 496 100 L 530 78 L 760 78 L 835 124 L 915 124"
-                    className="conduit-rail-idle"
-                  />
-
-                  {activeStage && (
-                    <>
-                      <path
-                        key={`glow-${activeStage}`}
-                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
-                        className="conduit-forward-glow"
-                      />
-                      <path
-                        key={`core-${activeStage}`}
-                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
-                        className="conduit-forward-core"
-                      />
-                      <path
-                        key={`pulse-${activeStage}`}
-                        d={CONDUIT_NODE_COORDS[activeStage].pathToLaunchpad}
-                        className="conduit-forward-pulse"
-                      />
-                    </>
-                  )}
-
-                  {ABOUT_PILLARS.map((pillar) => {
-                    const node = CONDUIT_NODE_COORDS[pillar.id];
-                    const isNodeActive = activeStage === pillar.id;
-                    const isDownstream =
-                      activeStage !== null &&
-                      STAGE_ORDER[pillar.id] >= STAGE_ORDER[activeStage];
-
-                    return (
-                      <g
-                        key={pillar.id}
-                        className={`conduit-node ${isNodeActive ? 'is-source' : ''} ${
-                          isDownstream ? 'is-lit' : ''
-                        }`}
-                      >
-                        <line
-                          x1={node.x}
-                          y1={node.y - 24}
-                          x2={node.x}
-                          y2={node.y}
-                          className="conduit-drop-stem"
-                        />
-                        <circle cx={node.x} cy={node.y} r="9.5" className="conduit-node-halo" />
-                        <circle cx={node.x} cy={node.y} r="4.2" className="conduit-node-core" />
-                      </g>
-                    );
-                  })}
-
-                  {/* Connector plug Docked on Launchpad Side */}
-                  <circle cx="915" cy="124" r="7" fill="#b5ebff" fillOpacity="0.32" />
-                  <circle cx="915" cy="124" r="3.5" fill="#ffffff" />
-                </svg>
-              </div>
-
-              <div data-scroll-band="cta" className="section-cta-row about-cta-row">
-                <a href="#brochure" className="btn-chamfer btn-chamfer--lavender">
-                  <span className="btn-chamfer-fill">
-                    <span>Explore SSN HACKS</span>
-                    <span className="btn-angled-arrow" aria-hidden="true">
-                      ↗
-                    </span>
-                  </span>
-                </a>
-                <span className="about-sync-hint">
-                  {activeStage
-                    ? `Stage ${STAGE_INDEX_LABEL[activeStage]} linked to launchpad`
-                    : 'Tap or hover any block to power rocket orbit'}
-                </span>
-              </div>
-            </div>
-            </div>
-
-            {/* Physical 3D Paper Scroll Drum Roller Riding the Unrolling Bottom Lip */}
-            <div ref={rollerRef} className="about-paper-roller" aria-hidden="true">
-              <span className="paper-roller-shadow" />
-              <span className="paper-roller-cap is-left" />
-              <span className="paper-roller-drum" />
-              <span className="paper-roller-cap is-right" />
-            </div>
+          <div className="manifest-stage">
+            <article ref={frameRef} className="launch-manifest" aria-label="SSN HACKS event introduction">
+              <svg className="manifest-sheet" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="manifest-lavender" x2=".9" y2="1">
+                    <stop stopColor="#b6a0d4" stopOpacity=".29" />
+                    <stop offset=".42" stopColor="#55416e" stopOpacity=".64" />
+                    <stop offset="1" stopColor="#a68bc4" stopOpacity=".32" />
+                  </linearGradient>
+                  <radialGradient id="manifest-sheen" cx=".12" cy=".1" r="1">
+                    <stop stopColor="#eee0ff" stopOpacity=".16" />
+                    <stop offset=".65" stopColor="#c8a8ea" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="#21172f" fillOpacity=".86" />
+                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-lavender)" stroke="#d8c6ed" strokeOpacity=".43" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-sheen)" />
+              </svg>
+              <div className="manifest-binding" aria-hidden="true" />
+              <header className="manifest-masthead">
+                <p>SSN HACKS <span>1.0</span></p>
+                <span className="manifest-seal" aria-hidden="true">SSN<span>COLLEGE OF<br />ENGINEERING</span></span>
+              </header>
+              <h2 id="about-heading">An idea is only<br className="manifest-title-break" /> the <em>beginning.</em></h2>
+              <p className="manifest-description">The flagship hackathon of <strong>SSN College of Engineering.</strong> Pitch your idea online, then build at the national 24-hour finale at SSN.</p>
+              <dl className="manifest-facts">
+                <div><dt>Finalist teams</dt><dd>30</dd></div>
+                <div><dt>Members per team</dt><dd><small>Up to</small> 4</dd></div>
+                <div><dt>Hours to build</dt><dd>24</dd></div>
+              </dl>
+              <footer className="manifest-footer">
+                <p><span aria-hidden="true">↗</span><strong>{EVENT_META.dates}</strong></p>
+                <p>{EVENT_META.venue}</p>
+              </footer>
+              <a href="#brochure" className="manifest-link">Explore the brochure <span aria-hidden="true">↗</span></a>
+              <span className="manifest-curl" aria-hidden="true" />
+            </article>
+            <div ref={rollerRef} className="manifest-roller" aria-hidden="true"><span /><i /><span /></div>
           </div>
-
-          {/* Mobile Vertical Bridge Wire Linking Card Output Port Directly Down into Rocket Stage */}
-          <svg
-            className="about-mobile-umbilical-svg"
-            viewBox="0 0 60 54"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path d="M 30 0 L 30 52" className="conduit-rail-bg" />
-            <path d="M 30 0 L 30 52" className="conduit-rail-idle" />
-            {activeStage && (
-              <>
-                <path d="M 30 0 L 30 52" className="conduit-forward-glow" />
-                <path d="M 30 0 L 30 52" className="conduit-forward-core" />
-                <path d="M 30 0 L 30 52" className="conduit-forward-pulse" />
-              </>
-            )}
-            <circle cx="30" cy="4" r="5" fill="#d9ccff" />
-            <path d="M 22 40 L 30 50 L 38 40" className="conduit-arrow-head" />
-          </svg>
         </div>
 
         <div className="section-visual about-rocket-stage">
