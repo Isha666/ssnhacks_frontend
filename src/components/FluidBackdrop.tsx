@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createSectionMap, createPageMesh, projectHead } from '../scene/beamPath';
 import { publishBeam } from '../scene/beamJourney';
 
 const SECTION_PALETTES: Array<{
@@ -62,17 +63,24 @@ export function FluidBackdrop() {
     });
     if (!gl) return;
 
-    const rows = window.innerWidth <= 600 ? 128 : 64;
-    const vertices = new Float32Array((rows + 1) * 6);
+    let worldRoute = window.innerWidth >= 901;
+    let rows = window.innerWidth <= 600 ? 128 : 64;
+    let vertices = new Float32Array((rows + 1) * 8);
     const vsSource = `
       attribute vec2 aPos;
       attribute float aDocY;
+      attribute float aPageY;
+      uniform float uPageScroll;
+      uniform float uViewHeight;
+      uniform float uWorldRoute;
       varying float vDocY;
       varying vec2 vUv;
       void main() {
         vDocY = aDocY;
-        vUv = aPos * 0.5 + 0.5;
-        gl_Position = vec4(aPos, 0.0, 1.0);
+        float screenY = mix(aPos.y, 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight, uWorldRoute);
+        vec2 screen = vec2(aPos.x, screenY);
+        vUv = screen * 0.5 + 0.5;
+        gl_Position = vec4(screen, 0.0, 1.0);
       }
     `;
 
@@ -307,10 +315,16 @@ export function FluidBackdrop() {
     gl.bufferData(gl.ARRAY_BUFFER, vertices.byteLength, gl.DYNAMIC_DRAW);
     const loc = gl.getAttribLocation(program, 'aPos');
     const docLoc = gl.getAttribLocation(program, 'aDocY');
+    const pageLoc = gl.getAttribLocation(program, 'aPageY');
+    gl.enableVertexAttribArray(pageLoc);
     gl.enableVertexAttribArray(loc);
     gl.enableVertexAttribArray(docLoc);
-    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 12, 0);
-    gl.vertexAttribPointer(docLoc, 1, gl.FLOAT, false, 12, 8);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 16, 0);
+    gl.vertexAttribPointer(docLoc, 1, gl.FLOAT, false, 16, 8);
+    gl.vertexAttribPointer(pageLoc, 1, gl.FLOAT, false, 16, 12);
+    const uPageScroll = gl.getUniformLocation(program, 'uPageScroll');
+    const uViewHeight = gl.getUniformLocation(program, 'uViewHeight');
+    const uWorldRoute = gl.getUniformLocation(program, 'uWorldRoute');
 
     const uTime = gl.getUniformLocation(program, 'uTime');
     const uScroll = gl.getUniformLocation(program, 'uScroll');
@@ -327,7 +341,7 @@ export function FluidBackdrop() {
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
-    let slopes: number[] = [];
+    let pxToDocY = createSectionMap([], viewH, worldRoute);
     let geometryDirty = true;
     let titleBounds = [0, 0, 0, 0];
     let infoBounds = [0, 0, 0, 0];
@@ -347,27 +361,15 @@ export function FluidBackdrop() {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      const rates = centers.slice(1).map((center, i) => 1 / Math.max(1, center - centers[i]));
-      slopes = centers.map((_, i) => {
-        const left = rates[i - 1] ?? rates[i] ?? 1 / viewH;
-        const right = rates[i] ?? left;
-        return 2 * left * right / (left + right);
-      });
+      worldRoute = window.innerWidth >= 901;
+      pxToDocY = createSectionMap(centers, viewH, worldRoute);
+      if (worldRoute) {
+        ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH));
+      } else {
+        rows = window.innerWidth <= 600 ? 128 : 64;
+        vertices = new Float32Array((rows + 1) * 8);
+      }
       geometryDirty = true;
-    };
-
-    // Interpolate between section centers in page coordinates, with matching
-    // tangents at the joins so short and tall sections share one smooth route.
-    const pxToDocY = (docPx: number) => {
-      const last = centers.length - 1;
-      if (last < 0) return docPx / viewH;
-      if (docPx <= centers[0]) return 0.5 + (docPx - centers[0]) * slopes[0];
-      if (docPx >= centers[last]) return last + 0.5 + (docPx - centers[last]) * slopes[last];
-      const i = centers.findIndex((center) => center > docPx) - 1;
-      const span = centers[i + 1] - centers[i];
-      const t = (docPx - centers[i]) / span;
-      return i + 0.5 + t * t * (3 - 2 * t)
-        + span * t * (1 - t) * ((1 - t) * slopes[i] - t * slopes[i + 1]);
     };
 
     const resize = () => {
@@ -400,17 +402,22 @@ export function FluidBackdrop() {
       }
       lastDraw = now;
       const scrollY = window.scrollY;
-      if (geometryDirty || scrollY !== lastScrollY) {
-        for (let row = 0; row <= rows; row++) {
-          const fraction = row / rows;
-          const y = 1 - 2 * fraction;
-          const docY = pxToDocY(scrollY + viewH * fraction);
-          vertices.set([-1, y, docY, 1, y, docY], row * 6);
+      if (geometryDirty || (!worldRoute && scrollY !== lastScrollY)) {
+        if (!worldRoute) {
+          for (let row = 0; row <= rows; row++) {
+            const fraction = row / rows;
+            const y = 1 - 2 * fraction;
+            const docY = pxToDocY(scrollY + viewH * fraction);
+            vertices.set([-1, y, docY, 0, 1, y, docY, 0], row * 8);
+          }
         }
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertices);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         geometryDirty = false;
-        lastScrollY = scrollY;
       }
+      lastScrollY = scrollY;
+      gl.uniform1f(uPageScroll, scrollY);
+      gl.uniform1f(uViewHeight, viewH);
+      gl.uniform1f(uWorldRoute, worldRoute ? 1 : 0);
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
@@ -459,13 +466,12 @@ export function FluidBackdrop() {
       };
       const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
         - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
-      let row = 0;
-      while (row < rows - 1 && vertices[(row + 1) * 6 + 2] < headDocY) row++;
-      const d0 = vertices[row * 6 + 2];
-      const span = Math.max(.00001, vertices[(row + 1) * 6 + 2] - d0);
-      const headY = (row + (headDocY - d0) / span) / rows * viewH;
-      publishBeam({ x: headX(headDocY), y: headY,
-        angle: Math.atan2(viewH / rows / span * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
+      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, worldRoute);
+      const pixelsPerDoc = worldRoute
+        ? 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1))
+        : head.pixelsPerDoc;
+      publishBeam({ x: headX(headDocY), y: head.y,
+        angle: Math.atan2(pixelsPerDoc * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
         scrollY, reducedMotion });
 
       if (!reducedMotion && !document.hidden) {

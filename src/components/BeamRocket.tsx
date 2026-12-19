@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { subscribeBeam } from '../scene/beamJourney';
 
-/** A short About → Brochure → Prizes prototype using the existing SVG vessel. */
+/** The existing SVG vessel travels from About through the final Contact section. */
 export function BeamRocket() {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -9,8 +9,8 @@ export function BeamRocket() {
     const source = document.querySelector<SVGSVGElement>('#about .rocket-launch-svg');
     const vessel = source?.querySelector<SVGGElement>('.rocket-vessel-launch');
     const about = document.getElementById('about');
-    const prizes = document.getElementById('prizes');
-    if (!host || !source || !vessel || !about || !prizes) return;
+    const contact = document.getElementById('contact');
+    if (!host || !source || !vessel || !about || !contact) return;
     const clone = source.cloneNode(true) as SVGSVGElement;
     for (const child of [...clone.children]) {
       if (child.tagName.toLowerCase() !== 'defs' && !child.classList.contains('rocket-vessel-launch')) child.remove();
@@ -40,13 +40,14 @@ export function BeamRocket() {
       const aboutRect = about.getBoundingClientRect();
       launchAt = Math.max(originY - window.innerHeight * .46,
         aboutRect.top + window.scrollY);
-      const end = prizes.getBoundingClientRect();
-      stopAt = end.bottom + window.scrollY - window.innerHeight * .55;
+      const end = contact.getBoundingClientRect();
+      stopAt = end.bottom + window.scrollY;
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(about);
-    observer.observe(prizes);
+    observer.observe(contact);
+    observer.observe(document.body);
     window.addEventListener('resize', measure);
     let departed = false;
     const unsubscribe = subscribeBeam(frame => {
