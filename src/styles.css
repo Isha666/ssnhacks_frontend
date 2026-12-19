@@ -3969,3 +3969,10 @@ body {
   filter:drop-shadow(0 2px 1px #061e1bd9);
  }
 }
+
+/* The traveller reuses the launchpad vessel without another canvas or render loop. */
+.beam-rocket {position:fixed;left:0;top:0;width:0;height:0;z-index:4;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform;}
+.beam-rocket .journey-rocket-svg {position:absolute;left:-115px;top:-85px;width:230px;height:270px;overflow:visible;}
+.beam-rocket .rocket-vessel-float {animation:none;}
+.beam-rocket .rocket-thruster-plume {animation:none;opacity:.85;transform:scaleY(.65);transform-origin:230px 314px;}
+@media(prefers-reduced-motion:reduce) {.beam-rocket {display:none;}}

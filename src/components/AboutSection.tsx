@@ -286,27 +286,7 @@ export function AboutSection() {
         );
       }
 
-      if (rocketShipRef.current) {
-        launchTl.to(
-          rocketShipRef.current,
-          {
-            y: -860,
-            duration: 1,
-            ease: 'power2.in',
-          },
-          0,
-        );
-        launchTl.to(
-          rocketShipRef.current,
-          {
-            opacity: 0,
-            duration: 0.18,
-            ease: 'none',
-          },
-          0.82,
-        );
-      }
-
+      // The shared beam journey now carries the vessel out of this launchpad.
       if (rocketTethersRef.current) {
         launchTl.to(
           rocketTethersRef.current,

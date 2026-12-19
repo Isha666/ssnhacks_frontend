@@ -1,0 +1,79 @@
+import { useEffect, useRef } from 'react';
+import { subscribeBeam } from '../scene/beamJourney';
+
+/** A short About → Brochure → Prizes prototype using the existing SVG vessel. */
+export function BeamRocket() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const host = ref.current;
+    const source = document.querySelector<SVGSVGElement>('#about .rocket-launch-svg');
+    const vessel = source?.querySelector<SVGGElement>('.rocket-vessel-launch');
+    const about = document.getElementById('about');
+    const prizes = document.getElementById('prizes');
+    if (!host || !source || !vessel || !about || !prizes) return;
+    const clone = source.cloneNode(true) as SVGSVGElement;
+    for (const child of [...clone.children]) {
+      if (child.tagName.toLowerCase() !== 'defs' && !child.classList.contains('rocket-vessel-launch')) child.remove();
+    }
+    clone.removeAttribute('aria-label');
+    clone.setAttribute('aria-hidden', 'true');
+    clone.classList.add('journey-rocket-svg');
+    // Isolate paint-server IDs from the original launchpad SVG.
+    for (const item of clone.querySelectorAll('[id]')) {
+      const id = item.id;
+      for (const node of clone.querySelectorAll('*')) {
+        for (const attr of [...node.attributes]) {
+          if (attr.value.includes(`url(#${id})`)) node.setAttribute(attr.name, attr.value.replaceAll(`url(#${id})`, `url(#journey-${id})`));
+        }
+      }
+      item.id = `journey-${id}`;
+    }
+    host.append(clone);
+    let originX = 0, originY = 0, initialScale = 1, launchAt = 0, stopAt = 0;
+    const measure = () => {
+      const matrix = source.getScreenCTM();
+      if (!matrix) return;
+      const point = new DOMPoint(230, 170).matrixTransform(matrix);
+      originX = point.x;
+      originY = point.y + window.scrollY;
+      initialScale = Math.hypot(matrix.a, matrix.b) * 2;
+      const aboutRect = about.getBoundingClientRect();
+      launchAt = Math.max(originY - window.innerHeight * .46,
+        aboutRect.top + window.scrollY);
+      const end = prizes.getBoundingClientRect();
+      stopAt = end.bottom + window.scrollY - window.innerHeight * .55;
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(about);
+    observer.observe(prizes);
+    window.addEventListener('resize', measure);
+    let departed = false;
+    const unsubscribe = subscribeBeam(frame => {
+      if (!departed && frame.scrollY >= launchAt && frame.scrollY < stopAt) {
+        // Capture the finished entrance pose once, before replacing the launchpad vessel.
+        measure();
+        departed = true;
+      }
+      if (frame.scrollY < launchAt - 80) departed = false;
+      const progress = Math.max(0, Math.min(1, (frame.scrollY - launchAt) / (window.innerHeight * .42)));
+      const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt;
+      host.style.visibility = active ? 'visible' : 'hidden';
+      vessel.style.visibility = active || (!frame.reducedMotion && frame.scrollY >= stopAt) ? 'hidden' : '';
+      if (!active) return;
+      const ease = progress * progress * (3 - 2 * progress);
+      const x = originX + (frame.x - originX) * ease;
+      const y = originY - frame.scrollY + (frame.y - (originY - frame.scrollY)) * ease
+        - Math.sin(progress * Math.PI) * 100;
+      const size = initialScale + ((window.innerWidth <= 600 ? .40 : .52) - initialScale) * ease;
+      host.style.opacity = String(Math.min(1, Math.max(0, (stopAt - frame.scrollY) / 100)));
+      host.style.transform = `translate3d(${x}px,${y}px,0) rotate(${frame.angle * ease}deg) scale(${size})`;
+      host.dataset.phase = progress < 1 ? 'launch' : 'following';
+    });
+    return () => {
+      unsubscribe(); observer.disconnect(); window.removeEventListener('resize', measure);
+      vessel.style.visibility = ''; clone.remove();
+    };
+  }, []);
+  return <div ref={ref} className="beam-rocket" aria-hidden="true" />;
+}

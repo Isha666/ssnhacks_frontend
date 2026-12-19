@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { publishBeam } from '../scene/beamJourney';
 
 const SECTION_PALETTES: Array<{
   a: [number, number, number];
@@ -449,6 +450,23 @@ export function FluidBackdrop() {
       gl.uniform3f(uBase, base[0], base[1], base[2]);
 
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (rows + 1) * 2);
+
+      // Match the fragment shader's head position and the mesh's interpolated Y.
+      const centerX = (d: number) => {
+        const blend = Math.max(0, Math.min(1, (d - .6) / .9));
+        const eased = blend * blend * (3 - 2 * blend);
+        return .73 + (.5 + .30 * Math.cos(Math.max(0, d - 1.45) * Math.PI) - .73) * eased;
+      };
+      const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
+        - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
+      let row = 0;
+      while (row < rows - 1 && vertices[(row + 1) * 6 + 2] < headDocY) row++;
+      const d0 = vertices[row * 6 + 2];
+      const span = Math.max(.00001, vertices[(row + 1) * 6 + 2] - d0);
+      const headY = (row + (headDocY - d0) / span) / rows * viewH;
+      publishBeam({ x: headX(headDocY), y: headY,
+        angle: Math.atan2(viewH / rows / span * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
+        scrollY, reducedMotion });
 
       if (!reducedMotion && !document.hidden) {
         raf = requestAnimationFrame(render);
