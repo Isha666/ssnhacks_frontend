@@ -1341,7 +1341,7 @@ body {
 .timeline-grid .milestone-btn:hover .milestone-dot { background:#6f2c3c; transform:translateY(-3px); }
 .timeline-grid .milestone-btn:focus-visible { outline:2px solid #ffd2d9; outline-offset:5px; border-radius:8px; }
 .timeline-grid .milestone-btn.is-active { background:none; }
-.timeline-grid .milestone-btn.is-active .milestone-dot { position:relative; background:#ef7783; border-color:#ffe7e9; box-shadow:0 0 0 5px #ff8b9a16; }
+.timeline-grid .milestone-btn.is-active .milestone-dot { position:relative; background:#ef7783; color:#2b0710; border-color:#ffe7e9; box-shadow:0 0 0 5px #ff8b9a16; }
 .timeline-grid .milestone-btn.is-active .milestone-dot::before { content:''; position:absolute; top:-13px; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid #fff0f1; }
 .timeline-grid .milestone-name { font-size:clamp(.72rem,1vw,.9rem); font-weight:600; line-height:1.35; }
 .milestone-action { font-size:.62rem; color:#efa9b5; }
