@@ -11,6 +11,8 @@ import { MILESTONES } from '../content/event';
  */
 export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number }) {
   const hostRef = useRef<T.Group>(null);
+  const phaseRef = useRef(activeMilestone);
+  const gearSpinRef = useRef(0);
 
   const engine = useMemo(() => {
     const f = materials();
@@ -34,6 +36,11 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
     const delta = Math.min(frameDelta, .05);
     const t = state.clock.getElapsedTime();
     const turn = Math.PI * 2;
+    const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-10 * delta);
+    const prevPhase = phaseRef.current;
+    phaseRef.current += (activeMilestone - prevPhase) * blend;
+    const milestoneGap = Math.abs(activeMilestone - phaseRef.current);
+
     const angle = ((activeMilestone + 0.5) / MILESTONES.length) * turn;
     engine.rollers.forEach((roller) => {
       const distance = Math.atan2(Math.sin(angle - roller.rotation.x), Math.cos(angle - roller.rotation.x));
@@ -41,12 +48,14 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
     });
 
     const clk = indiaClockAngles(Date.now());
-    engine.hands[0].rotation.z = -clk.hour;
-    engine.hands[1].rotation.z = -clk.minute;
-    engine.hands[2].rotation.z = -clk.second;
+    const phaseSweep = (phaseRef.current / MILESTONES.length) * turn;
+    engine.hands[0].rotation.z = -(clk.hour + phaseSweep);
+    engine.hands[1].rotation.z = -(clk.minute + phaseSweep * 3);
+    engine.hands[2].rotation.z = -(clk.second + phaseSweep * 6);
 
+    gearSpinRef.current += delta * (0.18 + milestoneGap * 1.4);
     engine.rearGears.forEach((cog, idx) => {
-      cog.rotation.z = t * 0.18 * (idx % 2 ? -1 : 1);
+      cog.rotation.z = gearSpinRef.current * (idx % 2 ? -1 : 1);
     });
 
     engine.cubeGroup.traverse((obj) => {

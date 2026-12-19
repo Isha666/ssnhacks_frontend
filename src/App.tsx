@@ -13,6 +13,7 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
+import { computeTimelineStep } from './motion/timelineScroll';
 import { ViewportProp } from './scene/ViewportProp';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
@@ -121,7 +122,11 @@ function TrackIcon({ id }: { id: string }) {
 export function App() {
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
-  const [activeMilestone, setActiveMilestone] = useState(2);
+  const [activeMilestone, setActiveMilestone] = useState(0);
+  const [timelineManual, setTimelineManual] = useState(false);
+  const timelineManualRef = useRef(false);
+  const timelineSectionRef = useRef<HTMLElement>(null);
+  const timelineStageRef = useRef<HTMLDivElement>(null);
   const [regSubmitted, setRegSubmitted] = useState(false);
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
@@ -269,6 +274,51 @@ export function App() {
   }, [activeMilestone]);
 
   const countdown = useCountdown(EVENT_META.eventStartAt);
+
+  useEffect(() => {
+    const section = timelineSectionRef.current;
+    const stage = timelineStageRef.current;
+    if (!section || !stage) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const sectionRect = section.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const { progress, index } = computeTimelineStep({
+        sectionTop: sectionRect.top,
+        sectionHeight: sectionRect.height,
+        stageHeight: stageRect.height,
+        viewportHeight: window.innerHeight,
+        pinTop: 64,
+        count: MILESTONES.length,
+      });
+      stage.style.setProperty('--timeline-scrub', progress.toFixed(4));
+
+      if (timelineManualRef.current || motion.matches) return;
+      setActiveMilestone((prev) => (prev === index ? prev : index));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  const selectMilestone = (next: number | ((current: number) => number)) => {
+    timelineManualRef.current = true;
+    setTimelineManual(true);
+    setActiveMilestone(next);
+  };
 
 
 
@@ -524,11 +574,20 @@ export function App() {
         </section>
 
         {/* 06 — Timeline: The Time Engine */}
-        <section id="timeline" className="section" aria-labelledby="timeline-title">
+        <section
+          id="timeline"
+          ref={timelineSectionRef}
+          className={`section timeline-scroll-section ${timelineManual ? 'is-manual' : ''}`}
+          aria-labelledby="timeline-title"
+        >
+          <div className="timeline-sticky-stage" ref={timelineStageRef}>
           <header className="timeline-heading">
             <div className="timeline-title-group">
               <h2 id="timeline-title" className="section-title">Event timeline</h2>
               <p>{EVENT_META.dates}</p>
+            </div>
+            <div className="timeline-scrub-track" aria-hidden="true">
+              <span className="timeline-scrub-fill" />
             </div>
           </header>
           <div className="section-grid timeline-grid" ref={timelineGrid}>
@@ -539,13 +598,17 @@ export function App() {
               <path ref={timelineCharge} className="current-charge" pathLength="1" />
             </svg>
             <div className="timeline-summary">
-<div className="alarm-clock">
+              <div key={activeMilestone} className="alarm-clock alarm-clock-active">
               <span className="alarm-bells" aria-hidden="true"><i /><i /></span>
               <span className="countdown-label">
                 <span className="timer-status" aria-hidden="true" />
                 <span>UNTIL WE BUILD</span>
-                <span className="timer-date">09 JAN 2027</span>
+                <span className="timer-date">{MILESTONES[activeMilestone].date.toUpperCase()}</span>
               </span>
+              <div className="alarm-phase-badge">
+                <span>STOP {String(activeMilestone + 1).padStart(2, '0')} / {String(MILESTONES.length).padStart(2, '0')}</span>
+                <strong>{MILESTONES[activeMilestone].label}</strong>
+              </div>
               <div className="countdown-strip" aria-label="Event countdown">
                 <div>
                   <strong>{countdown.days}</strong>
@@ -578,7 +641,9 @@ export function App() {
               </p>
               </div>
               <p className="milestone-instruction">
-                Choose a milestone · turn the story forward
+                {timelineManual
+                  ? 'Manual control · tap any milestone or turn the rollers'
+                  : 'Keep scrolling to step 01 → 06 · or tap any milestone'}
               </p>
             </div>
             <div
@@ -615,7 +680,7 @@ export function App() {
                         type="button"
                         aria-pressed={isActive}
                         aria-controls="milestone-details"
-                        onClick={() => setActiveMilestone(idx)}
+                        onClick={() => selectMilestone(idx)}
                         className={`milestone-btn ${isActive ? 'is-active' : ''}`}
                       >
                         <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
@@ -628,24 +693,22 @@ export function App() {
               </ul>
               </div>
 
-              <div id="milestone-details" className="milestone-detail" aria-live="polite">
+              <div id="milestone-details" className="milestone-detail is-open" aria-live="polite">
                 <span className="milestone-number" aria-hidden="true">{String(activeMilestone + 1).padStart(2, '0')}</span>
-                <div className="milestone-copy">
+                <div key={activeMilestone} className="milestone-copy milestone-copy-open">
                   <h3>{MILESTONES[activeMilestone].label}</h3>
-                  <p>{MILESTONES[activeMilestone].date}</p>
-                  {MILESTONES[activeMilestone].id === 'start' && (
-                    <p>24-hour on-campus build at SSN College of Engineering, Chennai.</p>
-                  )}
+                  <p className="milestone-date-tag">{MILESTONES[activeMilestone].date}</p>
+                  <p className="milestone-description">{MILESTONES[activeMilestone].description}</p>
                 </div>
                 <div className="milestone-controls">
                   <button type="button" className="btn btn-ghost"
                     disabled={activeMilestone === 0}
-                    onClick={() => setActiveMilestone((index) => Math.max(0, index - 1))}>
+                    onClick={() => selectMilestone((index) => Math.max(0, index - 1))}>
                     ← Previous
                   </button>
                   <button type="button" className="btn btn-red"
                     disabled={activeMilestone === MILESTONES.length - 1}
-                    onClick={() => setActiveMilestone((index) => Math.min(MILESTONES.length - 1, index + 1))}>
+                    onClick={() => selectMilestone((index) => Math.min(MILESTONES.length - 1, index + 1))}>
                     Next →
                   </button>
                 </div>
@@ -662,10 +725,11 @@ export function App() {
                 <TimelineProp activeMilestone={activeMilestone} />
               </ViewportProp>
               <button type="button" className="btn btn-ghost roller-control"
-                onClick={() => setActiveMilestone((index) => (index + 1) % MILESTONES.length)}>
+                onClick={() => selectMilestone((index) => (index + 1) % MILESTONES.length)}>
                 Turn the rollers <span aria-hidden="true">↻</span>
               </button>
             </div>
+          </div>
           </div>
         </section>
 
