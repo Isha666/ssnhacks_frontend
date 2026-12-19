@@ -187,12 +187,17 @@ export function FluidBackdrop() {
           float outerEdges = max(1.0 - smoothstep(.0,.045,vUv.x),
                                  smoothstep(.86,1.0,vUv.x));
           float placement = max(aboveTitle * .78, outerEdges * .68);
+          float modelSurround = smoothstep(.63,.76,vUv.x)
+                              * (1.0 - smoothstep(.95,1.0,vUv.x));
+          placement = max(placement, modelSurround * .72);
           placement = max(placement, middleGap * .50);
           placement = max(placement, .075) * (1.0 - reading * .97);
           quiet = mix(quiet, placement, uDesktopHero);
           // A low, moving silk texture keeps the open gap alive between brighter folds.
           col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
                * middleGap * (1.0 - reading) * heroSpectrum;
+          col += (uColorA * bgSilk * .10 + uColorB * bgCloud * .04)
+               * modelSurround * uDesktopHero * (1.0 - reading) * heroSpectrum;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);

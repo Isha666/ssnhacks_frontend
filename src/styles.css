@@ -3956,3 +3956,16 @@ body {
   background:radial-gradient(ellipse at 28% 50%,#08060c88,transparent 78%);
  }
 }
+
+/* Satin lettering sits directly over the teal halo. */
+@media(min-width:901px) {
+ .section-hero .hero-title-stacked::before,
+ .section-hero .hero-title-stacked::after {display:none;}
+ .section-hero .hero-title-word,
+ .section-hero .hero-title-stacked .hero-letter {
+  background:linear-gradient(180deg,#ffffff 12%,#f3fffc 48%,#b4e9df 83%,#8bcabd 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+  filter:drop-shadow(0 2px 1px #061e1bd9);
+ }
+}
