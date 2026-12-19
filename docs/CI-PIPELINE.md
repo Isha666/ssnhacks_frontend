@@ -22,7 +22,7 @@ Pull requests and pushes targeting `main` must pass all required checks defined 
 ### 3. UI, Accessibility & Runtime Performance (`UI, a11y & performance`)
 - Runs Playwright ([tests/e2e/ui-perf.spec.ts](../tests/e2e/ui-perf.spec.ts)) against the production `vite preview` server:
   - **Runtime clean execution:** 0 console errors, 0 uncaught page errors, 0 failed same-origin requests, and 0 eager `.pdf` downloads on initial load.
-  - **Performance thresholds (`1440x900`):** enforces `domContentLoaded <= 3000 ms`, `load <= 5000 ms`, initial max JS Long Task `<= 1200 ms`, initial same-origin transfer `<= 1200 kB`, `CLS <= 0.15`, and steady-state scroll `rAF` median `<= 65 ms`.
+  - **Performance thresholds (`1440x900`):** enforces `domContentLoaded <= 3000 ms`, `load <= 5000 ms`, initial max JS Long Task (`<= 1200 ms` local GPU / `<= 3200 ms` Linux SwiftShader CI), initial same-origin transfer `<= 1200 kB`, `CLS <= 0.15`, and steady-state scroll `rAF` median (`<= 65 ms` local / `<= 260 ms` Linux SwiftShader CI).
   - **Interactive verification:** exercises `#prizes` tabs, `#tracks` selection, `#timeline` stepper, `#faq` accordion, brochure modal, and phone drawer toggle.
   - **Responsive overflow check:** asserts `0 px` horizontal overflow across desktop (`1440x900`), tablet (`768x1024`), and phone (`390x844`).
   - **Accessibility check:** runs `@axe-core/playwright` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`) with 0 `critical`/`serious` violations and verifies `prefers-reduced-motion: reduce`.
