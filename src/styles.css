@@ -3915,3 +3915,24 @@ body {
  }
  .hero-journey-heading {text-align:center;}
 }
+
+/* Desktop wordmark has its own quiet surface within the animated scene. */
+@media(min-width:901px) {
+ .section-hero .hero-title-stacked {
+  position:relative;isolation:isolate;padding:1.3rem 1.6rem 1.2rem;
+  width:100%;max-width:670px;margin-bottom:1.6rem;
+  clip-path:polygon(0 0,94% 0,100% 16%,100% 100%,6% 100%,0 84%);
+  background:linear-gradient(130deg,#cfb1ed8a,#32233d55 45%,#98dfca83);
+ }
+ .section-hero .hero-title-stacked::before {
+  content:'';position:absolute;inset:1px;z-index:-1;pointer-events:none;
+  clip-path:polygon(0 0,94% 0,100% 16%,100% 100%,6% 100%,0 84%);
+  background:linear-gradient(120deg,#291c35f7,#0d0b13f5 65%,#182528ee);
+ }
+ .section-hero .hero-title-top {width:100%;display:flex;justify-content:space-between;align-items:center;transform:none;gap:1rem;}
+ .section-hero .hero-title-word {font-size:clamp(2.8rem,4.7vw,4.5rem);line-height:1;}
+ .section-hero .hero-title-stacked .hero-event-version {font-size:1.35rem;letter-spacing:.04em;transform:skewX(-8deg);}
+ .section-hero .hero-title-stacked .hero-title-main {font-size:clamp(4rem,7.5vw,6.7rem);line-height:1.05;transform:none;margin-top:.5rem;padding:0;}
+ .section-hero .hero-title-main::after {display:none;}
+ .section-hero .hero-journey {background:radial-gradient(ellipse at 28% 50%,#08060cbf,transparent 78%);}
+}

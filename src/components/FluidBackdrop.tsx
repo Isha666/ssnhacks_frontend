@@ -87,6 +87,7 @@ export function FluidBackdrop() {
       uniform vec3 uColorB;
       uniform vec3 uBase;
       uniform float uPhone;
+      uniform float uDesktopHero;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -166,6 +167,10 @@ export function FluidBackdrop() {
           quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           quiet = mix(quiet, .68, phone);
+          float desktopReading = (1.0 - smoothstep(.47,.66,vUv.x))
+                               * smoothstep(.04,.18,travel)
+                               * (1.0 - smoothstep(.69,.83,travel));
+          quiet *= 1.0 - desktopReading * .9 * uDesktopHero;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
@@ -287,6 +292,7 @@ export function FluidBackdrop() {
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uPhone = gl.getUniformLocation(program, 'uPhone');
+    const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
@@ -388,6 +394,7 @@ export function FluidBackdrop() {
       const base = lerp3(p0.base, p1.base, mixT);
 
       gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
+      gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
