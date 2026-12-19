@@ -494,14 +494,13 @@ export function App() {
               </div>
             </div>
 
-            <div className="tracks-cards-wrap" role="list">
+            <div className="tracks-cards-wrap" role="group" aria-label="Hackathon tracks">
               {TRACKS.map((track, idx) => {
                 const isActive = idx === selectedTrackIndex;
                 return (
                   <button
                     key={track.id}
                     type="button"
-                    role="listitem"
                     aria-pressed={isActive}
                     onClick={() => setSelectedTrackIndex(idx)}
                     className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
@@ -780,14 +779,13 @@ export function App() {
               </p>
 
               <div className="submit-body-grid">
-                <div className="submit-steps-list" role="list">
+                <div className="submit-steps-list" role="group" aria-label="Submission steps">
                   {SUBMISSION_STEPS.map((step, idx) => {
                     const isLit = idx <= submissionStep;
                     return (
                       <button
                         key={step.id}
                         type="button"
-                        role="listitem"
                         onClick={() => setSubmissionStep(idx)}
                         className={`submit-step-btn ${isLit ? 'is-lit' : ''}`}
                       >

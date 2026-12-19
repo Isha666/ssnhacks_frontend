@@ -608,7 +608,6 @@ export function AboutSection() {
                     type="button"
                     data-plate={pillar.id}
                     aria-pressed={selectedStage === pillar.id}
-                    aria-label={`${indexCode} ${pillar.title}`}
                     className={`orbit-pillar-plate orbit-pillar-plate--${pillar.id} ${
                       isActive ? 'is-active' : ''
                     }`}
@@ -625,7 +624,7 @@ export function AboutSection() {
                         </span>
                       </span>
                       <span className="orbit-plate-meta">
-                        <span className="orbit-plate-num">{indexCode}</span>
+                        <span className="orbit-plate-num">{indexCode}</span>{' '}
                         <span className="orbit-plate-name">{pillar.title}</span>
                       </span>
                     </span>
