@@ -1,14 +1,14 @@
 # About launch manifest
 
-The About content is one HTML composition on a curved SVG sheet. CSS gradients draw the binding holes, informal text seal, curled corner and roller. There are no new image downloads, WebGL contexts, live blur filters, or independent animation loops. The SVG sheet has a dark base to prevent the background beam from washing out the phone text.
+The About content is one HTML composition on a curved SVG sheet. CSS gradients draw the binding holes and informal text seal; the curved sheet and its attached rolled edge share one SVG. There are no new image downloads, WebGL contexts, live blur filters, or independent animation loops. The SVG sheet has a dark base to prevent the background beam from washing out the phone text.
 
-One GSAP scroll timeline unrolls the sheet and moves the roller using transforms. Content has no individual stagger. Reduced-motion mode shows the full sheet immediately. The existing SVG rocket and its About → Brochure → Prizes beam-following prototype remain in place.
+One GSAP scroll timeline reveals the whole sheet. The roller is part of that same sheet, not a separately positioned element. Content has no individual stagger. Reduced-motion mode shows the full sheet immediately. The existing SVG rocket and its About → Brochure → Prizes beam-following prototype remain in place.
 
 ## Verification
 
 - Production build, TypeScript check and 24 existing unit tests passed.
 - Chrome layout checks at 1440×900, 1366×768, 1024×768, 768×1024, 390×844, 360×800 and 320×740 checked text bounds, horizontal overflow, reveal completion, reduced motion and absence of an About canvas.
-- Small-phone refinements align the facts and keep the event masthead on one line at 320px.
+- Small-phone refinements stack the event-format descriptions and keep the masthead on one line at 320px.
 - Scroll stress tests used cold browser cache, 150ms network latency, approximately 1.6Mbps download throughput and 400/1600/4200 pixels per second, forward and reverse.
 
 | Configuration | Scroll p95 frame interval, slow / normal / fast |
@@ -21,4 +21,12 @@ One GSAP scroll timeline unrolls the sheet and moves the roller using transforms
 
 The final-style repeat recorded no >50ms main-thread tasks during its scroll windows. First contentful paint was about 1.4s on the laptop, 1.8s at 4× CPU and 3.0s in the final 8× run. Results vary between runs: the first stress pass recorded isolated 150–250ms frame gaps during fast whole-page traversal. The full site still includes the existing GLSL backdrop and lazy 3D props. This change does not establish that every device is lag-free.
 
-CPU throttling does not emulate weak phone GPUs, thermal throttling, low memory or Safari. Physical low-end Android and iPhone checks remain necessary before claiming universal device support. The generated concept's fabric texture and physical folds are approximated with gradients and a restrained curl, not a 3D cloth simulation.
+CPU throttling does not emulate weak phone GPUs, thermal throttling, low memory or Safari. Physical low-end Android and iPhone checks remain necessary before claiming universal device support. The generated concept's fabric texture and physical folds are approximated with gradients and a continuous rolled SVG edge, not a 3D cloth simulation.
+
+## Brochure-based editorial revision
+
+The current introduction and event-format text paraphrase the cover and About the Event page (pages 1 and 5) of `public/ssn-hacks-sponsorship-brochure.pdf`. They cover the organising CSE department and coding club, online PPT screening, maximum four-member teams, 30 finalists, new problem statements, five technology tracks, 24-hour build and dedicated mentorship. The earlier oversized facts strip and decorative paragraph highlight have been removed. Typography uses the same inherited family throughout the document.
+
+The sheet's lower edge and rolled cylinder now share the SVG's geometry and gradients, so there is no independently positioned gap during layout or reveal. The historical stress results above were gathered during the initial manifest implementation; follow-up results for the editorial revision are recorded below.
+
+The editorial revision passed all seven layout sizes with no content overflow or page errors, plus a final 1366px/320px check of control bounds and text. In its follow-up 360px / 8× CPU / 1.6Mbps run, scroll p95 intervals were 33/33/33ms, with maximum frame gaps of 83/50/50ms and 1/1/0 recorded long tasks for slow/normal/fast sweeps. FCP was approximately 2.9s. These remain emulation measurements of the whole page, not a guarantee of physical-device performance.

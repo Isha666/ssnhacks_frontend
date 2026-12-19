@@ -78,7 +78,6 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const rollerRef = useRef<HTMLDivElement>(null);
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -135,9 +134,6 @@ export function AboutSection() {
         opacity: 0.85,
         transformOrigin: 'top center',
       });
-      if (rollerRef.current) {
-        gsap.set(rollerRef.current, { y: -frame.offsetHeight + 16, opacity: 1 });
-      }
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
@@ -161,12 +157,6 @@ export function AboutSection() {
         duration: 1,
         ease: 'none',
       });
-
-      if (rollerRef.current) {
-        enterTl.fromTo(rollerRef.current,
-          { y: () => -frame.offsetHeight + 16 },
-          { y: 0, duration: 1, ease: 'none' }, 0);
-      }
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -267,10 +257,21 @@ export function AboutSection() {
             <article ref={frameRef} className="launch-manifest" aria-label="SSN HACKS event introduction">
               <svg className="manifest-sheet" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
-                  <linearGradient id="manifest-lavender" x2=".9" y2="1">
-                    <stop stopColor="#b6a0d4" stopOpacity=".29" />
-                    <stop offset=".42" stopColor="#55416e" stopOpacity=".64" />
-                    <stop offset="1" stopColor="#a68bc4" stopOpacity=".32" />
+                  <linearGradient id="manifest-lavender" x1="0" y1="0" x2="1" y2=".85">
+                    <stop stopColor="#c0a5de" stopOpacity=".47" />
+                    <stop offset=".28" stopColor="#87709f" stopOpacity=".29" />
+                    <stop offset=".6" stopColor="#32223f" stopOpacity=".48" />
+                    <stop offset="1" stopColor="#b58bd1" stopOpacity=".36" />
+                  </linearGradient>
+                  <linearGradient id="manifest-roll" x1="0" y1="0" x2="0" y2="1">
+                    <stop stopColor="#be9ed7" stopOpacity=".12" />
+                    <stop offset=".26" stopColor="#dec5f1" stopOpacity=".57" />
+                    <stop offset=".46" stopColor="#9c7eb7" />
+                    <stop offset=".78" stopColor="#543964" />
+                    <stop offset="1" stopColor="#201529" />
+                  </linearGradient>
+                  <linearGradient id="manifest-roll-cap">
+                    <stop stopColor="#241a2e" /><stop offset=".4" stopColor="#d0b7de" /><stop offset="1" stopColor="#48334f" />
                   </linearGradient>
                   <radialGradient id="manifest-sheen" cx=".12" cy=".1" r="1">
                     <stop stopColor="#eee0ff" stopOpacity=".16" />
@@ -280,27 +281,36 @@ export function AboutSection() {
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="#21172f" fillOpacity=".86" />
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-lavender)" stroke="#d8c6ed" strokeOpacity=".43" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-sheen)" />
+                <path d="M22 736 Q490 760 979 738 L980 783 Q492 804 22 784Z" fill="url(#manifest-roll)" />
+                <path d="M24 747 Q492 775 977 749" fill="none" stroke="#e6ccf5" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+                <ellipse cx="23" cy="769" rx="10" ry="25" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <ellipse cx="979" cy="769" rx="9" ry="24" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
               </svg>
               <div className="manifest-binding" aria-hidden="true" />
               <header className="manifest-masthead">
                 <p>SSN HACKS <span>1.0</span></p>
                 <span className="manifest-seal" aria-hidden="true">SSN<span>COLLEGE OF<br />ENGINEERING</span></span>
               </header>
-              <h2 id="about-heading">An idea is only<br className="manifest-title-break" /> the <em>beginning.</em></h2>
-              <p className="manifest-description">The flagship hackathon of <strong>SSN College of Engineering.</strong> Pitch your idea online, then build at the national 24-hour finale at SSN.</p>
-              <dl className="manifest-facts">
-                <div><dt>Finalist teams</dt><dd>30</dd></div>
-                <div><dt>Members per team</dt><dd><small>Up to</small> 4</dd></div>
-                <div><dt>Hours to build</dt><dd>24</dd></div>
-              </dl>
+              <h2 id="about-heading">A 24-hour<br /> national hackathon.</h2>
+              <p className="manifest-description">SSN HACKS is organised by the Department of Computer Science &amp; Engineering and SSN Coding Club, bringing developers from across India together to solve real-world challenges.</p>
+              <div className="manifest-format" aria-label="Event format">
+                <section>
+                  <h3>Online idea screening</h3>
+                  <p>Teams of up to four members submit a PPT explaining their proposed solution.</p>
+                </section>
+                <section>
+                  <h3>The finale at SSN</h3>
+                  <p>The top 30 teams come to SSN for new problem statements across five technology tracks. Build and demonstrate a working solution in 24 hours, with dedicated mentorship.</p>
+                </section>
+              </div>
               <footer className="manifest-footer">
                 <p><span aria-hidden="true">↗</span><strong>{EVENT_META.dates}</strong></p>
                 <p>{EVENT_META.venue}</p>
               </footer>
-              <a href="#brochure" className="manifest-link">Explore the brochure <span aria-hidden="true">↗</span></a>
-              <span className="manifest-curl" aria-hidden="true" />
+              <a href="#brochure" className="manifest-link">Read the event brochure <span aria-hidden="true">↗</span></a>
+
             </article>
-            <div ref={rollerRef} className="manifest-roller" aria-hidden="true"><span /><i /><span /></div>
+
           </div>
         </div>
 
