@@ -175,9 +175,11 @@ export function FluidBackdrop() {
           quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           quiet = mix(quiet, .68, phone);
-          float middleGap = smoothstep(.52,.61,vUv.x)
-                          * (1.0 - smoothstep(.72,.80,vUv.x)) * uDesktopHero;
           vec2 screenPoint = vec2(vUv.x, 1.0 - vUv.y);
+          float contentRight = mix(uHeroTitleBounds.z, uHeroInfoBounds.z,
+            smoothstep(uHeroTitleBounds.w - .02, uHeroTitleBounds.w + .06, screenPoint.y));
+          float middleGap = smoothstep(contentRight + .005, contentRight + .085, vUv.x)
+                          * (1.0 - smoothstep(.84,.95,vUv.x)) * uDesktopHero;
           float reading = max(readingMask(screenPoint, uHeroTitleBounds),
                               readingMask(screenPoint, uHeroInfoBounds));
           float aboveTitle = 1.0 - smoothstep(uHeroTitleBounds.y - .10,
@@ -185,9 +187,12 @@ export function FluidBackdrop() {
           float outerEdges = max(1.0 - smoothstep(.0,.045,vUv.x),
                                  smoothstep(.86,1.0,vUv.x));
           float placement = max(aboveTitle * .78, outerEdges * .68);
-          placement = max(placement, middleGap * .20);
-          placement = max(placement, .025) * (1.0 - reading * .97);
+          placement = max(placement, middleGap * .50);
+          placement = max(placement, .075) * (1.0 - reading * .97);
           quiet = mix(quiet, placement, uDesktopHero);
+          // A low, moving silk texture keeps the open gap alive between brighter folds.
+          col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
+               * middleGap * (1.0 - reading) * heroSpectrum;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);

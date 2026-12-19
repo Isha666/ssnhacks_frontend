@@ -3922,7 +3922,9 @@ body {
   position:relative;isolation:isolate;padding:1.1rem 1.3rem 1.3rem;
   width:100%;max-width:670px;margin-bottom:1.6rem;
   clip-path:none;
-  background:radial-gradient(ellipse at 40% 55%,#6c398332,transparent 72%);
+  background:
+   radial-gradient(ellipse at 38% 48%,#0d887b70 0%,#0c60544d 32%,transparent 76%),
+   radial-gradient(ellipse at 70% 65%,#633a7129,transparent 68%);
  }
  .section-hero .hero-title-stacked::before,
  .section-hero .hero-title-stacked::after {
