@@ -3916,23 +3916,41 @@ body {
  .hero-journey-heading {text-align:center;}
 }
 
-/* Desktop wordmark has its own quiet surface within the animated scene. */
+/* Open contour frame leaves the live silk visible around the wordmark. */
 @media(min-width:901px) {
  .section-hero .hero-title-stacked {
-  position:relative;isolation:isolate;padding:1.3rem 1.6rem 1.2rem;
+  position:relative;isolation:isolate;padding:1.1rem 1.3rem 1.3rem;
   width:100%;max-width:670px;margin-bottom:1.6rem;
-  clip-path:polygon(0 0,94% 0,100% 16%,100% 100%,6% 100%,0 84%);
-  background:linear-gradient(130deg,#cfb1ed8a,#32233d55 45%,#98dfca83);
+  clip-path:none;
+  background:radial-gradient(ellipse at 40% 55%,#6c398332,transparent 72%);
+ }
+ .section-hero .hero-title-stacked::before,
+ .section-hero .hero-title-stacked::after {
+  content:'';position:absolute;pointer-events:none;width:34%;height:3.1rem;
+  border-color:#d4a5ec;border-style:solid;opacity:.9;
  }
  .section-hero .hero-title-stacked::before {
-  content:'';position:absolute;inset:1px;z-index:-1;pointer-events:none;
-  clip-path:polygon(0 0,94% 0,100% 16%,100% 100%,6% 100%,0 84%);
-  background:linear-gradient(120deg,#291c35f7,#0d0b13f5 65%,#182528ee);
+  top:0;left:0;border-width:2px 0 0 2px;border-radius:2rem 0 0 0;
  }
- .section-hero .hero-title-top {width:100%;display:flex;justify-content:space-between;align-items:center;transform:none;gap:1rem;}
- .section-hero .hero-title-word {font-size:clamp(2.8rem,4.7vw,4.5rem);line-height:1;}
- .section-hero .hero-title-stacked .hero-event-version {font-size:1.35rem;letter-spacing:.04em;transform:skewX(-8deg);}
- .section-hero .hero-title-stacked .hero-title-main {font-size:clamp(4rem,7.5vw,6.7rem);line-height:1.05;transform:none;margin-top:.5rem;padding:0;}
+ .section-hero .hero-title-stacked::after {
+  bottom:0;right:0;border-width:0 2px 2px 0;border-radius:0 0 2rem 0;
+ }
+ .section-hero .hero-title-top {
+  width:100%;display:flex;justify-content:flex-start;align-items:center;
+  transform:none;gap:1.2rem;
+ }
+ .section-hero .hero-title-word {
+  font-size:clamp(2.8rem,4.7vw,4.5rem);line-height:1;transform:skewX(-8deg);
+ }
+ .section-hero .hero-title-stacked .hero-event-version {
+  font-size:1.35rem;letter-spacing:.04em;transform:skewX(-8deg);
+ }
+ .section-hero .hero-title-stacked .hero-title-main {
+  font-size:clamp(4rem,7.5vw,6.7rem);line-height:1.12;
+  transform:skewX(-8deg);margin-top:.5rem;padding:0 .06em .04em 0;
+ }
  .section-hero .hero-title-main::after {display:none;}
- .section-hero .hero-journey {background:radial-gradient(ellipse at 28% 50%,#08060cbf,transparent 78%);}
+ .section-hero .hero-journey {
+  background:radial-gradient(ellipse at 28% 50%,#08060c88,transparent 78%);
+ }
 }
