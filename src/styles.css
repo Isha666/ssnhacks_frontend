@@ -3982,10 +3982,12 @@ body {
 .manifest-stage {position:relative;isolation:isolate;}
 .launch-manifest {position:relative;isolation:isolate;padding:2.6rem 3.1rem 4.7rem 3.8rem;color:#faf5ff;}
 .manifest-sheet {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;}
-.manifest-binding {position:absolute;left:1.45rem;top:2.4rem;bottom:3.5rem;width:12px;background:radial-gradient(circle,#100b1d 0 3px,#dacaf566 3.5px,transparent 5px) center top/12px 38px repeat-y;pointer-events:none;}
+.manifest-binding {position:absolute;inset:0;pointer-events:none;}
+.manifest-binding>span {position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 60% 65%,#21112d,#09050f 70%);box-shadow:inset 1px 1px 2px #030106,0 1px 0 #efd6ffb3,0 -1px 1px #1d0d2a;}
+
 .manifest-masthead {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;}
 .manifest-masthead>p {font-family:inherit;font-weight:600;font-size:clamp(1rem,1.5vw,1.3rem);letter-spacing:.08em;margin:0;}
-.manifest-masthead>p>span {color:inherit;}
+.manifest-masthead>p>span {color:#dbc1f3;}
 .manifest-seal {width:62px;height:62px;flex-shrink:0;border:1px solid #d9c1f34d;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:1.05rem;font-weight:600;color:#e7d7ef99;box-shadow:inset 0 0 0 4px #d3b7ef0c;transform:rotate(-10deg);}
 .manifest-seal>span {font-size:.31rem;letter-spacing:.09em;text-align:center;line-height:1.5;margin-top:3px;}
 .launch-manifest h2 {font-family:inherit;font-size:clamp(2rem,3.55vw,3.5rem);letter-spacing:-.045em;line-height:1.09;margin:0 0 1.15rem;font-weight:600;color:#fff8ff;}
@@ -4002,7 +4004,7 @@ body {
 @media(max-width:1120px) {.about-section .about-grid {grid-template-columns:minmax(0,1fr);gap:1rem;}.manifest-stage {max-width:850px;margin:auto;}.about-section .about-rocket-stage {max-width:520px;width:100%;justify-self:center;}}
 @media(max-width:600px) {
  .launch-manifest {padding:1.7rem 1.5rem 4.4rem 2.2rem;}
- .manifest-binding {left:.7rem;top:2rem;bottom:3rem;background-size:10px 32px;width:10px;}
+ .manifest-binding>span {width:7px;height:7px;}
  .manifest-masthead {margin-bottom:1rem;gap:.5rem;}.manifest-masthead>p {font-size:.86rem;letter-spacing:.045em;}
  .manifest-seal {width:45px;height:45px;font-size:.85rem;}.manifest-seal>span {font-size:.24rem;}
  .launch-manifest h2 {font-size:clamp(1.75rem,6.5vw,2.4rem);line-height:1.12;margin-bottom:1rem;}
@@ -4018,3 +4020,12 @@ body {
  .about-section .rocket-scene-shell {width:min(calc(100% - 24px),490px);}
  .about-section .orbit-pillar-plate--compete {right:0;}
 }
+
+/* Restrained colored ink provides hierarchy without changing typefaces. */
+.launch-manifest .manifest-heading-accent {color:#b0efdd;}
+.manifest-format h3 {color:#b0efdd;}
+.manifest-format section+section h3 {color:#e0bdf9;}
+.manifest-format strong {color:#e9d1fb;font-weight:600;}
+.manifest-format section:first-child strong {color:#c4f0e4;}
+.manifest-footer strong {color:#dbb8f4;}
+.manifest-link {color:#b8ecde;}

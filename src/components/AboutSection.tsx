@@ -258,10 +258,11 @@ export function AboutSection() {
               <svg className="manifest-sheet" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
                 <defs>
                   <linearGradient id="manifest-lavender" x1="0" y1="0" x2="1" y2=".85">
-                    <stop stopColor="#c0a5de" stopOpacity=".47" />
-                    <stop offset=".28" stopColor="#87709f" stopOpacity=".29" />
-                    <stop offset=".6" stopColor="#32223f" stopOpacity=".48" />
-                    <stop offset="1" stopColor="#b58bd1" stopOpacity=".36" />
+                    <stop stopColor="#d3b4f2" stopOpacity=".65" />
+                    <stop offset=".25" stopColor="#a07cbd" stopOpacity=".38" />
+                    <stop offset=".55" stopColor="#281633" stopOpacity=".72" />
+                    <stop offset=".82" stopColor="#a575cb" stopOpacity=".45" />
+                    <stop offset="1" stopColor="#e1baff" stopOpacity=".55" />
                   </linearGradient>
                   <linearGradient id="manifest-roll" x1="0" y1="0" x2="0" y2="1">
                     <stop stopColor="#be9ed7" stopOpacity=".12" />
@@ -273,34 +274,49 @@ export function AboutSection() {
                   <linearGradient id="manifest-roll-cap">
                     <stop stopColor="#241a2e" /><stop offset=".4" stopColor="#d0b7de" /><stop offset="1" stopColor="#48334f" />
                   </linearGradient>
+                  <radialGradient id="manifest-edge-light" cx=".98" cy=".78" r=".7">
+                    <stop stopColor="#e7c6ff" stopOpacity=".32" />
+                    <stop offset=".38" stopColor="#b583dc" stopOpacity=".14" />
+                    <stop offset=".85" stopColor="#8651a8" stopOpacity="0" />
+                  </radialGradient>
                   <radialGradient id="manifest-sheen" cx=".12" cy=".1" r="1">
-                    <stop stopColor="#eee0ff" stopOpacity=".16" />
+                    <stop stopColor="#f3e0ff" stopOpacity=".27" />
                     <stop offset=".65" stopColor="#c8a8ea" stopOpacity="0" />
                   </radialGradient>
                 </defs>
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="#21172f" fillOpacity=".86" />
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-lavender)" stroke="#d8c6ed" strokeOpacity=".43" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-sheen)" />
+                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-edge-light)" />
+                <path d="M24 48 Q4 390 20 738" fill="none" stroke="#e9cfff" strokeOpacity=".4" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
                 <path d="M22 736 Q490 760 979 738 L980 783 Q492 804 22 784Z" fill="url(#manifest-roll)" />
                 <path d="M24 747 Q492 775 977 749" fill="none" stroke="#e6ccf5" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
                 <ellipse cx="23" cy="769" rx="10" ry="25" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
                 <ellipse cx="979" cy="769" rx="9" ry="24" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
               </svg>
-              <div className="manifest-binding" aria-hidden="true" />
+              <div className="manifest-binding" aria-hidden="true">
+                {Array.from({ length: 14 }, (_, index) => {
+                  // Follow the sheet's quadratic left edge; holes stay circular in CSS pixels.
+                  const t = .97 - index * .90 / 13;
+                  const x = 20 * (1 - t) ** 2 + 8 * t * (1 - t) + 24 * t ** 2 + 16;
+                  const y = 738 * (1 - t) ** 2 + 780 * t * (1 - t) + 48 * t ** 2;
+                  return <span key={index} style={{ left: `${x / 10}%`, top: `${y / 8}%` }} />;
+                })}
+              </div>
               <header className="manifest-masthead">
                 <p>SSN HACKS <span>1.0</span></p>
                 <span className="manifest-seal" aria-hidden="true">SSN<span>COLLEGE OF<br />ENGINEERING</span></span>
               </header>
-              <h2 id="about-heading">A 24-hour<br /> national hackathon.</h2>
+              <h2 id="about-heading"><span className="manifest-heading-accent">A 24-hour</span><br /> national hackathon.</h2>
               <p className="manifest-description">SSN HACKS is organised by the Department of Computer Science &amp; Engineering and SSN Coding Club, bringing developers from across India together to solve real-world challenges.</p>
               <div className="manifest-format" aria-label="Event format">
                 <section>
                   <h3>Online idea screening</h3>
-                  <p>Teams of up to four members submit a PPT explaining their proposed solution.</p>
+                  <p>Teams of <strong>up to four members</strong> submit a <strong>PPT</strong> explaining their proposed solution.</p>
                 </section>
                 <section>
                   <h3>The finale at SSN</h3>
-                  <p>The top 30 teams come to SSN for new problem statements across five technology tracks. Build and demonstrate a working solution in 24 hours, with dedicated mentorship.</p>
+                  <p>The <strong>top 30 teams</strong> come to SSN for new problem statements across <strong>five technology tracks.</strong> Build and demonstrate a working solution in <strong>24 hours,</strong> with dedicated mentorship.</p>
                 </section>
               </div>
               <footer className="manifest-footer">

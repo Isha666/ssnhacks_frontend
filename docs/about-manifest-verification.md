@@ -30,3 +30,7 @@ The current introduction and event-format text paraphrase the cover and About th
 The sheet's lower edge and rolled cylinder now share the SVG's geometry and gradients, so there is no independently positioned gap during layout or reveal. The historical stress results above were gathered during the initial manifest implementation; follow-up results for the editorial revision are recorded below.
 
 The editorial revision passed all seven layout sizes with no content overflow or page errors, plus a final 1366px/320px check of control bounds and text. In its follow-up 360px / 8× CPU / 1.6Mbps run, scroll p95 intervals were 33/33/33ms, with maximum frame gaps of 83/50/50ms and 1/1/0 recorded long tasks for slow/normal/fast sweeps. FCP was approximately 2.9s. These remain emulation measurements of the whole page, not a guarantee of physical-device performance.
+
+## Colored ink and curved binding refinement
+
+Teal distinguishes the duration and online stage; lavender distinguishes the on-campus stage and selected factual phrases. All content retains the same typeface. Additional static SVG gradients create brighter upper-left and lower-right highlights around a darker central reading area. Fourteen binding-hole centers follow the sheet's existing quadratic left edge, while CSS pixel dimensions keep the holes circular at different aspect ratios. The refinement adds no WebGL canvas, filter, network asset or animation loop. The seven-size layout and reduced-motion checks, production build and 24 tests were repeated successfully.
