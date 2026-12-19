@@ -88,7 +88,6 @@ export function FluidBackdrop() {
       uniform vec3 uBase;
       uniform float uPhone;
       uniform float uDesktopHero;
-      uniform vec2 uHeroViewport;
 
       float hash(vec2 p) {
         return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -157,47 +156,7 @@ export function FluidBackdrop() {
         float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
         col = mix(col, vec3(.009, .006, .012), heroSpectrum);
         vec3 spectrum = vec3(.65,.4,1.);
-        // Desktop bands stay anchored to the hero, so motion never crosses the reading area.
-        if (docY < 1.10 && uDesktopHero > .5) {
-          float settle = smoothstep(.86, 1.10, docY);
-          float x = vUv.x;
-          float heroY = (1.0 - vUv.y - uHeroViewport.x) / max(.01, uHeroViewport.y);
-          for (int i=0; i<6; i++) {
-            float lane = float(i);
-            vec3 hue = vec3(.18,.95,.72);
-            if(i==1) hue=vec3(1.,.29,.69);
-            if(i==2) hue=vec3(1.,.83,.22);
-            if(i==3) hue=vec3(.25,.65,1.);
-            if(i==4) hue=vec3(.95,.3,.18);
-            if(i==5) hue=vec3(.63,.32,1.);
-            float phase = lane * .91 + uTime * .13;
-            float top = .025 + lane * .014
-                      + .043 * sin(x * 6.5 + phase)
-                      + .022 * sin(x * 12.0 - phase * .7);
-            float bottom = .84 + lane * .009
-                         + .045 * sin(x * 7.0 + phase * .8);
-            float middle = .50 + .12 * sin(x * 5.5 + phase * .65);
-            float width = .024 + .009 * (.5 + .5 * sin(x * 8.0 + phase));
-            float dt = abs(heroY - top);
-            float db = abs(heroY - bottom);
-            float dm = abs(heroY - middle);
-            float d = min(dt, db);
-            float core = exp(-d*d/(width*width));
-            float folds = .24 + .76 * pow(.5 + .5 * cos(d / width * 9.0 + x * 3.0), 3.0);
-            float sheen = exp(-pow((d - width * .65) / (width * .18), 2.0));
-            float halo = exp(-d*d/(width*width*4.0));
-            float reading = 1.0 - smoothstep(.43,.65,x);
-            float middleLight = mix(.18,.035,reading);
-            float mid = exp(-dm*dm/(width*width*.48)) * middleLight;
-            float colorWindow = exp(-pow((x - lane / 5.0) / .22, 2.0));
-            float bands = (core * (.48 + folds * .52) * 1.12 + sheen * .24 + halo * .06) * colorWindow + mid;
-            float chainDistance = abs((x - streamCenterX(docY)) * aspect.x);
-            float continuation = exp(-chainDistance*chainDistance/.0012) * .32;
-            vec3 tint = mix(hue, spectrum, settle);
-            col = mix(col, tint * 1.12, clamp(mix(bands, continuation, settle) * heroSpectrum, 0.0, .86));
-          }
-        }
-        if (docY < 1.08 && uDesktopHero < .5) {
+        if (docY < 1.08) {
           float travel = min(docY, 1.);
           float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.78,1.,travel), phone);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
@@ -208,6 +167,17 @@ export function FluidBackdrop() {
           quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
           quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
           quiet = mix(quiet, .68, phone);
+          float desktopReading = (1.0 - smoothstep(.47,.66,vUv.x))
+                               * smoothstep(.04,.18,travel)
+                               * (1.0 - smoothstep(.69,.83,travel));
+          // Preserve the original marbling, with a steady light floor in the central gap.
+          float middleGap = smoothstep(.40,.54,vUv.x)
+                          * (1.0 - smoothstep(.76,.90,vUv.x)) * uDesktopHero;
+          quiet = mix(quiet, max(quiet, .48), uDesktopHero);
+          quiet *= 1.0 - desktopReading * .45 * uDesktopHero;
+          quiet = max(quiet, middleGap * .8);
+          col += (uColorA * bgSilk + uColorB * bgCloud * .35)
+               * middleGap * .055 * heroSpectrum;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
           vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
@@ -245,7 +215,7 @@ export function FluidBackdrop() {
                             + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t * 2.8) + lane * .72 - uTime * .18;
             float phoneDistance = abs(sin(phoneWave)) * .28;
             d = mix(d, phoneDistance, phone * (1.0 - convergence));
-            float width = .021 + .011*sin(field.y*9.+lane);
+            float width = (.021 + .011*sin(field.y*9.+lane)) * (1.0 + middleGap * .22);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
             float grain = .5 + .5 * cos(d / width * 10.0 + lane);
@@ -330,21 +300,15 @@ export function FluidBackdrop() {
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
-    const uHeroViewport = gl.getUniformLocation(program, 'uHeroViewport');
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
     let slopes: number[] = [];
     let geometryDirty = true;
-    let heroTop = 0;
-    let heroHeight = window.innerHeight;
 
     const measureLayout = () => {
       viewH = Math.max(1, window.innerHeight);
-      const heroRect = document.getElementById('hero')?.getBoundingClientRect();
-      heroTop = heroRect ? heroRect.top + window.scrollY : 0;
-      heroHeight = heroRect?.height ?? viewH;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       centers = Array.from(document.querySelectorAll('main > section'), (section) => {
         const rect = section.getBoundingClientRect();
@@ -438,7 +402,6 @@ export function FluidBackdrop() {
 
       gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
       gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
-      gl.uniform2f(uHeroViewport, (heroTop - window.scrollY) / viewH, heroHeight / viewH);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
