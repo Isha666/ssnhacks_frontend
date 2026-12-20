@@ -139,13 +139,15 @@ export function AboutSection() {
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      /* One shared sheet reveal; content is never staggered into separate stages. */
+      /* Unroll the whole sheet over roughly a viewport of travel, rather than
+         finishing while the section is still entering the screen. Taller sheets
+         get a proportionate range so phone layouts remain visibly scroll-driven. */
       const enterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          end: 'top 30%',
-          scrub: 0.45,
+          trigger: frame,
+          start: 'top 90%',
+          end: () => `+=${Math.max(window.innerHeight * 0.95, frame.offsetHeight * 0.9)}`,
+          scrub: 0.55,
           invalidateOnRefresh: true,
         },
       });
