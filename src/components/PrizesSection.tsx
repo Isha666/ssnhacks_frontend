@@ -1,45 +1,60 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { EVENT_META } from '../content/event';
+import { TreasureMapArtwork } from './TreasureMapArtwork';
+import './PrizeMap.css';
 
 const STOPS = [
-  { id: 'cash', title: 'Cash prizes', description: 'Cash prizes for the winning teams.' },
-  { id: 'recognition', title: 'Recognition', description: 'Track winners and jury awards.' },
-  { id: 'opportunities', title: 'Opportunities', description: 'Mentorship and industry exposure.' },
+  { id: 'cash', title: 'Cash awards', description: 'A total cash prize pool for the national finale.' },
+  { id: 'innovation', title: 'Innovation & execution', description: 'Recognising outstanding innovation and technical execution.' },
+  { id: 'potential', title: 'Business potential', description: 'Recognition for solutions with business potential.' },
 ];
-const PAPER = 'M30 19 Q90 8 146 22 L203 13 245 24 Q330 10 392 21 L442 12 479 22 Q562 12 630 22 L693 13 738 23 Q820 10 880 20 L951 14 978 31 970 79 982 119 974 163 985 216 975 271 982 310 972 366 985 420 974 465 983 513 974 559 985 612 974 680 951 700 894 691 842 704 785 695 733 706 675 694 617 705 562 697 501 708 444 697 393 706 335 697 282 705 225 694 166 704 108 694 48 702 22 681 30 631 18 579 27 527 17 477 27 424 16 374 26 322 17 271 28 219 17 167 29 116 19 66Z';
+const PAPER = 'M32 22Q85 8 146 22Q176 27 203 16Q226 15 248 23Q322 12 392 22Q417 26 443 17Q465 16 483 23Q558 12 629 23Q666 28 695 16Q717 16 741 24Q814 12 878 22Q917 28 951 17Q977 20 977 40Q969 78 981 116Q983 133 975 163Q970 189 983 218Q985 241 976 271Q969 294 982 319Q984 340 974 370Q967 395 983 426Q985 445 976 468Q970 490 982 515Q985 535 976 561Q968 588 983 616Q985 644 974 679Q966 701 947 699Q918 688 892 698Q864 708 839 698Q816 689 790 700Q765 709 736 699Q705 689 677 700Q648 710 618 701Q590 691 564 701Q537 712 504 703Q472 692 443 701Q416 710 391 701Q365 691 336 702Q309 710 281 700Q254 691 226 700Q197 710 168 701Q140 690 110 700Q81 706 49 699Q22 694 23 676Q31 648 21 623Q13 598 26 574Q33 550 22 524Q14 502 25 476Q32 450 20 424Q12 397 24 370Q31 346 21 321Q14 294 26 269Q34 244 23 217Q14 191 25 165Q33 140 23 115Q15 90 26 65Q30 46 32 22Z';
 
 function MapFace({ interactive, active, route, onSelect }: {
   interactive: boolean; active: number; route: string; onSelect?: (index: number) => void;
 }) {
   return <div className="treasure-map-face">
     <svg className="treasure-paper" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
-      <path d={PAPER} className="treasure-paper-edge" />
-      <path d={PAPER} className="treasure-paper-fill" />
+      <defs>
+        <clipPath id={`paper-clip-${interactive ? 'main' : 'lens'}`}><path d={PAPER} /></clipPath>
+        <linearGradient id={`paper-color-${interactive ? 'main' : 'lens'}`} x2=".85" y2="1">
+          <stop stopColor="#d6b77d" /><stop offset=".24" stopColor="#f0dfb6" /><stop offset=".51" stopColor="#e5c998" /><stop offset=".76" stopColor="#f1dfb6" /><stop offset="1" stopColor="#c49a5d" />
+        </linearGradient>
+        <radialGradient id={`paper-stain-${interactive ? 'main' : 'lens'}`}><stop stopColor="#82502d" stopOpacity=".24" /><stop offset="1" stopColor="#95633b" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`paper-curl-${interactive ? 'main' : 'lens'}`} x2=".8" y2="1"><stop stopColor="#6d4226" /><stop offset=".4" stopColor="#c99b58" /><stop offset=".72" stopColor="#f5d99c" /><stop offset="1" stopColor="#8a552f" /></linearGradient>
+        <pattern id={`paper-fibers-${interactive ? 'main' : 'lens'}`} width="63" height="51" patternUnits="userSpaceOnUse">
+          <g fill="#704323" opacity=".13"><circle cx="4" cy="8" r=".7" /><circle cx="22" cy="31" r=".5" /><circle cx="47" cy="13" r=".8" /><circle cx="36" cy="44" r=".6" /><circle cx="57" cy="37" r=".6" /></g>
+          <path d="m10 24 3 .4m22-8 4-.7m15 28 3 .4m-39-7 2-.3" stroke="#87582c" strokeOpacity=".1" strokeWidth=".7" />
+        </pattern>
+      </defs>
+      <g clipPath={`url(#paper-clip-${interactive ? 'main' : 'lens'})`}>
+        <path d={PAPER} fill={`url(#paper-color-${interactive ? 'main' : 'lens'})`} />
+        <path d={PAPER} fill="none" stroke="#8a542e" strokeOpacity=".44" strokeWidth="11" vectorEffect="non-scaling-stroke" />
+        <path d={PAPER} fill={`url(#paper-fibers-${interactive ? 'main' : 'lens'})`} />
+        <ellipse cx="44" cy="320" rx="150" ry="280" fill={`url(#paper-stain-${interactive ? 'main' : 'lens'})`} />
+        <ellipse cx="923" cy="523" rx="190" ry="220" fill={`url(#paper-stain-${interactive ? 'main' : 'lens'})`} />
+        <ellipse cx="450" cy="670" rx="330" ry="90" fill={`url(#paper-stain-${interactive ? 'main' : 'lens'})`} />
+        <path d="M32 22Q79 9 111 19Q78 41 60 67Q34 80 23 65Z" fill={`url(#paper-curl-${interactive ? 'main' : 'lens'})`} />
+        <path d="M109 21Q76 44 60 66" fill="none" stroke="#704523" strokeOpacity=".5" strokeWidth="1" />
+      </g>
+      <path d={PAPER} fill="none" stroke="#a57b45" strokeWidth="1.1" vectorEffect="non-scaling-stroke" />
     </svg>
-    <div className="treasure-paper-tone" aria-hidden="true" />
+    <TreasureMapArtwork />
     <header className="treasure-map-heading">
       <p>{EVENT_META.name} {EVENT_META.version}</p>
       <h2 id={interactive ? 'prize-map-heading' : undefined}>Prizes &amp;<br />recognition</h2>
+      <p className="map-caption">For innovation, technical execution and business potential.</p>
     </header>
-    <svg className="treasure-ink" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-hidden="true">
-      <g className="map-coastlines">
-        <path d="M74 387 Q96 363 117 375 Q144 384 139 408 Q125 440 91 427 Q60 416 74 387Z M62 378 Q98 343 133 365 Q165 398 143 432 Q94 463 59 429" />
-        <path d="M708 300 Q739 275 765 299 Q790 311 776 339 Q751 359 728 338 Q701 322 708 300Z M695 287 Q741 261 783 295 Q811 329 786 357" />
-        <path d="M528 594 L557 550 576 575 603 528 641 594 M548 568 L557 578 565 566 M593 544 L603 558 613 543" />
-        <path d="M110 536 q12 -10 24 0 t24 0 M102 550 q12 -10 24 0 t24 0 M773 563 q12 -10 24 0 t24 0" />
-      </g>
-    </svg>
     <svg className="map-compass" viewBox="0 0 100 120" aria-hidden="true">
       <text x="50" y="11" textAnchor="middle">N</text>
       <circle cx="50" cy="63" r="28" /><circle cx="50" cy="63" r="20" />
       <path d="M50 23 56 57 90 63 56 69 50 103 44 69 10 63 44 57Z" />
       <path d="M50 23 50 63 44 57Z M90 63 50 63 56 69Z M50 103 50 63 44 69Z M10 63 50 63 44 57Z" className="compass-dark" />
       <circle cx="50" cy="63" r="3" />
+      <text x="50" y="119" textAnchor="middle">S</text><text x="96" y="67" textAnchor="middle">E</text><text x="4" y="67" textAnchor="middle">W</text>
+      {Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8; return <line key={i} x1={50 + Math.cos(a) * 23} y1={63 + Math.sin(a) * 23} x2={50 + Math.cos(a) * 27} y2={63 + Math.sin(a) * 27} />; })}
     </svg>
-    <svg className="map-route" aria-hidden="true">
-      <defs><mask id={`map-route-mask-${interactive ? 'main' : 'lens'}`} maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path d={route} pathLength="1" className="map-route-reveal" stroke="white" strokeWidth="10" /></mask></defs>
-      <g mask={`url(#map-route-mask-${interactive ? 'main' : 'lens'})`}><path d={route} className="map-route-under" /><path d={route} className="map-route-ink" /></g>
-    </svg>
+    {!interactive && <svg className="map-route" aria-hidden="true"><path d={route} className="map-route-under" /><path d={route} className="map-route-ink" /></svg>}
     {STOPS.map((stop, index) => {
       const content = <><span className="map-cross" aria-hidden="true">×</span><strong>{stop.title}</strong><span className="map-stop-description">{stop.description}</span></>;
       const className = `map-stop map-stop-${index} ${active === index ? 'is-selected' : ''}`;
@@ -48,7 +63,7 @@ function MapFace({ interactive, active, route, onSelect }: {
         : <div key={stop.id} className={className}>{content}</div>;
     })}
     <span className="map-destination" aria-hidden="true">×</span>
-    <p className="map-instruction">Explore the markers</p>
+    <p className="map-instruction">Follow the trail</p>
   </div>;
 }
 
@@ -95,13 +110,15 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
       const destination = map.querySelector('.map-main-face .map-destination')!.getBoundingClientRect();
       const dx = destination.left + destination.width / 2 - rect.left;
       const dy = destination.top + destination.height / 2 - rect.top;
-      setRoute(`M ${a.x} ${a.y} C ${a.x - width * .12} ${a.y + height * .15}, ${b.x - width * .18} ${b.y - height * .13}, ${b.x} ${b.y} S ${c.x + width * .35} ${c.y + height * .14}, ${c.x} ${c.y} C ${c.x + width * .08} ${c.y + height * .14}, ${dx - width * .15} ${dy + height * .06}, ${dx} ${dy} L ${exit.x} ${exit.y}`);
+      const path = (ox = 0, oy = 0) => `M ${a.x + ox} ${a.y + oy} C ${a.x - width * .12 + ox} ${a.y + height * .15 + oy}, ${b.x - width * .18 + ox} ${b.y - height * .13 + oy}, ${b.x + ox} ${b.y + oy} C ${b.x + width * .20 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y + height * .06 + oy} C ${width * .94 + ox} ${c.y + height * .02 + oy}, ${c.x + width * .42 + ox} ${c.y + height * .03 + oy}, ${c.x + ox} ${c.y + oy} C ${c.x + width * .15 + ox} ${c.y - height * .08 + oy}, ${dx - width * .20 + ox} ${dy - height * .06 + oy}, ${dx + ox} ${dy + oy} L ${exit.x + ox} ${exit.y + oy}`;
+      setRoute(path());
       const target = visual.querySelector('.prop-viewport')?.getBoundingClientRect() ?? visual.getBoundingClientRect();
       const sx = rect.left - bounds.left + exit.x, sy = rect.top - bounds.top + exit.y;
       const tx = target.left - bounds.left + target.width * .5, ty = target.top - bounds.top + target.height * .17;
-      setConnector(compact || target.top > rect.bottom
-        ? `M ${sx} ${sy} C ${sx} ${sy + 85}, ${tx} ${ty - 85}, ${tx} ${ty}`
-        : `M ${sx} ${sy} C ${sx + 90} ${sy}, ${tx - 110} ${ty}, ${tx} ${ty}`);
+      const prefix = path(rect.left - bounds.left, rect.top - bounds.top);
+      setConnector(prefix + (compact || target.top > rect.bottom
+        ? ` C ${sx} ${sy + 85}, ${tx} ${ty - 85}, ${tx} ${ty}`
+        : ` C ${sx + 90} ${sy}, ${tx - 110} ${ty}, ${tx} ${ty}`));
     };
     const animate = (index?: number) => {
       cancel();
@@ -143,7 +160,10 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
   const select = (index: number) => { setActive(index); moveToStop.current(index); };
   return <section id="prizes" className="section prizes-section treasure-section" aria-labelledby="prize-map-heading">
     <div ref={gridRef} className="section-grid treasure-layout">
-      <svg className="map-model-wire" aria-hidden="true"><path d={connector} pathLength="1" /></svg>
+      <svg className="map-model-wire" aria-hidden="true">
+        <defs><mask id="prize-trail-reveal" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><path d={connector} pathLength="1" className="map-trail-reveal" fill="none" stroke="white" strokeWidth="10" /></mask></defs>
+        <g mask="url(#prize-trail-reveal)"><path d={connector} className="map-route-under" /><path d={connector} className="map-route-ink" /></g>
+      </svg>
       <div ref={mapRef} className="treasure-map" role="group" aria-label="Prize treasure map">
         <div className="map-main-face"><MapFace interactive active={active} route={route} onSelect={select} /></div>
         <div ref={lensRef} className="map-magnifier" aria-hidden="true">

@@ -1,19 +1,23 @@
 # Prize treasure map
 
-The prize content is a CSS/SVG parchment map. Three actual HTML buttons mark Cash prizes, Recognition and Opportunities. The existing 3D prize stand is passed through the same `visualSlot` unchanged; the map does not repeat the ₹70,000 amount already displayed by the stand.
+## Current design
 
-The dashed map route is measured from the rendered marker centers, runs through the final X, and continues as a gold connector to the stand. ResizeObserver recalculates that connection for side-by-side and stacked layouts. A short SVG-mask animation reveals the route once on entry.
+The parchment and its ragged outline are SVG. Diagonal paper colour, fibrous flecks, edge wear, corner curl and stains are clipped to that same outline; there is no rectangular texture layer extending past the paper. Ship, palm islands, mountains, coins, a treasure chest, compass and ocean doodles are static coloured SVG drawings in `TreasureMapArtwork.tsx`. Map styles live in `PrizeMap.css` to reduce overlap with the shared site stylesheet.
 
-The magnifying glass clips a 1.7× copy of the same HTML/SVG map. It enlarges actual text, routes and drawings. It sweeps briefly on desktop entry, follows a mouse, and focuses a marker on click, touch or keyboard activation. Phone entry focuses the first marker rather than moving over off-screen content. The decorative copy is hidden from assistive technology, contains no focusable controls, and uses separate SVG mask IDs. Lens and handle bounds are constrained to avoid horizontal overflow. Animation frames stop on pointer exit, when off screen and during cleanup. Reduced motion shows the full route and disables the moving lens.
+A single measured red dotted route visits the three HTML markers and final chest X, exits the paper and continues to the existing 3D stand. The route's colour, dash pattern and geometry do not change at the paper edge. One SVG mask reveals the complete route on entry. The magnifier renders a scaled 1.7× copy of the same paper, drawings, labels and on-paper route. It sweeps briefly, follows a mouse or focuses a marker on click/tap/keyboard activation. Its decorative copy has no focusable controls, is hidden from assistive technology and uses separate SVG IDs. Reduced motion disables the lens and shows the full trail immediately.
 
-No new WebGL canvas, image download, shader, backdrop blur or continuously running animation loop was added.
+The existing 3D prize stand remains unchanged. Its ₹70,000 amount is not repeated on the map. Copy comes from page 5 of `public/ssn-hacks-sponsorship-brochure.pdf`: the total cash prize pool recognises outstanding innovation, technical execution and business potential. The brochure does not publish a first/second/third-place split, so none is invented. Unconfirmed claims about track winners, jury awards and additional opportunities have been removed.
 
-## Checks
+## Verification
 
-- TypeScript, production build and 31 existing tests pass.
-- Visual checks at 1440, 1366, 1024, 768, 390, 360 and 320px found no clipped markers, horizontal overflow, duplicate IDs or page errors.
-- Marker activation, real magnified-copy transforms, pointer following and reduced motion were checked in Chrome.
-- Keyboard activation, pointer exit and lens bounds near the paper edges passed at 1366, 768 and 320px.
-- Native / 4× / 8× CPU active-lens tests were run. A cold 8× run encountered a 2233ms frame stall during initial scene loading. After an 8.5-second settling period, the 8× idle page and moving lens both measured 33ms p95 frame intervals; the moving-lens window's maximum interval was also 33ms. This does not prove that every cold scene load or physical GPU is smooth.
+- Production build, TypeScript and 31 existing tests pass.
+- Visual checks at 1440, 1366, 1024, 768, 390, 360 and 320px found no clipped markers, horizontal overflow, duplicate SVG IDs or page errors.
+- Keyboard marker activation, the actual magnified-copy transform, pointer following and reduced motion were checked in Chrome.
+- At 1366, 768 and 320px, sampling the rendered SVG path inside the paper and the corresponding prefix of the full trail produced zero coordinate deviation. Ink colour and dash pattern also matched exactly. The old rectangular texture layer is absent.
+- The lens bounds are constrained to prevent its handle causing horizontal overflow. It cancels animation frames when leaving the map/off-screen and on cleanup, and a keyboard-triggered sweep ends automatically.
 
-The parchment is a stylized vector/CSS treatment of the supplied references, rather than a photographic texture. The full page still contains its existing GLSL backdrop and 3D scene loading costs. CPU throttling on a laptop does not emulate low-end phone GPUs or memory pressure.
+## Performance limits
+
+No new WebGL canvas, shader, live blur, external image download or continuously running idle animation loop is added. The duplicated drawing is clipped to the lens while moving. The site retains its existing GLSL background and 3D scene costs.
+
+Historical tests of the first map found a 2233ms frame gap during a cold 8× CPU-throttled run. After an 8.5-second settling period, idle and moving-lens windows both measured 33ms p95 frame intervals. This is not proof that every cold scene load or physical GPU is smooth. CPU throttling on a laptop does not emulate low-end phone GPUs or memory pressure. The detailed-art follow-up at 1366×900 with 8× CPU throttling and two existing canvases active measured 50ms p95 / 867ms maximum frame interval while idle, and 67ms p95 / 117ms maximum while moving the lens. These whole-page samples include the existing 3D/background workload and are not an isolated map benchmark. The full page remains uneven under this harsh throttle; no universal smoothness claim is made.
