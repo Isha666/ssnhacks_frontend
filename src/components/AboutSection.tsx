@@ -78,6 +78,7 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const rollerRef = useRef<HTMLDivElement>(null);
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -134,6 +135,7 @@ export function AboutSection() {
         opacity: 0.85,
         transformOrigin: 'top center',
       });
+      if (rollerRef.current) gsap.set(rollerRef.current, { top: '4%', y: -14 });
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
@@ -159,6 +161,10 @@ export function AboutSection() {
         duration: 1,
         ease: 'none',
       });
+
+      if (rollerRef.current) {
+        enterTl.to(rollerRef.current, { top: '96%', y: 0, duration: 1, ease: 'none' }, 0);
+      }
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -328,7 +334,12 @@ export function AboutSection() {
               <a href="#brochure" className="manifest-link">Read the event brochure <span aria-hidden="true">↗</span></a>
 
             </article>
-
+            <div ref={rollerRef} className="about-paper-roller manifest-unroll-roller" aria-hidden="true">
+              <span className="paper-roller-shadow" />
+              <span className="paper-roller-cap" />
+              <span className="paper-roller-drum" />
+              <span className="paper-roller-cap" />
+            </div>
           </div>
         </div>
 

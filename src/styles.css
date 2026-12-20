@@ -4340,3 +4340,8 @@ body {
     animation: none;
   }
 }
+
+/* Keep the roller outside the clipped sheet so its moving edge stays visible. */
+.manifest-unroll-roller {left:1.4%;width:97%;top:96%;}
+.manifest-unroll-roller .paper-roller-drum {background:linear-gradient(180deg,#f7eaff 0%,#cbb1e5 25%,#87639e 52%,#442751 76%,#b798d4 100%);box-shadow:0 7px 14px #09030f66,inset 0 1px 0 #fff6;}
+.manifest-unroll-roller .paper-roller-cap {background:linear-gradient(180deg,#f3e4ff,#a88cbf 45%,#493154 80%,#b494ce);border-color:#e2c8f0aa;}
