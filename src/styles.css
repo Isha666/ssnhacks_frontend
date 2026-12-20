@@ -41,7 +41,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background: transparent;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -4029,3 +4029,319 @@ body {
 .manifest-format section:first-child strong {color:#c4f0e4;}
 .manifest-footer strong {color:#dbb8f4;}
 .manifest-link {color:#b8ecde;}
+
+/* Sticky scroll stage + timer phase feedback + description unfold */
+#timeline.timeline-scroll-section {
+  min-height: 270svh;
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+
+@media (min-width: 1000px) {
+  #timeline.timeline-scroll-section {
+    min-height: 270svh;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding-block: 0;
+  }
+  .milestone-detail {
+    min-height: 162px;
+  }
+}
+
+.timeline-sticky-stage {
+  position: sticky;
+  top: 64px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: calc(100svh - 64px);
+  padding-block: 1.25rem;
+  justify-content: center;
+}
+
+.timeline-scrub-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  margin-top: 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 130, 150, 0.16);
+  overflow: hidden;
+}
+
+.timeline-scrub-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(var(--timeline-scrub, 0));
+  background: linear-gradient(90deg, #ff8070, #ff4d6d, #ffd2da);
+  box-shadow: 0 0 12px rgba(255, 96, 114, 0.7);
+}
+
+#timeline.timeline-scroll-section.is-manual .timeline-scrub-fill {
+  opacity: 0.45;
+}
+
+.alarm-phase-badge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin: 0 0 0.55rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 6px;
+  background: rgba(255, 96, 114, 0.12);
+  border: 1px solid rgba(255, 150, 165, 0.28);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+}
+
+.alarm-phase-badge span {
+  color: #ffb8c3;
+  white-space: nowrap;
+}
+
+.alarm-phase-badge strong {
+  color: #fff2f4;
+  font-weight: 600;
+  text-align: right;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alarm-clock-active {
+  animation: alarm-step-pulse 520ms ease-out;
+}
+
+@keyframes alarm-step-pulse {
+  0% {
+    box-shadow: inset 0 2px 0 #ffd1df88, inset 0 -3px 0 #2a071b55, 0 0 24px rgba(255, 96, 114, 0.45);
+  }
+  100% {
+    box-shadow: inset 0 2px 0 #ffd1df66, inset 0 -3px 0 #2a071b55, 0 9px 18px #17020a55;
+  }
+}
+
+.milestone-copy-open {
+  animation: milestone-unfold 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes milestone-unfold {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    clip-path: inset(0 0 38% 0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.milestone-date-tag {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: #ffadb9;
+  font-weight: 600;
+}
+
+.milestone-description {
+  margin-top: 0.4rem;
+  color: #f4dce3;
+  line-height: 1.45;
+}
+
+@media (min-width: 601px) and (max-width: 999px) {
+  #timeline.timeline-scroll-section {
+    min-height: 280svh;
+  }
+  .timeline-sticky-stage {
+    top: 64px;
+    min-height: calc(100svh - 64px);
+    padding-block: 0.9rem;
+    gap: 0.8rem;
+    justify-content: center;
+  }
+  .timeline-grid {
+    grid-template-areas: "timer machine" "schedule schedule";
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+  }
+  .timeline-viewport {
+    height: 195px;
+  }
+  .timeline-grid > .section-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.95fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1.25rem;
+    align-items: center;
+    padding-inline: 0;
+  }
+  .milestone-instruction {
+    grid-column: 1 / -1;
+    margin: 0 0 0.25rem;
+  }
+  .milestone-dial {
+    grid-column: 1;
+    grid-row: 2;
+    height: 300px;
+    margin: 0;
+  }
+  .dial-mobile-route {
+    height: 300px;
+  }
+  .timeline-grid .milestones-rail > li:nth-child(n) {
+    top: calc(var(--narrow-y) * 0.68);
+  }
+  .milestone-detail {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 175px;
+  }
+}
+
+@media (max-width: 600px) {
+  #timeline.timeline-scroll-section {
+    min-height: 280svh;
+  }
+  .timeline-sticky-stage {
+    top: 56px;
+    min-height: calc(100svh - 56px);
+    padding-block: 0.55rem;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  .timeline-heading .section-title {
+    font-size: 2rem;
+    line-height: 1.04;
+  }
+  .timeline-title-group > p {
+    font-size: 0.85rem;
+    margin-top: 0.2rem;
+  }
+  .timeline-scrub-track {
+    margin-top: 0.35rem;
+  }
+  .timeline-grid {
+    gap: 0.45rem;
+  }
+  .alarm-clock {
+    padding: 0.48rem 0.62rem;
+  }
+  .alarm-clock .countdown-label {
+    margin-bottom: 0.25rem;
+    font-size: 0.5rem;
+  }
+  .alarm-phase-badge {
+    margin-bottom: 0.3rem;
+    padding: 0.2rem 0.42rem;
+    font-size: 0.54rem;
+  }
+  .alarm-clock .countdown-strip {
+    padding: 0.28rem 0.35rem;
+  }
+  .alarm-clock .countdown-strip strong {
+    font-size: 1.18rem;
+  }
+  .alarm-clock .ist-clock {
+    margin-top: 0.25rem;
+    font-size: 0.5rem;
+  }
+  .milestone-instruction {
+    margin: 0.25rem 0 0;
+    font-size: 0.68rem;
+  }
+  .timeline-grid > .section-content {
+    padding-inline: 0;
+  }
+  .milestone-dial {
+    height: auto;
+    margin: 0.35rem 0 0.4rem;
+  }
+  .dial-mobile-route {
+    display: none;
+  }
+  .timeline-grid .milestones-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem 0.3rem;
+    height: auto;
+  }
+  .timeline-grid .milestones-rail > li:nth-child(n) {
+    position: static;
+    width: auto;
+    transform: none;
+    padding: 0;
+  }
+  .timeline-grid .milestone-btn {
+    gap: 0.2rem;
+    padding: 0.15rem 0.1rem;
+  }
+  .timeline-grid .milestone-dot {
+    width: 34px;
+    height: 34px;
+    font-size: 0.82rem;
+  }
+  .timeline-grid .milestone-name {
+    font-size: 0.68rem;
+    line-height: 1.2;
+  }
+  .timeline-grid .milestone-action {
+    display: none;
+  }
+  .milestone-detail {
+    padding: 0.6rem 0.72rem;
+    gap: 0.35rem 0.65rem;
+    min-height: 122px;
+  }
+  .milestone-number {
+    font-size: 2rem;
+    padding-right: 0.55rem;
+  }
+  .milestone-detail h3 {
+    font-size: 1rem;
+    margin-bottom: 0.15rem;
+  }
+  .milestone-detail p {
+    font-size: 0.72rem;
+    margin-top: 0.18rem;
+  }
+  .milestone-controls .btn {
+    padding-block: 0.2rem;
+    font-size: 0.78rem;
+  }
+  .timeline-viewport {
+    height: 145px;
+  }
+  .roller-control {
+    margin-top: 0.25rem;
+    padding: 0.42rem 0.85rem;
+    font-size: 0.74rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #timeline.timeline-scroll-section {
+    min-height: calc(100svh - 64px);
+  }
+  .timeline-sticky-stage {
+    position: static;
+  }
+  .alarm-clock-active,
+  .milestone-copy-open {
+    animation: none;
+  }
+}
+
+/* Keep the roller outside the clipped sheet so its moving edge stays visible. */
+.manifest-unroll-roller {left:1.4%;width:97%;top:96%;}
+.manifest-unroll-roller .paper-roller-drum {background:linear-gradient(180deg,#f7eaff 0%,#cbb1e5 25%,#87639e 52%,#442751 76%,#b798d4 100%);box-shadow:0 7px 14px #09030f66,inset 0 1px 0 #fff6;}
+.manifest-unroll-roller .paper-roller-cap {background:linear-gradient(180deg,#f3e4ff,#a88cbf 45%,#493154 80%,#b494ce);border-color:#e2c8f0aa;}

@@ -101,31 +101,47 @@ export const TRACKS: TrackItem[] = [
 ];
 
 export const MILESTONES = [
-  { id: 'ppt', label: 'PPT submission', date: 'Date pending', confirmed: false },
+  {
+    id: 'ppt',
+    label: 'PPT submission',
+    date: 'Date pending',
+    confirmed: false,
+    description: 'Submit your team idea and initial pitch deck online before shortlisting.',
+  },
   {
     id: 'finalists',
     label: 'Finalist announcement',
     date: 'Date pending',
     confirmed: false,
+    description: 'Top 30 finalist teams (up to 4 members each) selected for the on-campus finale.',
   },
   {
     id: 'start',
     label: 'Event starts · Hacking begins',
     date: '09 JAN 2027 · 00:00 IST',
     confirmed: true,
+    description: '24-hour on-campus build kickoff at SSN College of Engineering, Chennai.',
   },
   {
     id: 'submission',
     label: 'Project submission',
     date: 'Date & time pending',
     confirmed: false,
+    description: 'Freeze code, finalize builds, and submit your repository and demo proof.',
   },
-  { id: 'judging', label: 'Judging', date: 'Date & time pending', confirmed: false },
+  {
+    id: 'judging',
+    label: 'Judging',
+    date: 'Date & time pending',
+    confirmed: false,
+    description: 'Present live prototypes to the jury across all five hackathon tracks.',
+  },
   {
     id: 'closing',
     label: 'Closing ceremony',
     date: 'Date & time pending',
     confirmed: false,
+    description: 'Track winners, special mentions, jury awards, and the ₹70,000 prize pool presentation.',
   },
 ] as const;
 

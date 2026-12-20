@@ -15,6 +15,13 @@ export function BeamRocket() {
     for (const child of [...clone.children]) {
       if (child.tagName.toLowerCase() !== 'defs' && !child.classList.contains('rocket-vessel-launch')) child.remove();
     }
+    // GSAP stores SVG matrices/origins on the launchpad plume. Do not inherit
+    // those transforms into the travelling vessel: its flame belongs at the tail.
+    for (const group of clone.querySelectorAll('.rocket-vessel-launch, .rocket-vessel-float, .rocket-thruster-plume')) {
+      group.removeAttribute('transform');
+      group.removeAttribute('data-svg-origin');
+      group.removeAttribute('style');
+    }
     clone.removeAttribute('aria-label');
     clone.setAttribute('aria-hidden', 'true');
     clone.classList.add('journey-rocket-svg');
@@ -50,7 +57,19 @@ export function BeamRocket() {
     observer.observe(document.body);
     window.addEventListener('resize', measure);
     let departed = false;
+    let previousScroll = window.scrollY;
+    let direction = 1;
+    let heading = 0;
+    let previousTime = performance.now();
     const unsubscribe = subscribeBeam(frame => {
+      const now = performance.now();
+      const elapsed = Math.min(100, Math.max(0, now - previousTime));
+      previousTime = now;
+      const delta = frame.scrollY - previousScroll;
+      if (Math.abs(delta) > .75) {
+        direction = delta > 0 ? 1 : -1;
+        previousScroll = frame.scrollY;
+      }
       if (!departed && frame.scrollY >= launchAt && frame.scrollY < stopAt) {
         // Capture the finished entrance pose once, before replacing the launchpad vessel.
         measure();
@@ -61,14 +80,19 @@ export function BeamRocket() {
       const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt;
       host.style.visibility = active ? 'visible' : 'hidden';
       vessel.style.visibility = active || (!frame.reducedMotion && frame.scrollY >= stopAt) ? 'hidden' : '';
-      if (!active) return;
+      if (!active) { heading = 0; return; }
       const ease = progress * progress * (3 - 2 * progress);
       const x = originX + (frame.x - originX) * ease;
       const y = originY - frame.scrollY + (frame.y - (originY - frame.scrollY)) * ease
         - Math.sin(progress * Math.PI) * 100;
       const size = initialScale + ((window.innerWidth <= 600 ? .40 : .52) - initialScale) * ease;
       host.style.opacity = String(Math.min(1, Math.max(0, (stopAt - frame.scrollY) / 100)));
-      host.style.transform = `translate3d(${x}px,${y}px,0) rotate(${frame.angle * ease}deg) scale(${size})`;
+      const targetHeading = (frame.angle + (direction < 0 ? 180 : 0)) * ease;
+      const turn = Math.atan2(Math.sin((targetHeading - heading) * Math.PI / 180),
+        Math.cos((targetHeading - heading) * Math.PI / 180)) * 180 / Math.PI;
+      heading += turn * (1 - Math.exp(-elapsed / 65));
+      host.style.transform = `translate3d(${x}px,${y}px,0) rotate(${heading}deg) scale(${size})`;
+      host.dataset.direction = direction > 0 ? 'forward' : 'reverse';
       host.dataset.phase = progress < 1 ? 'launch' : 'following';
     });
     return () => {

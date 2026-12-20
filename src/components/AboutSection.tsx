@@ -78,6 +78,7 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
+  const rollerRef = useRef<HTMLDivElement>(null);
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
     build: null,
     collaborate: null,
@@ -134,18 +135,21 @@ export function AboutSection() {
         opacity: 0.85,
         transformOrigin: 'top center',
       });
+      if (rollerRef.current) gsap.set(rollerRef.current, { top: '4%', y: -14 });
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      /* One shared sheet reveal; content is never staggered into separate stages. */
+      /* Unroll the whole sheet over roughly a viewport of travel, rather than
+         finishing while the section is still entering the screen. Taller sheets
+         get a proportionate range so phone layouts remain visibly scroll-driven. */
       const enterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: section,
-          start: 'top 85%',
-          end: 'top 30%',
-          scrub: 0.45,
+          trigger: frame,
+          start: 'top 90%',
+          end: () => `+=${Math.max(window.innerHeight * 0.95, frame.offsetHeight * 0.9)}`,
+          scrub: 0.55,
           invalidateOnRefresh: true,
         },
       });
@@ -157,6 +161,10 @@ export function AboutSection() {
         duration: 1,
         ease: 'none',
       });
+
+      if (rollerRef.current) {
+        enterTl.to(rollerRef.current, { top: '96%', y: 0, duration: 1, ease: 'none' }, 0);
+      }
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -326,7 +334,12 @@ export function AboutSection() {
               <a href="#brochure" className="manifest-link">Read the event brochure <span aria-hidden="true">↗</span></a>
 
             </article>
-
+            <div ref={rollerRef} className="about-paper-roller manifest-unroll-roller" aria-hidden="true">
+              <span className="paper-roller-shadow" />
+              <span className="paper-roller-cap" />
+              <span className="paper-roller-drum" />
+              <span className="paper-roller-cap" />
+            </div>
           </div>
         </div>
 
