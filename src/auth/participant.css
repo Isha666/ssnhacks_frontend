@@ -143,24 +143,38 @@
 .pass-topbar {z-index:5;}
 @media(max-width:600px) {.pass-topbar {background:linear-gradient(180deg,#050c16e8,#050c1690,transparent);}}
 
-/* Electric blue glass with luminous rose reflections. */
+/* Ruby glass with vivid rose and magenta reflections. */
+.participant-login {--pass-accent:#ff91bd;background:#14050e;}
+.pass-ambient {background:radial-gradient(ellipse at 20% 10%,#8b174c55,transparent 50%),radial-gradient(ellipse at 90% 90%,#a9174655,transparent 55%),#10060c;}
+.pass-brand span {color:#ffbad8;border-color:#f18ab777;}
 .participant-pass {
   background:
-    radial-gradient(ellipse at 0% 0%,#8fddff91,transparent 45%),
-    radial-gradient(ellipse at 100% 0%,#379aff61,transparent 43%),
-    radial-gradient(ellipse at 97% 100%,#ff69bd92,transparent 48%),
-    radial-gradient(ellipse at 0% 95%,#1c85ff65,transparent 54%),
-    linear-gradient(125deg,#3264a596,#10254bcf 43%,#18386abb 70%,#345b9ca8);
-  border-color:#b2dfffdf;
-  box-shadow:inset 0 0 24px #75b7ff53,inset 1px 1px 2px #e2f6ffdf,inset -1px -1px 2px #ffb2da9c,0 20px 60px #02060e80;
+    radial-gradient(ellipse at 0% 0%,#ffaccf96,transparent 45%),
+    radial-gradient(ellipse at 100% 0%,#f4478880,transparent 43%),
+    radial-gradient(ellipse at 97% 100%,#ff397b91,transparent 48%),
+    radial-gradient(ellipse at 0% 95%,#ca257e75,transparent 54%),
+    linear-gradient(125deg,#8e315d9c,#3c142bcf 43%,#50172fbb 70%,#9c3659a8);
+  border-color:#ffc0d8df;
+  box-shadow:inset 0 0 24px #f875af53,inset 1px 1px 2px #ffe0eddf,inset -1px -1px 2px #ff8eb59c,0 20px 60px #10020b80;
 }
-.pass-lanyard {background:repeating-linear-gradient(0deg,#c0e3ff13 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#e5eeff18 0 1px,transparent 1px 3px),linear-gradient(90deg,#153762,#337ac3 15%,#8dcaff 45%,#3779b9 76%,#183b6b);}
-.pass-card-top b,.participant-pass h1 span {color:#9fe7ff;}
-.pass-accent-rule {background:#ff91cf;box-shadow:0 0 10px #ff78bc60;}
-.participant-pass::after {background:linear-gradient(to bottom,#091d3b 0%,#091d3b 3%,#d3f7ff 4%,#77d8ff 42%,#3399ff 47%,#122d50 48%,#122d5077 99%);}
-.google-signin {background:linear-gradient(105deg,#a3e5ff,#72bfff 75%,#c3c7ff);border-color:#d8f5ff;color:#102841;}
-.google-signin:hover {background:linear-gradient(105deg,#c4f0ff,#a0d8ff);}
-.pass-clasp {background:linear-gradient(170deg,#b5e4ff,#467eaf 25%,#254c7e 48%,#6eace4 80%,#d2eaff);}
+.participant-pass::before {background:radial-gradient(ellipse at 5% 4%,#ffe3ed38,transparent 35%),linear-gradient(137deg,transparent 4%,#ffd0e030 12%,transparent 26%,transparent 75%,#ff9fc72c 88%,transparent 100%);}
+.pass-lanyard {background:repeating-linear-gradient(0deg,#ffc0dc13 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#ffe5ef18 0 1px,transparent 1px 3px),linear-gradient(90deg,#4c1531,#ad3465 15%,#f88ab1 45%,#a72e5e 76%,#50152e);border-color:#ffb6d555;}
+.pass-lanyard>span {color:#ffe3edab;}
+.pass-slot {border-color:#e8a8bda8;box-shadow:0 1px 1px #ffe2ed80,inset 0 2px 5px #000;}
+.pass-card-top b,.participant-pass h1 span {color:#ffc0d9;}
+.pass-accent-rule {background:#ff8abd;box-shadow:0 0 10px #ff78bc60;}
+.participant-pass::after {border-color:#ffb6d53b;background:linear-gradient(to bottom,#2c0b1f 0%,#2c0b1f 3%,#ffe0ec 4%,#ff8ebc 42%,#ed3169 47%,#4d1633 48%,#4d163377 99%);box-shadow:inset 1px 0 1px #ffd9e86b,0 0 12px #ff53982e;}
+.pass-description {color:#ffe5ef;}
+.google-signin {background:linear-gradient(105deg,#ffd1e3,#ff8eba 75%,#ffabc7);border-color:#ffe6ef;color:#42152c;}
+.google-signin:hover {background:linear-gradient(105deg,#ffe3ee,#ffb1d2);}
+.pass-clasp {background:linear-gradient(170deg,#ffd0e0,#ae5077 25%,#662d50 48%,#d97fa4 80%,#ffe0ec);border-color:#ffbfe780;}
+.pass-account-note,.pass-card-footer {color:#f2d1df;}
+.pass-preview-note,.pass-page-footer {color:#e0b7c9;}
+.pass-perforation {background:#ffd2e530;}
+.pass-demo-confirm {background:#46162c;border-color:#f091b780;}
+.pass-demo-confirm button {background:#ffc4db;color:#47172a;border-color:#ffe4ee;}
+.participant-login :is(a,button):focus-visible {outline-color:#ffacd0;}
+@media(max-width:600px) {.pass-topbar {background:linear-gradient(180deg,#14050ee8,#14050e90,transparent);}}
 #register .registration-signin {
   border:0;
   border-radius:0;

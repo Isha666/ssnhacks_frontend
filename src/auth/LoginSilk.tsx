@@ -17,7 +17,7 @@ vec3 silk(float distance, float width, vec3 tint, float phase) {
   float edge = exp(-rim*rim);
   float halo = exp(-d*d*.22);
   return tint * (body*(.30+.76*sheen) + edge*.40 + halo*.13)
-       + vec3(.78,.95,1.0)*body*sheen*.12;
+       + vec3(1.0,.77,.87)*body*sheen*.12;
 }
 
 void main() {
@@ -33,16 +33,16 @@ void main() {
   float left = .08 + .13*sin(y*7.2+t) + (warp.y-.4)*.17;
   float right = .92 + .16*sin(y*6.5+2.3-t) + (warp.x-.4)*.15;
   float w = .047 + .024*sin(x*12.0+t);
-  vec3 pink = vec3(1.0,.25,.63);
-  vec3 blue = vec3(.12,.68,1.0);
-  vec3 teal = vec3(.08,.93,.98);
-  vec3 col = vec3(.006,.012,.023);
-  col += silk(y-upper,w,mix(pink,teal,x),warp.y*7.0);
-  col += silk(y-lower,w*1.6,mix(teal,blue,x),warp.x*9.0);
+  vec3 pink = vec3(1.0,.32,.62);
+  vec3 ruby = vec3(1.0,.10,.26);
+  vec3 magenta = vec3(.95,.07,.54);
+  vec3 col = vec3(.019,.004,.012);
+  col += silk(y-upper,w,mix(pink,magenta,x),warp.y*7.0);
+  col += silk(y-lower,w*1.6,mix(magenta,ruby,x),warp.x*9.0);
   col += silk(y-lower+.05*sin(x*9.0+t)+.035,w*.7,pink,warp.y*8.0)*.72;
-  col += silk((x-left)*aspect,.053,mix(blue,pink,y),warp.x*8.0)*.9;
-  col += silk((x-right)*aspect,.076,mix(pink,blue,y),warp.y*9.0)*.9;
-  col += silk(y-upper+.06,w*.6,blue,warp.x*8.0)*.55;
+  col += silk((x-left)*aspect,.053,mix(ruby,pink,y),warp.x*8.0)*.9;
+  col += silk((x-right)*aspect,.076,mix(pink,ruby,y),warp.y*9.0)*.9;
+  col += silk(y-upper+.06,w*.6,ruby,warp.x*8.0)*.55;
   float calm = smoothstep(.12,.48,abs(x-.5));
   col *= mix(.55,1.0,max(calm,smoothstep(.26,.48,abs(y-.5))));
   gl_FragColor = vec4(col,1.0);
