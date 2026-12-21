@@ -16,7 +16,7 @@
 .participant-pass::after {content:'';position:absolute;left:-1px;top:24%;bottom:27%;width:4px;border-radius:0 4px 4px 0;background:linear-gradient(#f9e6c5,#d3a963,#7b6243);box-shadow:0 0 15px #eec07a22;}
 .pass-slot {position:absolute;top:20px;left:calc(50% - 42px);width:84px;height:12px;border-radius:12px;background:#070d16;border:1px solid #adbdcd88;box-shadow:0 1px 0 #f6eddd44,inset 0 2px 4px #000;z-index:3;}
 .pass-card-top {display:flex;justify-content:space-between;align-items:center;gap:1rem;font-size:.87rem;letter-spacing:.035em;font-weight:600;margin-bottom:2.4rem;}.pass-card-top b {font-size:.66rem;margin-left:.25rem;color:#efc98d;}.pass-star {font-size:1.7rem;line-height:1;color:#e6c491;font-weight:400;}
-.pass-label {font-size:.58rem;letter-spacing:.2em;color:#e6c491;margin:0 0 .9rem;}.participant-pass h2 {color:#f7f4ef;font-size:clamp(2.2rem,3.3vw,3.2rem);line-height:1.09;font-weight:550;letter-spacing:-.045em;margin:0 0 1.2rem;}.pass-description {color:#d0d7e1;font-size:.85rem;line-height:1.7;max-width:29ch;margin:0 0 1.7rem;}
+.pass-label {font-size:.58rem;letter-spacing:.2em;color:#e6c491;margin:0 0 .9rem;}.participant-pass h1 {color:#f7f4ef;font-size:clamp(2.2rem,3.3vw,3.2rem);line-height:1.09;font-weight:550;letter-spacing:-.045em;margin:0 0 1.2rem;}.pass-description {color:#d0d7e1;font-size:.85rem;line-height:1.7;max-width:29ch;margin:0 0 1.7rem;}
 .google-signin {display:flex;align-items:center;justify-content:center;gap:.75rem;width:100%;padding:.9rem .8rem;min-height:50px;background:#faf8f3;color:#172334;border:1px solid #fff;border-radius:9px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;box-shadow:0 3px 8px #0002;transition:background .15s,transform .15s;}.google-signin:hover {background:#fff;transform:translateY(-2px);}.google-signin>svg {width:20px;height:20px;flex:none;}.google-signin>span:last-child {margin-left:auto;font-size:1.1rem;}.google-signin>span:nth-child(2) {flex:1;}
 .pass-account-note {font-size:.67rem;color:#c0cad8;line-height:1.65;text-align:center;margin:.8rem .3rem;}.pass-preview-note {font-size:.54rem;letter-spacing:.1em;text-align:center;color:#e2c99e;margin-top:1.1rem;}
 .pass-perforation {height:1px;margin:1.6rem -2rem 1.2rem;background:repeating-linear-gradient(90deg,#acbdcf66 0 4px,transparent 4px 10px);position:relative;}.pass-perforation::before,.pass-perforation::after {content:'';position:absolute;top:-7px;width:13px;height:14px;border-radius:50%;background:#101925;border:1px solid #8698b055;}.pass-perforation::before {left:-6px;}.pass-perforation::after {right:-6px;}
@@ -31,5 +31,49 @@
 .pass-loading {min-height:100svh;display:grid;place-items:center;background:#080e18;color:#eee9df;}
 @keyframes pass-arrive {from {opacity:0;transform:translateY(16px);} to {opacity:1;transform:translateY(0);}}
 @media(max-width:800px) {.pass-composition {gap:2rem;grid-template-columns:1fr 1fr;padding-inline:1.5rem;}.pass-intro h1 {font-size:3.2rem;}.participant-pass {padding-inline:1.5rem;}.pass-perforation {margin-inline:-1.5rem;}.pass-card-top {font-size:.7rem;}.pass-topbar {padding:1.4rem 1.5rem;}.pass-intro>p:not(.pass-kicker) {font-size:.8rem;}.pass-kicker {font-size:.53rem;}.pass-card-top {margin-bottom:2rem;}}
-@media(max-width:600px) {.pass-composition {grid-template-columns:1fr;gap:0;padding:0 1.25rem 2rem;min-height:0;}.pass-intro {text-align:center;padding-top:1.2rem;}.pass-kicker {justify-content:center;margin-bottom:.9rem;font-size:.56rem;}.pass-intro h1 {font-size:2.5rem;line-height:1.05;margin-bottom:.9rem;}.pass-intro h1>br {display:none;}.pass-intro h1 em {font-size:.68em;margin-top:.4rem;}.pass-intro>p:not(.pass-kicker) {font-size:.78rem;margin:.6rem auto;max-width:32ch;}.pass-event-details {display:none;}.pass-hanger {max-width:350px;padding-top:60px;}.pass-lanyard {top:10px;height:78px;width:45px;left:calc(50% - 22px);}.pass-lanyard>span {font-size:.45rem;padding:5px 13px;}.participant-pass {padding:2.7rem 1.5rem 1.25rem;border-radius:22px 22px 28px 28px;}.participant-pass h2 {font-size:2.35rem;}.pass-card-top {margin-bottom:1.4rem;font-size:.8rem;}.pass-description {font-size:.8rem;margin-bottom:1.25rem;}.pass-account-note {font-size:.65rem;}.pass-topbar {padding:1.1rem 1.25rem;}.pass-brand {font-size:.92rem;}.pass-brand span {font-size:.64rem;}.pass-back {font-size:.67rem;}.pass-page-footer {font-size:.58rem;padding:0 1.25rem 1rem;}.pass-page-footer>span {display:none;}.pass-ambient>span {width:160vw;height:100vw;right:-80vw;top:30%;}}
+@media(max-width:600px) {.pass-composition {grid-template-columns:1fr;gap:0;padding:0 1.25rem 2rem;min-height:0;}.pass-intro {text-align:center;padding-top:1.2rem;}.pass-kicker {justify-content:center;margin-bottom:.9rem;font-size:.56rem;}.pass-intro h1 {font-size:2.5rem;line-height:1.05;margin-bottom:.9rem;}.pass-intro h1>br {display:none;}.pass-intro h1 em {font-size:.68em;margin-top:.4rem;}.pass-intro>p:not(.pass-kicker) {font-size:.78rem;margin:.6rem auto;max-width:32ch;}.pass-event-details {display:none;}.pass-hanger {max-width:350px;padding-top:60px;}.pass-lanyard {top:10px;height:78px;width:45px;left:calc(50% - 22px);}.pass-lanyard>span {font-size:.45rem;padding:5px 13px;}.participant-pass {padding:2.7rem 1.5rem 1.25rem;border-radius:22px 22px 28px 28px;}.participant-pass h1 {font-size:2.35rem;}.pass-card-top {margin-bottom:1.4rem;font-size:.8rem;}.pass-description {font-size:.8rem;margin-bottom:1.25rem;}.pass-account-note {font-size:.65rem;}.pass-topbar {padding:1.1rem 1.25rem;}.pass-brand {font-size:.92rem;}.pass-brand span {font-size:.64rem;}.pass-back {font-size:.67rem;}.pass-page-footer {font-size:.58rem;padding:0 1.25rem 1rem;}.pass-page-footer>span {display:none;}.pass-ambient>span {width:160vw;height:100vw;right:-80vw;top:30%;}}
 @media(prefers-reduced-motion:reduce) {.participant-pass {animation:none;}.google-signin {transition:none;}}
+
+/* Violet glass participant credential, matching the original concept. */
+.participant-login {--pass-ink:#fff5ff;--pass-muted:#d5c2e7;--pass-accent:#f2a5dc;background:#090610;}
+.pass-ambient {background:radial-gradient(ellipse at 75% 48%,#58358b38,transparent 55%),radial-gradient(ellipse at 8% 95%,#3d479944,transparent 40%);}
+.pass-ambient>span {display:none;}
+.pass-silk {position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.pass-silk path {fill:none;stroke-linecap:round;}
+.pass-silk .silk-halo {stroke-width:65;opacity:.13;}
+.pass-silk .silk-fold {stroke-width:2;opacity:.6;}
+.pass-silk .silk-edge {stroke-width:3;opacity:.9;}
+.pass-silk .silk-flow {animation:pass-flow 14s ease-in-out infinite alternate;transform-origin:center;}
+.pass-silk .silk-flow:last-child {animation-delay:-7s;}
+@keyframes pass-flow {from {transform:translateY(-9px) scaleY(.97);}to {transform:translateY(15px) scaleY(1.04);}}
+.pass-brand span {border-color:#dab0f35c;color:#dab8f5;}
+.pass-kicker {color:#ebbbf5;}.pass-kicker>span {background:#f0b1e3;box-shadow:0 0 16px #f36bb966;}
+.pass-intro h1 {color:#fff3ff;}.pass-intro h1 em {color:#c3a2f4;}
+.pass-intro>p:not(.pass-kicker),.pass-event-details {color:#d4c0e4;}
+.pass-hanger {max-width:430px;padding-top:80px;}
+.pass-lanyard {top:-100px;height:205px;width:70px;left:calc(50% - 35px);transform:rotate(7deg);border-color:#d7a0f36b;background:repeating-linear-gradient(90deg,#ead1ff14 0 1px,transparent 1px 3px),linear-gradient(90deg,#422160,#9b67c5 42%,#70419a 75%,#321744);box-shadow:6px 0 12px #0005;}
+.pass-lanyard>span {padding:10px 24px;color:#ebcaffb3;}
+.participant-pass {padding:3.6rem 2.15rem 1.6rem;border-radius:30px;background:radial-gradient(ellipse at 0 0,#f0d8ff88,transparent 58%),radial-gradient(ellipse at 100% 100%,#ee80d460,transparent 63%),linear-gradient(135deg,#a978d494,#48215aaf 42%,#302044e8 70%,#75499fba);border:1.5px solid #edbfffbd;box-shadow:inset 2px 2px 2px #f8e0ff6b,inset -2px -2px 2px #d98eff44,0 25px 70px #07020b80,0 0 50px #b257ef10;}
+.participant-pass::before {inset:0;border:0;border-radius:inherit;background:linear-gradient(135deg,transparent 10%,#fff2ff0e 26%,transparent 40%,#dab9ff08 65%,transparent 80%);}
+.participant-pass::after {left:12px;top:22%;bottom:28%;width:5px;border-radius:5px;background:linear-gradient(#e0baff,#fba1d8,#9b9eff);box-shadow:0 0 15px #f7b2ff55;}
+.pass-slot {top:22px;width:90px;left:calc(50% - 45px);height:14px;border-color:#e7b8f09c;box-shadow:0 2px 1px #ffddff66,inset 0 2px 5px #000;}
+.pass-card-top {font-size:1.05rem;margin-bottom:2.1rem;}.pass-card-top b,.pass-star,.pass-label {color:#f0c1fb;}
+.participant-pass h1 {font-size:clamp(2.5rem,3.7vw,3.6rem);line-height:1.05;color:#fff4ff;letter-spacing:-.045em;}
+.pass-description {color:#ecdcf4;line-height:1.7;}
+.google-signin {background:linear-gradient(110deg,#faf0ff,#ece3ff);border-color:#fff2ff;color:#281537;box-shadow:inset 0 1px 0 #fff,0 5px 12px #1a072b44;}
+.google-signin:hover {background:#fff4ff;}
+.pass-account-note {color:#ddc7e9;}.pass-preview-note {color:#d2b4e4;}
+.pass-perforation {margin-inline:-2.15rem;background:repeating-linear-gradient(90deg,#efc9ff66 0 4px,transparent 4px 10px);}
+.pass-perforation::before,.pass-perforation::after {background:#150c21;border-color:#d19ae977;}
+.pass-card-footer {color:#ead3f7;}.pass-card-footer>span>span {color:#f8acd9;}
+.pass-demo-confirm {background:#2b163f;border-color:#bf8bdf99;}.pass-demo-confirm button {background:#e0bbf7;border-color:#efcaff;color:#2b173d;}
+.pass-page-footer {color:#b09cc3;}
+@media(max-width:800px) {.participant-pass {padding-inline:1.6rem;}.pass-perforation {margin-inline:-1.6rem;}}
+@media(max-width:600px) {.pass-hanger {padding-top:70px;max-width:350px;}.pass-lanyard {top:5px;height:91px;width:58px;left:calc(50% - 29px);}.pass-lanyard>span {padding:5px 19px;}.participant-pass {padding:3rem 1.6rem 1.4rem;border-radius:26px;}.participant-pass h1 {font-size:2.55rem;}.pass-card-top {font-size:.95rem;}.pass-silk {width:180%;left:-40%;}.pass-intro h1 {font-size:2.3rem;}.pass-intro>p:not(.pass-kicker) {max-width:33ch;}}
+@media(prefers-reduced-motion:reduce) {.pass-silk .silk-flow {animation:none;}}
+/* The pass itself is the composition, as in the selected inspiration. */
+.pass-composition {display:flex;justify-content:center;align-items:center;padding-top:0;}
+.pass-intro {display:none;}
+.pass-silk .silk-fold {opacity:.8;}
+.pass-silk .silk-halo {opacity:.2;}
+@media(max-width:600px) {.pass-composition {padding-top:0;}.pass-hanger {padding-top:75px;}.pass-lanyard {top:0;height:103px;}.pass-page-footer {text-align:center;justify-content:center;}}

@@ -2,7 +2,7 @@
 
 Branch: `participant-login`. Open `/?next=register#login` or `/?next=submit#login`.
 
-The midnight navy, pearl silver and amber participant pass uses CSS geometry, gradients and an SVG Google mark. No image assets, canvas, WebGL or backdrop filters are used on this screen. The login route lazy-loads separately from the public website and does not request the spatial runtime.
+The violet, pink and blue participant pass uses CSS glass gradients, a woven lanyard, an SVG Google mark and gently moving SVG silk strands. The pass is centered as in the selected inspiration. No image assets, canvas, WebGL or backdrop filters are used on this screen. The login route lazy-loads separately from the public website and does not request the spatial runtime.
 
 This is intentionally a UI mock. Continue with Google opens a notice, then Preview signed-in state creates an in-memory demo participant and returns to the requested form. Cancel stays on the pass. Sign out returns registration and submission to their signed-out gates. Refresh clears the demo state. Only register/submit are accepted as return destinations.
 

@@ -17,22 +17,33 @@ export default function LoginPage() {
   }, [next]);
   useEffect(() => { if (user) returnFromLogin(); }, [user]);
   return <main className="participant-login">
-    <div className="pass-ambient" aria-hidden="true"><span/><span/><span/></div>
+    <div className="pass-ambient" aria-hidden="true">
+      <svg className="pass-silk" viewBox="0 0 1440 1000" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="pass-pink-light"><stop stopColor="#5c39b3"/><stop offset=".45" stopColor="#f45dbd"/><stop offset=".7" stopColor="#bba0ff"/><stop offset="1" stopColor="#5435b0"/></linearGradient>
+          <linearGradient id="pass-blue-light"><stop stopColor="#b867ee"/><stop offset=".5" stopColor="#648ff4"/><stop offset=".8" stopColor="#e398f2"/><stop offset="1" stopColor="#7b39d0"/></linearGradient>
+        </defs>
+        <g className="silk-flow" stroke="url(#pass-pink-light)">
+          <path className="silk-halo" d="M-100 230 C190 300 200 -80 530 50 S1100 210 1510 -20"/>
+          {Array.from({length:18},(_,i)=><path className="silk-fold" key={i} d={`M-100 ${190+i*4} C190 ${260+i*4} 200 ${-120+i*3} 530 ${10+i*4} S1100 ${170+i*3} 1510 ${-60+i*4}`}/>)}
+          <path className="silk-edge" d="M-100 220 C190 290 200 -90 530 40 S1100 200 1510 -30"/>
+        </g>
+        <g className="silk-flow" stroke="url(#pass-blue-light)">
+          <path className="silk-halo" d="M-100 750 C160 620 270 1040 650 940 S1120 700 1550 780"/>
+          {Array.from({length:22},(_,i)=><path className="silk-fold" key={i} d={`M-100 ${700+i*4} C160 ${570+i*4} 270 ${990+i*3} 650 ${890+i*4} S1120 ${650+i*3} 1550 ${730+i*4}`}/>)}
+          <path className="silk-edge" d="M-100 745 C160 615 270 1035 650 935 S1120 695 1550 775"/>
+        </g>
+      </svg>
+    </div>
     <header className="pass-topbar"><a href="#hero" className="pass-brand">SSN HACKS <span>1.0</span></a><a href={`#${next}`} className="pass-back">← Back to event</a></header>
     <div className="pass-composition">
-      <section className="pass-intro" aria-label="Participant access">
-        <p className="pass-kicker"><span/> THE NEXT CHAPTER IS YOURS</p>
-        <h1>Bring your{' '}<br/>ideas.<br/><em>We’ll make room.</em></h1>
-        <p>Your team, your project, your place at SSN HACKS.<br/>One sign-in keeps it all together.</p>
-        <div className="pass-event-details"><span>09—10 JAN 2027</span><span>SSN, CHENNAI</span></div>
-      </section>
       <div className="pass-hanger">
         <div className="pass-lanyard" aria-hidden="true"><span>SSN HACKS · 1.0 · SSN HACKS</span></div>
         <section className="participant-pass" aria-labelledby="pass-title">
           <div className="pass-slot" aria-hidden="true"/>
           <div className="pass-card-top"><span>SSN HACKS <b>1.0</b></span><span className="pass-star" aria-hidden="true">✳</span></div>
           <p className="pass-label">PARTICIPANT ACCESS</p>
-          <h2 id="pass-title">Your<br/>participant pass.</h2>
+          <h1 id="pass-title">Your<br/>participant pass.</h1>
           <p className="pass-description">{next === 'submit' ? 'Sign in to continue to your project submission.' : 'Sign in to register your team and start your journey.'}</p>
           <button className="google-signin" onClick={() => setConfirmDemo(true)}><GoogleMark/><span>Continue with Google</span><span aria-hidden="true">↗</span></button>
           <p className="pass-account-note">New here? Your account is created when you sign in.</p>
