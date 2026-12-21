@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useAuth } from '../auth/AuthProvider';
 import { EVENT_META } from '../content/event';
 
 const NAV_ITEMS = [
@@ -14,6 +15,7 @@ const NAV_ITEMS = [
 ];
 
 export function Navbar() {
+  const { user, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [activeSection, setActiveSection] = useState('#hero');
@@ -107,6 +109,7 @@ export function Navbar() {
               {item.label}
             </a>
           ))}
+          <a className="nav-pass-link" href="?next=register#login">{user ? 'My pass' : 'Sign in'}</a>
           <a
             href="#register"
             aria-current={activeSection === '#register' ? 'location' : undefined}
@@ -146,6 +149,8 @@ export function Navbar() {
 
       {menuOpen && (
         <nav className="nav-mobile-drawer" aria-label="Mobile navigation">
+          <a href="?next=register#login" onClick={() => setMenuOpen(false)}>Participant sign in</a>
+          {user && <button onClick={signOut}>Sign out of preview</button>}
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}

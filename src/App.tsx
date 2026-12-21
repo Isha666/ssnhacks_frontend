@@ -1,4 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { AuthGate } from './auth/AuthGate';
+import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { BeamRocket } from './components/BeamRocket';
@@ -120,6 +122,7 @@ function TrackIcon({ id }: { id: string }) {
 }
 
 export function App() {
+  const { user, signOut } = useAuth();
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
@@ -324,12 +327,14 @@ export function App() {
 
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!user) return;
     setRegSubmitted(true);
     setPrintSequence((sequence) => sequence + 1);
   };
 
   const handleSubmission = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!user) return;
     setSubmissionStep(3);
     setSubmittedBuild(true);
   };
@@ -748,6 +753,8 @@ export function App() {
             </div>
 
             <div className="section-content">
+              <AuthGate next="register">
+              <div className="participant-session"><span>Demo participant · UI preview</span><button type="button" onClick={signOut}>Sign out</button></div>
               <form
                 ref={registrationForm}
                 className="form-card-mint"
@@ -824,6 +831,7 @@ export function App() {
                   )}
                 </div>
               </form>
+              </AuthGate>
             </div>
           </div>
         </section>
@@ -865,6 +873,7 @@ export function App() {
                   })}
                 </div>
 
+                <AuthGate next="submit">
                 <form
                   className="glass-card form-card-turquoise"
                   onSubmit={handleSubmission}
@@ -907,9 +916,11 @@ export function App() {
                   </div>
 
                   <button type="submit" className="btn btn-turquoise">
-                    {submittedBuild ? 'Build Transmitted ✓' : 'Submit project →'}
+                    {submittedBuild ? 'Preview complete ✓' : 'Preview submission →'}
                   </button>
+                  <small>UI preview only. No project is uploaded or submitted.</small>
                 </form>
+                </AuthGate>
               </div>
             </div>
 
