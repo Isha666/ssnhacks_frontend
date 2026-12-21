@@ -1,3 +1,4 @@
+import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createSectionMap, createPageMesh, projectHead } from '../scene/beamPath';
 import { publishBeam } from '../scene/beamJourney';
@@ -106,32 +107,7 @@ export function FluidBackdrop() {
         return enter.x * enter.y * leave.x * leave.y;
       }
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float amp = 0.52;
-        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 3; i++) {
-          v += amp * noise(p);
-          p = rot * p * 2.04;
-          amp *= 0.5;
-        }
-        return v;
-      }
+      ${silkNoise}
 
       float streamCenterX(float docY) {
         float t = max(0.0, docY - 1.45);
