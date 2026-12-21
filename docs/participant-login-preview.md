@@ -2,7 +2,7 @@
 
 Branch: `participant-login`. Open `/?next=register#login` or `/?next=submit#login`.
 
-The violet, pink and blue participant pass uses CSS glass gradients, a woven lanyard, an SVG Google mark and a dedicated WebGL silk shader sharing the main site’s noise functions. The pass is centered as in the selected inspiration. The screen uses one capped-resolution WebGL canvas for the background and CSS for the glass badge. The login route lazy-loads separately from the public website and does not request the spatial runtime.
+The sapphire blue, aqua and coral pink participant pass uses CSS glass gradients, a woven lanyard, an SVG Google mark and a dedicated WebGL silk shader sharing the main site’s noise functions. The pass is centered as in the selected inspiration. The screen uses one capped-resolution WebGL canvas for the background and CSS for the glass badge. The login route lazy-loads separately from the public website and does not request the spatial runtime.
 
 This is intentionally a UI mock. Continue with Google opens a notice, then Preview signed-in state creates an in-memory demo participant and returns to the requested form. Cancel stays on the pass. Sign out returns registration and submission to their signed-out gates. Refresh clears the demo state. Only register/submit are accepted as return destinations.
 

@@ -26,7 +26,7 @@ export default function LoginPage() {
       <div className="pass-hanger">
         <div className="pass-lanyard" aria-hidden="true"><span>SSN HACKS · 1.0 · SSN HACKS</span></div>
         <section className="participant-pass" aria-labelledby="pass-title">
-          <div className="pass-slot" aria-hidden="true"/>
+          <div className="pass-slot" aria-hidden="true"/><div className="pass-clasp" aria-hidden="true"/>
           <div className="pass-card-top"><span>SSN HACKS <b>1.0</b></span></div>
           <span className="pass-accent-rule" aria-hidden="true"/>
           <h1 id="pass-title">Your<br/>participant pass<span>.</span></h1>

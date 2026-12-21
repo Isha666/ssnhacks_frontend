@@ -10,18 +10,22 @@ ${silkNoise}
 
 vec3 silk(float distance, float width, vec3 tint, float phase) {
   float d = distance / width;
-  float body = exp(-d*d*1.7);
-  float crease = pow(.5+.5*cos(d*16.0 + phase), 3.0);
-  float edge = exp(-pow((abs(d)-.75)*5.0,2.0));
-  return tint * (body*(.16+.44*crease) + edge*.28 + exp(-d*d*.22)*.075);
+  float body = exp(-d*d*1.35);
+  float folds = .5+.5*cos(d*9.0 + phase);
+  float sheen = folds*folds*folds;
+  float rim = (abs(d)-.78)*5.0;
+  float edge = exp(-rim*rim);
+  float halo = exp(-d*d*.22);
+  return tint * (body*(.26+.65*sheen) + edge*.36 + halo*.12)
+       + vec3(.78,.95,1.0)*body*sheen*.12;
 }
 
 void main() {
   vec2 p = uv;
-  float t = time*.12;
+  float t = time*.20;
   vec2 field = vec2(p.x*1.6,p.y);
   vec2 warp = vec2(fbm(field*2.1+vec2(t,0.0)),fbm(field*2.1+vec2(5.0,-t)));
-  float bend = (warp.x-.4)*.21;
+  float bend = (warp.x-.4)*.16;
   float x = p.x;
   float y = p.y;
   float upper = .93 - .25*sin(x*5.6+1.2+t) + bend;
@@ -29,18 +33,18 @@ void main() {
   float left = .08 + .13*sin(y*7.2+t) + (warp.y-.4)*.17;
   float right = .92 + .16*sin(y*6.5+2.3-t) + (warp.x-.4)*.15;
   float w = .047 + .024*sin(x*12.0+t);
-  vec3 pink = vec3(.96,.25,.69);
-  vec3 blue = vec3(.27,.49,1.0);
-  vec3 violet = vec3(.62,.31,1.0);
-  vec3 col = vec3(.012,.008,.021);
-  col += silk(y-upper,w,mix(pink,violet,x),warp.y*7.0);
-  col += silk(y-lower,w*1.6,mix(violet,blue,x),warp.x*9.0);
+  vec3 pink = vec3(1.0,.26,.49);
+  vec3 blue = vec3(.13,.58,1.0);
+  vec3 teal = vec3(.05,.88,.87);
+  vec3 col = vec3(.006,.012,.023);
+  col += silk(y-upper,w,mix(pink,teal,x),warp.y*7.0);
+  col += silk(y-lower,w*1.6,mix(teal,blue,x),warp.x*9.0);
   col += silk(y-lower+.05*sin(x*9.0+t)+.035,w*.7,pink,warp.y*8.0)*.72;
   col += silk((x-left)*aspect,.053,mix(blue,pink,y),warp.x*8.0)*.9;
   col += silk((x-right)*aspect,.076,mix(pink,blue,y),warp.y*9.0)*.9;
   col += silk(y-upper+.06,w*.6,blue,warp.x*8.0)*.55;
   float calm = smoothstep(.12,.48,abs(x-.5));
-  col *= mix(.48,1.0,max(calm,smoothstep(.26,.48,abs(y-.5))));
+  col *= mix(.55,1.0,max(calm,smoothstep(.26,.48,abs(y-.5))));
   gl_FragColor = vec4(col,1.0);
 }
 `;
@@ -83,7 +87,7 @@ export function LoginSilk() {
     let last = -Infinity;
     const start = performance.now();
     function draw(now: number) {
-      if (now - last >= 33 || motion.matches) {
+      if (now - last >= (canvas!.clientWidth <= 600 ? 32 : 15) || motion.matches) {
         last = now;
         gl!.uniform1f(time, motion.matches ? 1 : (now-start)*.001);
         gl!.drawArrays(gl!.TRIANGLES,0,3);
@@ -95,7 +99,7 @@ export function LoginSilk() {
       if (!document.hidden) draw(performance.now());
     }
     function resize() {
-      const scale = Math.min(1, 1050 / Math.max(canvas!.clientWidth, canvas!.clientHeight));
+      const scale = Math.min(1, 1280 / Math.max(canvas!.clientWidth, canvas!.clientHeight));
       canvas!.width = Math.max(1, Math.round(canvas!.clientWidth * scale));
       canvas!.height = Math.max(1, Math.round(canvas!.clientHeight * scale));
       gl!.viewport(0,0,canvas!.width,canvas!.height);
