@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { subscribeBeam } from '../scene/beamJourney';
+import { portalPoint, signalTravel } from '../scene/signalPortal';
 
 /** The existing SVG vessel travels from About through the final Contact section. */
 export function BeamRocket() {
@@ -77,9 +78,11 @@ export function BeamRocket() {
       }
       if (frame.scrollY < launchAt - 80) departed = false;
       const progress = Math.max(0, Math.min(1, (frame.scrollY - launchAt) / (window.innerHeight * .42)));
-      const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt;
+      // Inside the beacon the 3D scene draws the rocket instead.
+      const inside = portalPoint() !== null && signalTravel() > .004;
+      const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt && !inside;
       host.style.visibility = active ? 'visible' : 'hidden';
-      vessel.style.visibility = active || (!frame.reducedMotion && frame.scrollY >= stopAt) ? 'hidden' : '';
+      vessel.style.visibility = active || (!frame.reducedMotion && (inside || frame.scrollY >= stopAt)) ? 'hidden' : '';
       if (!active) { heading = 0; return; }
       const ease = progress * progress * (3 - 2 * progress);
       const x = originX + (frame.x - originX) * ease;
@@ -87,7 +90,13 @@ export function BeamRocket() {
         - Math.sin(progress * Math.PI) * 100;
       const size = initialScale + ((window.innerWidth <= 600 ? .40 : .52) - initialScale) * ease;
       host.style.opacity = String(Math.min(1, Math.max(0, (stopAt - frame.scrollY) / 100)));
-      const targetHeading = (frame.angle + (direction < 0 ? 180 : 0)) * ease;
+      // Line up nose-down with the intake as the rocket closes on it.
+      const mouth = portalPoint();
+      const dock = mouth ? Math.max(0, 1 - Math.hypot(mouth.x - x, mouth.y - y) / 220) : 0;
+      const flight = frame.angle + (direction < 0 ? 180 : 0);
+      const aim = direction < 0 ? 0 : 180;
+      const targetHeading = (flight + Math.atan2(Math.sin((aim - flight) * Math.PI / 180),
+        Math.cos((aim - flight) * Math.PI / 180)) * 180 / Math.PI * dock) * ease;
       const turn = Math.atan2(Math.sin((targetHeading - heading) * Math.PI / 180),
         Math.cos((targetHeading - heading) * Math.PI / 180)) * 180 / Math.PI;
       heading += turn * (1 - Math.exp(-elapsed / 65));
