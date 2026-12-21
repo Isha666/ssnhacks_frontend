@@ -4345,3 +4345,17 @@ body {
 .manifest-unroll-roller {left:1.4%;width:97%;top:96%;}
 .manifest-unroll-roller .paper-roller-drum {background:linear-gradient(180deg,#f7eaff 0%,#cbb1e5 25%,#87639e 52%,#442751 76%,#b798d4 100%);box-shadow:0 7px 14px #09030f66,inset 0 1px 0 #fff6;}
 .manifest-unroll-roller .paper-roller-cap {background:linear-gradient(180deg,#f3e4ff,#a88cbf 45%,#493154 80%,#b494ce);border-color:#e2c8f0aa;}
+
+/* Contact: pin the beacon so scrolling can fly the rocket through it. */
+@media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 681px) {
+    #contact { display: block; height: 280vh; min-height: 0; padding-block: 0; }
+    #contact .contact-grid { position: sticky; top: 64px; height: calc(100vh - 64px); align-content: center; align-items: center; }
+    #contact .signal-viewport { height: min(76vh, 640px, 50vw); }
+  }
+  @media (max-width: 680px) {
+    #contact .contact-grid .section-content { order: 1; }
+    #contact .contact-grid .signal-track { order: 4; min-height: 230vh; }
+    #contact .signal-viewport { position: sticky; top: max(72px, calc(50vh - min(26vh, 190px))); height: min(52vh, 380px); }
+  }
+}
