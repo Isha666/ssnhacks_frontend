@@ -1,4 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { AuthGate } from './auth/AuthGate';
+import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { BeamRocket } from './components/BeamRocket';
@@ -13,8 +15,8 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
-import { computeTimelineStep } from './motion/timelineScroll';
 import { ViewportProp } from './scene/ViewportProp';
+import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
 
@@ -73,6 +75,26 @@ function useCountdown(targetIso: string) {
   };
 }
 
+function TimelineCountdown() {
+  const countdown = useCountdown(EVENT_META.eventStartAt);
+  return (
+    <>
+      <div className="countdown-strip" aria-label="Event countdown">
+        <div><strong>{countdown.days}</strong><span>Days</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.hours}</strong><span>Hours</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.minutes}</strong><span>Minutes</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.seconds}</strong><span>Seconds</span></div>
+      </div>
+      <p className="ist-clock">
+        LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
+      </p>
+    </>
+  );
+}
+
 function TrackIcon({ id }: { id: string }) {
   switch (id) {
     case 'ai-ml':
@@ -120,11 +142,10 @@ function TrackIcon({ id }: { id: string }) {
 }
 
 export function App() {
+  const { user, signOut } = useAuth();
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
-  const [timelineManual, setTimelineManual] = useState(false);
-  const timelineManualRef = useRef(false);
   const timelineSectionRef = useRef<HTMLElement>(null);
   const timelineStageRef = useRef<HTMLDivElement>(null);
   const [regSubmitted, setRegSubmitted] = useState(false);
@@ -246,7 +267,14 @@ export function App() {
       const rightLane = host.width - 4;
       const right = panel.right - host.left;
       const panelMid = py + panel.height * .5;
-      const d = stacked
+      const phone = window.innerWidth <= 680;
+      const buttonTop = details.closest('button')!.getBoundingClientRect().top - host.top;
+      const dotX = selected.left + selected.width / 2 - host.left;
+      const dotY = selected.top - host.top;
+      const laneY = buttonTop - 3;
+      const d = phone
+        ? `M ${dotX} ${dotY} V ${laneY} H 4 V ${modelY} H ${inputX}`
+        : stacked
         ? `M ${sx} ${sy} H 16 Q 4 ${sy} 4 ${sy + 12} V ${modelY - 12} Q 4 ${modelY} 16 ${modelY} H ${inputX}`
         : `M ${sx} ${sy} V ${crest + 10} Q ${sx} ${crest} ${sx + 10} ${crest} H ${leftLane - 10} Q ${leftLane} ${crest} ${leftLane} ${crest - 10} V ${modelY + 10} Q ${leftLane} ${modelY} ${leftLane + 10} ${modelY} H ${inputX}`;
       const detailPath = stacked
@@ -264,72 +292,82 @@ export function App() {
     const observer = new ResizeObserver(schedule);
     [grid, details, model, grid.querySelector<HTMLElement>('.milestone-detail')!].forEach((node) => observer.observe(node));
     measure();
-    window.addEventListener('scroll', schedule, { passive: true });
     document.fonts.ready.then(schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener('scroll', schedule);
     };
   }, [activeMilestone]);
-
-  const countdown = useCountdown(EVENT_META.eventStartAt);
 
   useEffect(() => {
     const section = timelineSectionRef.current;
     const stage = timelineStageRef.current;
     if (!section || !stage) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
-
+    let sectionTop = 0, sectionHeight = 0, stageHeight = 0, pinTop = 64;
     const update = () => {
       frame = 0;
-      const sectionRect = section.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const { progress, index } = computeTimelineStep({
-        sectionTop: sectionRect.top,
-        sectionHeight: sectionRect.height,
-        stageHeight: stageRect.height,
-        viewportHeight: window.innerHeight,
-        pinTop: 64,
-        count: MILESTONES.length,
+      if (motion.matches || stageHeight > window.innerHeight - pinTop + 40) return;
+      const { index } = computeTimelineStep({
+        sectionTop: sectionTop - window.scrollY, sectionHeight, stageHeight,
+        viewportHeight: window.innerHeight, pinTop, count: MILESTONES.length,
       });
-      stage.style.setProperty('--timeline-scrub', progress.toFixed(4));
-
-      if (timelineManualRef.current || motion.matches) return;
-      setActiveMilestone((prev) => (prev === index ? prev : index));
+      setActiveMilestone(previous => previous === index ? previous : index);
     };
-
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
-
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      sectionTop = rect.top + window.scrollY;
+      sectionHeight = rect.height;
+      stageHeight = stage.offsetHeight;
+      pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    observer.observe(stage);
+    observer.observe(document.documentElement);
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    update();
+    window.addEventListener('resize', measure);
+    motion.addEventListener('change', measure);
+    measure();
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('resize', measure);
+      motion.removeEventListener('change', measure);
     };
   }, []);
 
   const selectMilestone = (next: number | ((current: number) => number)) => {
-    timelineManualRef.current = true;
-    setTimelineManual(true);
-    setActiveMilestone(next);
+    const index = typeof next === 'function' ? next(activeMilestone) : next;
+    setActiveMilestone(index);
+    const section = timelineSectionRef.current;
+    const stage = timelineStageRef.current;
+    if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+    if (stage.offsetHeight > window.innerHeight - pinTop + 40) return;
+    const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
+    const position = (index + .5) / MILESTONES.length;
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
   };
 
 
 
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!user) return;
     setRegSubmitted(true);
     setPrintSequence((sequence) => sequence + 1);
   };
 
   const handleSubmission = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!user) return;
     setSubmissionStep(3);
     setSubmittedBuild(true);
   };
@@ -515,14 +553,13 @@ export function App() {
               </div>
 
               <h2 className="section-title">
-                Find your
+                Find your{' '}
                 <br />
                 next frontier.
               </h2>
 
               <p className="section-subtitle">
-                Five directions. One impossible build. Explore the tracks, pick
-                your focus, and build a solution that creates real-world impact.
+                Explore five technology tracks and choose your focus.
               </p>
 
               <ViewportProp
@@ -544,14 +581,17 @@ export function App() {
               </div>
             </div>
 
-            <div className="tracks-cards-wrap" role="list">
+            <div className="tracks-cards-wrap" role="group" aria-label="Choose a technology track">
+              <div className="compact-track-details" aria-live="polite">
+                <h3>{TRACKS[selectedTrackIndex].title}</h3>
+                <p>{TRACKS[selectedTrackIndex].description}</p>
+              </div>
               {TRACKS.map((track, idx) => {
                 const isActive = idx === selectedTrackIndex;
                 return (
                   <button
                     key={track.id}
                     type="button"
-                    role="listitem"
                     aria-pressed={isActive}
                     onClick={() => setSelectedTrackIndex(idx)}
                     className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
@@ -577,10 +617,10 @@ export function App() {
         <section
           id="timeline"
           ref={timelineSectionRef}
-          className={`section timeline-scroll-section ${timelineManual ? 'is-manual' : ''}`}
+          className="section timeline-scroll-section"
           aria-labelledby="timeline-title"
         >
-          <div className="timeline-sticky-stage" ref={timelineStageRef}>
+          <div className="timeline-sticky-stage" ref={timelineStageRef} style={{ '--timeline-scrub': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}>
           <header className="timeline-heading">
             <div className="timeline-title-group">
               <h2 id="timeline-title" className="section-title">Event timeline</h2>
@@ -609,41 +649,10 @@ export function App() {
                 <span>STOP {String(activeMilestone + 1).padStart(2, '0')} / {String(MILESTONES.length).padStart(2, '0')}</span>
                 <strong>{MILESTONES[activeMilestone].label}</strong>
               </div>
-              <div className="countdown-strip" aria-label="Event countdown">
-                <div>
-                  <strong>{countdown.days}</strong>
-                  <span>Days</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.hours}</strong>
-                  <span>Hours</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.minutes}</strong>
-                  <span>Minutes</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.seconds}</strong>
-                  <span>Seconds</span>
-                </div>
-              </div>
-              <p className="ist-clock">
-                LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
-              </p>
+              <TimelineCountdown />
               </div>
               <p className="milestone-instruction">
-                {timelineManual
-                  ? 'Manual control · tap any milestone or turn the rollers'
-                  : 'Keep scrolling to step 01 → 06 · or tap any milestone'}
+                Scroll or tap a milestone to explore.
               </p>
             </div>
             <div
@@ -685,7 +694,7 @@ export function App() {
                       >
                         <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                         <span className="milestone-name">{m.label}</span>
-                        <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Explore ↗'}</span>
+                        <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Select ↗'}</span>
                       </button>
                     </li>
                   );
@@ -748,6 +757,8 @@ export function App() {
             </div>
 
             <div className="section-content">
+              <AuthGate next="register">
+              <div className="participant-session"><span>Demo participant · UI preview</span><button type="button" onClick={signOut}>Sign out</button></div>
               <form
                 ref={registrationForm}
                 className="form-card-mint"
@@ -824,6 +835,7 @@ export function App() {
                   )}
                 </div>
               </form>
+              </AuthGate>
             </div>
           </div>
         </section>
@@ -839,21 +851,19 @@ export function App() {
 
               <h2 className="section-title">Transmit your build.</h2>
               <p className="section-subtitle">
-                Sign in, charge the capsule with your build and proof, then send
-                it to the judges. (Frontend preview — nothing is uploaded.)
+                Sign in to submit your build and proof. Preview only.
               </p>
 
               <div className="submit-body-grid">
-                <div className="submit-steps-list" role="list">
+                <div className="submit-steps-list" role="group" aria-label="Submission steps">
                   {SUBMISSION_STEPS.map((step, idx) => {
                     const isLit = idx <= submissionStep;
                     return (
                       <button
                         key={step.id}
                         type="button"
-                        role="listitem"
-                        onClick={() => setSubmissionStep(idx)}
-                        className={`submit-step-btn ${isLit ? 'is-lit' : ''}`}
+                            onClick={() => setSubmissionStep(idx)}
+                        className={`submit-step-btn ${isLit ? 'is-lit' : ''} ${idx === submissionStep ? 'is-current' : ''}`} aria-pressed={idx === submissionStep}
                       >
                         <span className="submit-step-badge">{step.num}</span>
                         <div>
@@ -864,7 +874,9 @@ export function App() {
                     );
                   })}
                 </div>
+                <p className="compact-submit-description">{SUBMISSION_STEPS[submissionStep]?.desc ?? SUBMISSION_STEPS.at(-1)?.desc}</p>
 
+                <AuthGate next="submit">
                 <form
                   className="glass-card form-card-turquoise"
                   onSubmit={handleSubmission}
@@ -907,9 +919,11 @@ export function App() {
                   </div>
 
                   <button type="submit" className="btn btn-turquoise">
-                    {submittedBuild ? 'Build Transmitted ✓' : 'Submit project →'}
+                    {submittedBuild ? 'Preview complete ✓' : 'Preview submission →'}
                   </button>
+                  <small>UI preview only. No project is uploaded or submitted.</small>
                 </form>
+                </AuthGate>
               </div>
             </div>
 
@@ -948,9 +962,7 @@ export function App() {
 
               <h2 className="section-title">Questions, answered.</h2>
               <p className="section-subtitle">
-                Find quick answers about registration, eligibility, team
-                formation, problem statements and everything else about SSN HACKS
-                1.0.
+                Registration, eligibility, teams and event format.
               </p>
 
               <div className="faq-accordion">

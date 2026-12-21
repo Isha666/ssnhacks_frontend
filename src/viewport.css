@@ -1,0 +1,563 @@
+/* Compact viewport layout. Keep each control close to its visual and allow
+   natural overflow when text zoom or unusually short screens require it. */
+.compact-track-details,.compact-submit-description {display:none;}
+@media(max-width:1120px) {
+  .page-main {padding-top:66px;}
+  .page-main > section[id] {scroll-margin-top:66px;padding:1rem clamp(1rem,3vw,1.8rem);min-height:calc(100svh - 66px);}
+  .page-main .section-grid {gap:1rem;}
+  .page-main .section-visual:not(.tracks-left-col) {margin-top:0;}
+  .page-main .section-title {font-size:clamp(1.65rem,4vw,2.8rem);line-height:1.08;margin-bottom:.55rem;}
+  .page-main .section-subtitle {font-size:clamp(.82rem,1.5vw,1rem);line-height:1.45;margin-bottom:.75rem;}
+  .page-main .section-eyebrow {margin-bottom:.45rem;}
+  .page-main .section-actions {gap:.5rem;margin-top:.65rem;flex-wrap:wrap;}
+  .page-main .section-actions .btn {min-height:42px;padding:.55rem .85rem;font-size:.8rem;}
+  #hero.section-hero {padding-block:.65rem;min-height:calc(100svh - 66px);}
+  #hero .hero-grid {min-height:0;gap:.65rem;}
+  #hero .hero-title-stacked {margin:0 auto;}
+  #hero .hero-journey {margin:.2rem auto .45rem;width:100%;max-width:560px;}
+  #hero .hero-journey-heading {margin-bottom:.45rem;}
+  #hero .hero-event-ribbon {margin:0 auto;width:100%;}
+  #hero .section-actions {margin:0;justify-content:center;}
+  .about-section .about-grid {grid-template-columns:minmax(0,1.4fr) minmax(180px,.65fr);}
+  .about-section .rocket-scene-shell {width:100%;max-width:290px;}
+  .about-section .launch-manifest {padding:1.5rem 1.75rem 3rem 2.2rem;}
+  .about-section .manifest-format {gap:.7rem;margin-bottom:.7rem;padding:.7rem 0;}
+  .manifest-description {margin-bottom:.7rem;}
+  .manifest-masthead {margin-bottom:.6rem;}
+  .manifest-footer {margin-bottom:.2rem;}
+  .manifest-link {padding:.15rem 0;}
+  .page-main .brochure-grid,.page-main .treasure-layout,.page-main .register-grid,.page-main .faq-grid,.page-main .contact-grid,.page-main .submit-grid,.page-main .tracks-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;}
+  .page-main .prop-viewport {height:clamp(180px,36vh,300px);}
+  .page-main .hero-chandelier {height:clamp(210px,42vh,360px);}
+  .page-main .brochure-folio {max-width:100%;}
+  .page-main .tracks-cards-wrap {gap:.5rem;}
+  .page-main .track-card {min-height:0;}
+  .page-main .track-card-wide {grid-column:auto;}
+  .page-main .track-card .track-desc {display:none;}
+  .page-main .tracks-cards-wrap {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .compact-track-details {display:block;grid-column:1/-1;padding:.8rem .9rem;border:1px solid #79d9e95c;border-radius:10px;background:#102b3ce8;}
+  .compact-track-details h3 {margin:0 0 .35rem;font-size:1rem;color:#d0fbff;}
+  .compact-track-details p {margin:0;font-size:.84rem;line-height:1.45;color:#d7e7ee;}
+  .page-main .track-card {padding:.55rem .65rem;min-height:52px;display:flex;align-items:center;gap:.5rem;}
+  .page-main .track-card .card-icon {width:24px;height:24px;margin:0;flex-shrink:0;}
+  .page-main .track-title {font-size:.8rem;margin:0;line-height:1.25;}
+  .page-main .track-arrow-pill {display:none;}
+  .page-main .submit-body-grid {grid-template-columns:1fr;gap:.65rem;}
+  .page-main .submit-steps-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem;}
+  .page-main .submit-step-btn {padding:.4rem;min-height:44px;align-items:center;gap:.4rem;}
+  .page-main .submit-step-btn p {display:none;}
+  .page-main .submit-step-btn strong {font-size:.72rem;margin:0;}
+  .compact-submit-description {display:block;margin:0;font-size:.82rem;line-height:1.4;color:#d1e5ff;}
+  .page-main .participant-gate {padding:1rem;}
+  .page-main .participant-gate h3 {font-size:1.35rem;margin:.5rem 0;}
+  .page-main .participant-gate>p {font-size:.82rem;line-height:1.45;}
+  .page-main .participant-gate-cta {margin-top:.5rem;padding:.65rem .8rem;}
+  .page-main .participant-gate small {margin-top:.65rem;}
+  .page-main .faq-accordion {gap:.4rem;}
+  .page-main .faq-card {padding:.55rem .75rem;}
+  .page-main .faq-trigger {font-size:.9rem;min-height:34px;}
+  .page-main .faq-answer {font-size:.83rem;line-height:1.4;margin-top:.4rem;}
+  .page-main .contact-list {gap:.45rem;}
+  .page-main .contact-item {padding:.55rem .65rem;font-size:.8rem;}
+  .page-main .timeline-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"timer machine" "schedule schedule";align-items:center;gap:.65rem;}
+  #timeline.timeline-scroll-section {min-height:calc(100svh - 66px);padding-block:1rem;}
+  .timeline-sticky-stage {position:static;min-height:0;padding:0;gap:.65rem;}
+  .timeline-grid > .section-content {display:block;padding:0;}
+  .timeline-summary {padding-top:.5rem;}
+  .timeline-grid .milestone-dial {height:125px;margin:.25rem 0;}
+  .timeline-grid .dial-mobile-route {display:none;}
+  .timeline-grid .dial-scale {display:none;}
+  .timeline-grid .milestones-rail {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;gap:.3rem;height:auto;}
+  .timeline-grid .milestones-rail > li:nth-child(n) {position:static;width:auto;transform:none;padding:0;grid-row:auto;grid-column:auto;}
+  .timeline-grid .milestone-btn {display:flex;flex-direction:column;align-items:center;text-align:center;gap:.25rem;padding:.2rem;min-height:44px;}
+  .timeline-grid .milestone-name {font-size:.72rem;line-height:1.2;}
+  .timeline-grid .milestone-dot {width:34px;height:34px;font-size:.8rem;}
+  .timeline-grid .milestone-action {display:none;}
+  .timeline-grid .milestone-detail {min-height:0;padding:.6rem .75rem;gap:.35rem .6rem;}
+  .timeline-grid .milestone-number {font-size:2rem;}
+  .timeline-grid .milestone-detail h3 {font-size:1.1rem;}
+  .timeline-grid .milestone-detail p {font-size:.8rem;line-height:1.35;}
+  .timeline-grid .milestone-controls .btn {min-height:36px;}
+  .timeline-grid .timeline-viewport {height:clamp(120px,23vh,210px);}
+  .timeline-grid .timeline-machine {width:100%;}
+  .timeline-grid .roller-control {margin-top:.2rem;min-height:38px;padding:.35rem .6rem;font-size:.75rem;}
+  .timeline-scrub-track {display:none;}
+  .timeline-grid .milestone-instruction {font-size:.7rem;margin:.45rem 0 0;}
+}
+@media(max-width:680px) {
+  .page-main > section[id] {padding: .75rem 1rem;}
+  .page-main .section-grid {gap:.65rem;}
+  #hero.section-hero {padding:.45rem .9rem;}
+  #hero .hero-grid {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(.35rem,1vh,.65rem);width:100%;}
+  #hero .section-content {display:contents;}
+  #hero .hero-title-stacked {width:min(100%,370px);padding:0;background:none;clip-path:none;text-align:center;}
+  #hero .hero-title-stacked::before,#hero .hero-title-stacked::after {display:none;}
+  #hero .hero-title-top {display:flex;align-items:center;justify-content:center;gap:.5rem;margin:0;transform:skewX(-7deg);}
+  #hero .hero-title-word {font-size:clamp(2rem, min(12vw,8svh),4rem);line-height:.95;}
+  #hero .hero-title-stacked .hero-title-main {font-size:clamp(2.5rem,min(13vw,9svh),4.5rem);width:100%;justify-content:center;margin:.1rem 0 0;padding:0 .15em .06em;line-height:1;}
+  #hero .hero-event-version {font-size:clamp(.7rem,3.5vw,1.15rem);position:static;transform:none;white-space:nowrap;}
+  #hero .hero-journey {margin:0;max-width:350px;order:1;text-align:center;}
+  #hero .hero-journey-heading {font-size:clamp(.85rem,2.8vw,1.05rem);margin:0 0 .4rem;}
+  #hero .hero-journey-stages {display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:.35rem;padding:0;align-items:center;}
+  #hero .hero-journey-stage {gap:.25rem;align-items:center;text-align:center;}
+  #hero .hero-journey-stage strong {font-size:.75rem;line-height:1.2;}
+  #hero .hero-journey-tag {font-size:.52rem;padding:.22rem .45rem;}
+  #hero .hero-journey-link {position:static;width:100%;height:30px;}
+  #hero .hero-logo-stage {order:2;width:min(100%,260px);margin:0;}
+  #hero .hero-chandelier {height:clamp(105px,24svh,220px);}
+  #hero .hero-event-ribbon {order:3;display:grid;grid-template-columns:1fr 1fr;gap:.3rem;margin:0;max-width:390px;}
+  #hero .hero-event-ribbon .hero-event-fact {padding:.38rem .55rem;min-height:0;gap:.2rem;}
+  #hero .hero-event-fact small {font-size:.54rem;line-height:1.3;white-space:normal;}
+  #hero .hero-event-fact strong {font-size:1.08rem;}
+  #hero .hero-event-fact:nth-child(3) {grid-column:1/-1;}
+  #hero .section-actions {order:4;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:390px;gap:.4rem;}
+  #hero .section-actions .btn {min-height:44px;font-size:.76rem;padding:.45rem .35rem;text-align:center;justify-content:center;}
+  .about-section .about-grid {grid-template-columns:minmax(0,1fr);gap:.2rem;}
+  .about-section .about-rocket-stage {width:100%;max-width:140px;justify-self:center;}
+  .about-section .rocket-scene-shell {width:100%;}
+  .about-section .launch-manifest {padding:1.05rem 1.25rem 2.9rem 1.8rem;}
+  .about-section .launch-manifest h2 {font-size:clamp(1.45rem,6vw,2rem);margin-bottom:.55rem;}
+  .manifest-description,.manifest-format p {font-size:.79rem;line-height:1.4;}
+  .manifest-format h3 {font-size:.83rem;}
+  .manifest-masthead {margin-bottom:.5rem;}
+  .manifest-footer {font-size:.68rem;}
+  .page-main .brochure-grid,.page-main .treasure-layout,.page-main .register-grid,.page-main .faq-grid,.page-main .contact-grid,.page-main .submit-grid,.page-main .tracks-grid {grid-template-columns:minmax(0,1fr);gap:.5rem;}
+  .page-main .prop-viewport {height:clamp(110px,22svh,190px);}
+  .page-main .section-title {font-size:clamp(1.5rem,5.6vw,2.1rem);margin-bottom:.4rem;}
+  .page-main .section-subtitle {font-size:.8rem;margin-bottom:.5rem;}
+  .page-main .section-visual:not(.tracks-left-col) {order:1;}
+  .page-main .section-content {order:2;}
+  .page-main .brochure-grid .section-content {order:1;}
+  .page-main .brochure-grid .section-visual {order:2;}
+  .page-main .brochure-folio {grid-template-columns:1fr 1fr;max-width:450px;margin:auto;}
+  .page-main .folio-cover,.page-main .folio-page {min-height:clamp(180px,31svh,270px);padding:1rem .5rem;}
+  .page-main .folio-crest {font-size:2rem;}
+  .page-main .tracks-left-col {order:1;}
+  .page-main .tracks-left-col .section-actions {margin-top:.25rem;}
+  .page-main .tracks-viewport {margin-bottom:.25rem;}
+  .page-main .tracks-cards-wrap {order:2;gap:.35rem;}
+  .page-main .track-card {min-height:44px;padding:.4rem .5rem;}
+  .compact-track-details {padding:.6rem .7rem;}
+  .compact-track-details p {font-size:.8rem;}
+  .page-main .timeline-heading .section-title {font-size:1.65rem;}
+  .page-main .timeline-grid {grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);grid-template-areas:"timer machine" "schedule schedule";gap:.4rem;}
+  .page-main .timeline-summary .alarm-clock {min-width:0;padding:.4rem .45rem;}
+  .page-main .alarm-clock .countdown-strip {gap:.1rem;padding:.25rem .15rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(.72rem,3.2vw,1.15rem);}
+  .page-main .alarm-clock .countdown-strip span {font-size:.44rem;}
+  .page-main .alarm-bells {display:none;}
+  .page-main .alarm-phase-badge {font-size:.48rem;padding:.15rem .2rem;}
+  .page-main .alarm-phase-badge strong {white-space:normal;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(82px,15svh,135px);}
+  .page-main .timeline-grid .milestone-dial {height:auto;margin:.1rem 0;}
+  .page-main .timeline-grid .milestones-rail {grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:.25rem;}
+  .page-main .timeline-grid .milestone-name {font-size:.7rem;}
+  .page-main .timeline-grid .milestone-btn {min-height:56px;}
+  .page-main .timeline-grid .milestone-detail {min-height:0;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.76rem;}
+  .page-main .timeline-summary .milestone-instruction {font-size:.61rem;line-height:1.3;}
+  .page-main .roller-control {font-size:.66rem;min-height:38px;}
+  .page-main .register-grid .form-card-mint {padding:.8rem 1rem;}
+  .page-main .register-grid .registration-sheet-title {font-size:1.35rem;}
+  .page-main .registration-sheet-fields {gap:.5rem;padding:.7rem;}
+  .page-main .form-two-col {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;}
+  .page-main .form-field span {font-size:.7rem;}
+  .page-main .form-field :is(input,select) {font-size:.8rem;min-height:36px;padding:.4rem .45rem;}
+  .page-main .form-submit-row {gap:.4rem;margin:0;}
+  .page-main .participant-session {margin-bottom:.3rem;}
+  .page-main .participant-gate>p,.registration-signin .registration-sheet-fields p {font-size:.85rem;}
+  .page-main .faq-grid .section-visual {order:1;}
+  .page-main .faq-grid .section-content {order:2;}
+  .page-main .faq-card {padding:.4rem .65rem;}
+  .page-main .faq-trigger {font-size:.85rem;min-height:38px;}
+  .page-main .contact-grid .section-content {order:2;}
+  .page-main .contact-grid .signal-viewport {height:clamp(95px,18svh,160px);}
+  .page-main .contact-item {gap:.4rem;padding:.45rem .55rem;}
+}
+@media(max-width:680px) and (max-height:690px) {
+  #hero .hero-chandelier {height:clamp(85px,21svh,135px);}
+  #hero .hero-title-word {font-size:clamp(1.8rem,7svh,2.7rem);}
+  #hero .hero-title-stacked .hero-title-main {font-size:clamp(2.25rem,8svh,3.2rem);}
+  #hero .hero-event-ribbon .hero-event-fact {padding:.3rem .45rem;}
+  #hero .hero-event-fact strong {font-size:.95rem;}
+  #hero .hero-journey-heading {font-size:.84rem;}
+  .page-main .prop-viewport {height:clamp(85px,17svh,125px);}
+  .page-main .timeline-grid .timeline-viewport {height:82px;}
+  .page-main .timeline-grid .milestone-btn {min-height:48px;}
+  .page-main .timeline-grid .milestone-dot {width:28px;height:28px;}
+  .page-main .section-subtitle {font-size:.76rem;}
+  .page-main .about-rocket-stage {max-width:94px;}
+}
+
+/* Timeline is a single interaction panel rather than a multi-screen runway. */
+#timeline.timeline-scroll-section {min-height:calc(100svh - 64px);padding-block:1rem;justify-content:center;}
+.timeline-sticky-stage {position:static;min-height:0;padding:0;}
+#timeline.timeline-scroll-section .timeline-scrub-fill {opacity:1;}
+@media(min-width:1121px) {
+  .page-main > section[id] {scroll-margin-top:64px;min-height:calc(100svh - 64px);padding-block:1.25rem;}
+  #hero.section-hero {padding-block:.75rem;}
+  #hero .hero-grid {min-height:0;}
+  #hero .hero-title-stacked {margin-bottom:.7rem;}
+  #hero .hero-journey {margin:.6rem 0 1rem;}
+  #hero .hero-event-ribbon {margin-bottom:1rem;}
+  .page-main .section-actions {margin-top:.8rem;}
+}
+@media(min-width:1121px) and (max-height:850px) {
+  #hero .hero-title-word {font-size:clamp(3rem, min(7.5vw,12vh),7rem);}
+  #hero .hero-title-stacked .hero-title-main {font-size:clamp(4rem,min(9vw,16vh),9rem);}
+  #hero .hero-chandelier {height:min(65vh,520px);}
+  .page-main .section-title {font-size:clamp(2rem,3.3vw,3.2rem);}
+  .page-main .section-subtitle {margin-bottom:.8rem;}
+  .page-main .tracks-viewport {height:260px;margin-bottom:.5rem;}
+  .page-main .track-card {min-height:0;padding:1rem;}
+  .page-main .track-desc {margin-bottom:.5rem;}
+  .page-main .submit-steps-list {gap:.4rem;}
+  .page-main .submit-step-btn {padding:.55rem;}
+  .page-main .faq-card {padding:.65rem 1rem;}
+  .timeline-sticky-stage {gap:.55rem;}
+  .timeline-grid .timeline-viewport {height:clamp(180px,29vh,260px);}
+}
+@media(max-width:680px) {
+  #timeline.timeline-scroll-section {min-height:calc(100svh - 66px);padding-block:.75rem;}
+  #hero .hero-journey-link {height:38px;}
+  #hero .journey-track {stroke-width:5;}
+  #hero .journey-light {stroke-width:6;}
+  #hero .hero-title-stacked {text-shadow:0 3px 16px #000b;}
+  .page-main .submit-grid {grid-template-columns:minmax(0,1fr) minmax(0,.72fr);align-items:start;}
+  .page-main .submit-grid > .section-content {display:contents;}
+  .page-main .submit-grid > .section-content > .section-eyebrow {grid-row:1;grid-column:1;margin:0;align-self:end;}
+  .page-main .submit-grid > .section-content > .section-title {grid-row:2;grid-column:1;align-self:center;margin:0;}
+  .page-main .submit-grid > .section-content > .section-subtitle {grid-row:3;grid-column:1;margin:0;}
+  .page-main .submit-grid > .section-visual {grid-row:1/4;grid-column:2;align-self:center;}
+  .page-main .submit-grid .submit-body-grid {grid-row:4;grid-column:1/-1;}
+  .page-main .faq-grid {grid-template-columns:minmax(0,1fr) minmax(0,.7fr);align-items:start;}
+  .page-main .faq-grid > .section-content {display:contents;}
+  .page-main .faq-grid > .section-content > .section-eyebrow {grid-row:1;grid-column:1;margin:0;align-self:end;}
+  .page-main .faq-grid > .section-content > .section-title {grid-row:2;grid-column:1;margin:0;}
+  .page-main .faq-grid > .section-content > .section-subtitle {grid-row:3;grid-column:1;margin:0;}
+  .page-main .faq-grid > .section-visual {grid-row:1/4;grid-column:2;align-self:center;}
+  .page-main .faq-grid .faq-accordion {grid-row:4;grid-column:1/-1;}
+  .page-main .tracks-left-col {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);gap:.35rem;}
+  .page-main .tracks-left-col .section-eyebrow {grid-column:1/-1;margin:0;}
+  .page-main .tracks-left-col .section-title {grid-column:1;grid-row:2;margin:0;}
+  .page-main .tracks-left-col .section-subtitle {grid-column:1;grid-row:3;margin:0;}
+  .page-main .tracks-left-col .tracks-viewport {grid-column:2;grid-row:2/4;height:clamp(105px,20svh,165px);margin:0;align-self:center;}
+  .page-main .tracks-left-col .section-actions {grid-column:1/-1;grid-row:4;margin:0;}
+  .page-main .tracks-cards-wrap {grid-template-columns:repeat(3,minmax(0,1fr));}
+  .page-main .track-card {flex-direction:column;gap:.2rem;justify-content:center;text-align:center;min-height:55px;}
+  .page-main .track-title {font-size:.74rem;}
+  .page-main .compact-track-details {grid-column:1/-1;}
+  .page-main .submit-grid .section-visual .submit-viewport,.page-main .faq-grid .section-visual .oracle-viewport {height:clamp(110px,22svh,190px);}
+}
+@media(max-width:680px) and (max-height:690px) {
+  .page-main .about-section .manifest-format {gap:.45rem;margin-bottom:.4rem;padding:.45rem 0;}
+  .page-main .about-section .manifest-description,.page-main .about-section .manifest-format p {font-size:.75rem;line-height:1.3;}
+  .page-main .about-section .manifest-masthead {margin-bottom:.25rem;}
+  .page-main .about-section .manifest-seal {width:35px;height:35px;}
+  .page-main .about-section .launch-manifest {padding-top:.8rem;padding-bottom:2.4rem;}
+  .page-main .submit-grid .section-visual .submit-viewport,.page-main .faq-grid .section-visual .oracle-viewport {height:clamp(85px,17svh,125px);}
+}
+@media(max-width:680px) and (max-height:690px) {
+  .page-main .timeline-heading .section-title {font-size:1.45rem;}
+  .page-main .timeline-grid .alarm-phase-badge,.page-main .timeline-grid .timer-date {display:none;}
+  .page-main .timeline-grid .alarm-clock .ist-clock {font-size:.48rem;line-height:1.3;}
+  .page-main .timeline-grid .milestone-instruction {margin-top:.4rem;}
+  .page-main .timeline-grid .milestone-btn {min-height:44px;padding:.1rem;}
+  .page-main .timeline-grid .milestone-name {font-size:.64rem;}
+  .page-main .timeline-grid .milestone-detail {padding:.5rem;gap:.3rem;}
+  .page-main .timeline-grid .milestone-detail h3 {font-size:.95rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.73rem;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:40px;padding:.2rem .45rem;}
+  .page-main .tracks-left-col .section-actions {display:grid;grid-template-columns:1fr 1fr;}
+  .page-main .tracks-left-col .section-actions .btn {font-size:.73rem;padding:.4rem .35rem;text-align:center;justify-content:center;}
+  .page-main .tracks-cards-wrap .compact-track-details {padding:.45rem .6rem;}
+  .page-main .tracks-cards-wrap .track-card {min-height:48px;}
+  .page-main .tracks-cards-wrap .card-icon {width:21px;height:21px;}
+  .page-main .submit-grid .participant-gate {padding:.7rem;}
+  .page-main .submit-grid .gate-eyebrow {margin:.1rem 0;}
+  .page-main .submit-grid .participant-gate h3 {font-size:1.15rem;}
+  .page-main .submit-grid .participant-gate small {font-size:.62rem;margin-top:.35rem;}
+  .page-main .submit-grid .participant-gate-cta {min-height:42px;margin-top:.3rem;padding:.5rem .65rem;}
+  .page-main .faq-card {padding:.3rem .55rem;}
+  .page-main .faq-answer {font-size:.79rem;line-height:1.35;}
+  .page-main .contact-item {padding:.35rem .4rem;}
+}
+@media(max-width:350px) and (max-height:610px) {
+  .page-main .timeline-sticky-stage {gap:.35rem;}
+  .page-main .timeline-grid .milestone-instruction {display:none;}
+  .page-main .timeline-grid .milestone-detail {padding:.45rem;}
+  .page-main .timeline-grid .milestone-number {font-size:1.4rem;}
+  .page-main .timeline-grid .milestone-name {font-size:.63rem;}
+  .page-main .timeline-grid .milestone-btn {padding:0;gap:.15rem;}
+  .page-main .timeline-grid .milestones-rail {gap:.12rem;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:36px;}
+  .page-main .faq-grid .section-content > .section-subtitle {font-size:.73rem;line-height:1.25;}
+  .page-main .faq-card {padding:.18rem .5rem;}
+  .page-main .faq-trigger {min-height:36px;font-size:.8rem;}
+  .page-main .faq-answer {font-size:.77rem;}
+  .page-main .register-grid .register-viewport {height:82px;}
+  .page-main .register-grid .registration-sheet-fields {gap:.35rem;padding:.55rem;}
+  .page-main .register-grid .form-card-mint {gap:.55rem;padding:.65rem .8rem;}
+  .page-main .register-grid .form-field {gap:.2rem;}
+}
+/* The authenticated submission form shares the same compact stage. */
+@media(max-width:680px) {
+  #submit:has(.form-card-turquoise) .submit-body-grid {gap:.45rem;}
+  #submit:has(.form-card-turquoise) .submit-steps-list {grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;}
+  #submit:has(.form-card-turquoise) .submit-step-btn {flex-direction:column;justify-content:center;text-align:center;gap:.15rem;padding:.25rem .15rem;min-height:48px;}
+  #submit:has(.form-card-turquoise) .submit-step-badge {width:21px;height:21px;font-size:.62rem;}
+  #submit:has(.form-card-turquoise) .submit-step-btn strong {font-size:.66rem;}
+  #submit .form-card-turquoise {padding:.7rem;gap:.55rem;}
+  #submit .form-card-turquoise .form-field {gap:.2rem;}
+  #submit .form-card-turquoise .form-card-eyebrow {font-size:.64rem;}
+  #submit .form-card-turquoise .dropzone-box {padding:.45rem;font-size:.73rem;line-height:1.3;}
+  #submit .form-card-turquoise .btn {min-height:42px;padding:.45rem .65rem;font-size:.8rem;}
+  #submit .form-card-turquoise small {font-size:.66rem;line-height:1.3;}
+}
+@media(max-width:350px) and (max-height:610px) {
+  #submit:has(.form-card-turquoise) .section-eyebrow {font-size:.55rem;letter-spacing:.1em;}
+  #submit:has(.form-card-turquoise) .section-title {font-size:1.3rem;}
+  #submit:has(.form-card-turquoise) .section-subtitle {font-size:.73rem;}
+  #submit .form-card-turquoise {padding:.55rem;gap:.35rem;}
+  #submit .form-card-turquoise .form-field :is(input,select) {min-height:34px;}
+  #submit:has(.form-card-turquoise) .compact-submit-description {font-size:.72rem;margin:0;}
+}
+@media(max-width:350px) and (max-height:610px) {
+  /* The FAQ heading and question list already communicate the topic. */
+  .page-main .faq-grid > .section-content > .section-subtitle {display:none;}
+  .page-main .faq-grid > .section-visual {grid-row:1/3;}
+  .page-main .faq-grid .faq-accordion {grid-row:3;}
+}
+
+/* Fill the available space with the same satin title and connected artwork. */
+@media(max-width:900px) {
+  #hero .hero-title-stacked {
+    background:radial-gradient(ellipse at 46% 48%,#0d887b76 0%,#0c605440 40%,transparent 76%);
+    padding:.35rem .45rem;
+  }
+  #hero .hero-title-word,#hero .hero-title-stacked .hero-letter {
+    background:linear-gradient(180deg,#fff 12%,#f3fffc 48%,#b4e9df 83%,#8bcabd 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+    filter:drop-shadow(0 2px 1px #061e1bd9);
+  }
+}
+@media(max-width:680px) {
+  #hero .hero-grid {gap:clamp(.4rem,1.35svh,.9rem);}
+  #hero .hero-title-stacked {width:min(100%,390px);}
+  #hero .hero-title-word {font-size:clamp(2.1rem,min(13vw,8.3svh),4.4rem);}
+  #hero .hero-title-stacked .hero-title-main {font-size:clamp(2.5rem,min(14vw,9.3svh),4.7rem);}
+  #hero .hero-chandelier {height:clamp(105px,27svh,250px);}
+  #hero .hero-event-ribbon .hero-event-fact {padding:.5rem .65rem;}
+  #hero .hero-journey-stage strong {font-size:.85rem;}
+  .page-main .about-section .about-rocket-stage {max-width:none;width:100%;margin:0;}
+  .about-section .rocket-scene-shell {
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    width:100%;max-width:350px;height:clamp(147px,27svh,235px);aspect-ratio:auto;
+  }
+  .about-section .rocket-svg-rig {width:min(60%,190px);height:calc(100% - 44px);flex:1;min-height:0;}
+  .about-section .rocket-orbital-halo {width:50%;top:40%;opacity:.65;}
+  .about-section .rocket-orbit-tethers-svg {display:none;}
+  .about-section .rocket-plates-orbit {position:relative;inset:auto;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem;z-index:4;flex-shrink:0;}
+  .about-section .orbit-pillar-plate {position:relative;inset:auto;min-width:0;min-height:38px;animation:none;filter:none;}
+  .about-section .orbit-plate-fill {justify-content:center;gap:.25rem;padding:.35rem .2rem;height:100%;}
+  .about-section .orbit-plate-name {font-size:.63rem;letter-spacing:0;}
+  .about-section .orbit-plate-num {display:none;}
+  .about-section .orbit-plate-icon-fill {width:1.05rem;height:1.05rem;}
+  .page-main .tracks-left-col {display:grid;grid-template-columns:1fr;gap:.45rem;text-align:center;}
+  .page-main .tracks-left-col .section-eyebrow {grid-row:1;grid-column:1;justify-content:center;}
+  .page-main .tracks-left-col .section-title {grid-row:2;grid-column:1;}
+  .page-main .tracks-left-col .section-title br {display:none;}
+  .page-main .tracks-left-col .section-subtitle {grid-row:3;grid-column:1;}
+  .page-main .tracks-left-col .tracks-viewport {grid-column:1;grid-row:4;width:100%;height:clamp(145px,27svh,245px);margin:0;}
+  .page-main .tracks-left-col .section-actions {grid-column:1;grid-row:5;justify-content:center;}
+  .page-main .tracks-cards-wrap {gap:.55rem;grid-template-columns:repeat(3,minmax(0,1fr));}
+  .page-main .track-card {min-height:64px;padding:.6rem .4rem;}
+  .page-main .track-title {font-size:.78rem;}
+  .page-main .compact-track-details {padding:.8rem .9rem;}
+  .page-main .compact-track-details h3 {font-size:1.15rem;}
+  .page-main .compact-track-details p {font-size:.88rem;}
+  .page-main .timeline-heading {text-align:left;}
+  .page-main .timeline-heading .section-title {font-size:clamp(1.75rem,7vw,2.6rem);}
+  .page-main .timeline-title-group > p {font-size:.94rem;}
+  .page-main .timeline-grid {gap:.85rem;align-items:center;}
+  .page-main .timeline-grid .timeline-viewport {height:clamp(112px,23svh,195px);}
+  .page-main .timeline-summary .alarm-clock {padding:.7rem .5rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(.95rem,3.7vw,1.45rem);}
+  .page-main .timeline-grid .milestones-rail {gap:.45rem;position:relative;}
+  .page-main .timeline-grid .milestones-rail > li:nth-child(n) {position:relative;}
+  .page-main .timeline-grid .milestone-btn {
+    min-height:75px;border:1px solid #e788a04a;border-radius:10px;
+    background:linear-gradient(145deg,#501b306d,#24121dc9);
+    padding:.45rem .25rem;justify-content:center;
+  }
+  .page-main .timeline-grid .milestone-btn.is-active {border-color:#ffa9bc;background:#85364b55;box-shadow:inset 0 0 12px #f4849c24;}
+  .page-main .timeline-grid .milestone-dot {width:40px;height:40px;font-size:.95rem;}
+  .page-main .timeline-grid .milestone-name {font-size:.76rem;}
+  .page-main .timeline-grid .milestone-action {display:block;font-size:.59rem;line-height:1.1;}
+  .page-main .timeline-grid .milestone-detail {padding:.9rem;gap:.6rem;}
+  .page-main .timeline-grid .milestone-detail h3 {font-size:1.2rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.87rem;}
+  .page-main .timeline-grid .milestone-number {font-size:2.6rem;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:44px;}
+  .page-main .timeline-summary .milestone-instruction {font-size:.72rem;margin:.7rem 0 0;}
+  .page-main .timeline-grid .roller-current {opacity:.55;}
+  .page-main .faq-accordion {gap:.6rem;}
+  .page-main .faq-card {padding:.65rem .85rem;}
+  .page-main .faq-trigger {font-size:.94rem;}
+  .page-main .faq-answer {font-size:.88rem;}
+}
+@media(max-width:680px) and (max-height:690px) {
+  #hero .hero-grid {gap:.35rem;}
+  #hero .hero-title-word {font-size:clamp(1.8rem,7svh,2.7rem);}
+  #hero .hero-title-stacked .hero-title-main {font-size:clamp(2.25rem,8svh,3.2rem);}
+  #hero .hero-chandelier {height:clamp(85px,21svh,135px);}
+  #hero .hero-journey-stage strong {font-size:.75rem;}
+  #hero .hero-event-ribbon .hero-event-fact {padding:.3rem .45rem;}
+  .about-section .rocket-scene-shell {height:150px;}
+  .page-main .tracks-left-col .tracks-viewport {height:clamp(110px,22svh,155px);}
+  .page-main .tracks-cards-wrap {gap:.3rem;}
+  .page-main .track-card {min-height:48px;padding:.35rem;}
+  .page-main .compact-track-details {padding:.45rem .6rem;}
+  .page-main .compact-track-details p {font-size:.8rem;}
+  .page-main .timeline-grid {gap:.4rem;}
+  .page-main .timeline-grid .timeline-viewport {height:clamp(82px,15svh,112px);}
+  .page-main .timeline-summary .alarm-clock {padding:.4rem .45rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(.72rem,3.2vw,1.15rem);}
+  .page-main .timeline-grid .milestone-btn {min-height:55px;padding:.12rem;}
+  .page-main .timeline-grid .milestone-dot {width:30px;height:30px;font-size:.8rem;}
+  .page-main .timeline-grid .milestone-name {font-size:.66rem;}
+  .page-main .timeline-grid .milestone-action {display:none;}
+  .page-main .timeline-grid .milestone-detail {padding:.55rem;gap:.3rem;}
+  .page-main .timeline-grid .milestone-number {font-size:1.8rem;}
+  .page-main .timeline-grid .milestone-detail h3 {font-size:1rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.75rem;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:38px;}
+  .page-main .faq-card {padding:.3rem .55rem;}
+  .page-main .faq-trigger {font-size:.83rem;}
+  .page-main .faq-answer {font-size:.79rem;}
+}
+@media(max-width:350px) and (max-height:610px) {
+  .page-main .timeline-heading .section-title {font-size:1.45rem;}
+  .page-main .timeline-grid .milestone-btn {min-height:46px;}
+  .page-main .timeline-grid .milestone-dot {width:26px;height:26px;}
+  .page-main .timeline-grid .milestone-detail {padding:.4rem;}
+}
+/* Native scrolling advances all six stops inside a viewport-sized sticky stage. */
+#timeline.timeline-scroll-section {
+  --timeline-pin:64px;
+  min-height:calc(340svh - var(--timeline-pin));
+  padding-block:0;
+  justify-content:flex-start;align-items:flex-start;
+}
+#timeline .timeline-sticky-stage {
+  position:sticky;top:var(--timeline-pin);
+  min-height:calc(100svh - var(--timeline-pin));
+  padding-block:clamp(.45rem,1.5svh,1.1rem);
+  justify-content:center;gap:clamp(.45rem,1.6svh,1.2rem);
+}
+#timeline .timeline-scrub-track {display:block;}
+@media(max-width:680px) {
+  #timeline.timeline-scroll-section {--timeline-pin:66px;}
+  #timeline .timeline-scrub-track {height:4px;margin-top:.4rem;}
+}
+@media(prefers-reduced-motion:reduce) {
+  #timeline.timeline-scroll-section {min-height:calc(100svh - var(--timeline-pin));}
+  #timeline .timeline-sticky-stage {position:static;}
+}
+
+/* The wide roller assembly requires a landscape-shaped canvas, even on phones. */
+@media(max-width:680px) {
+  .page-main .timeline-grid {grid-template-columns:minmax(0,1fr);grid-template-areas:"timer" "machine" "schedule";gap:.45rem;}
+  .page-main .timeline-summary {padding-top:.2rem;}
+  .page-main .timeline-summary .alarm-clock {max-width:100%;padding:.5rem .75rem;}
+  .page-main .timeline-summary .alarm-phase-badge {display:none;}
+  .page-main .timeline-summary .milestone-instruction {margin:.35rem 0 0;font-size:.75rem;text-align:center;}
+  .page-main .alarm-clock .countdown-strip {gap:.4rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(1.1rem,5vw,1.75rem);}
+  .page-main .alarm-clock .countdown-strip span {font-size:.58rem;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(100px,19svh,160px);}
+  .page-main .timeline-machine {align-items:center;}
+  .page-main .timeline-machine .roller-control {min-height:34px;margin-top:.1rem;font-size:.75rem;}
+  .page-main .timeline-grid .milestones-rail > li:nth-child(n) {position:static;inset:auto;}
+  .page-main .timeline-grid .milestone-btn {min-height:63px;padding:.25rem;}
+  .page-main .timeline-grid .milestone-dot {width:36px;height:36px;}
+  .page-main .timeline-grid .milestone-detail {padding:.65rem .8rem;}
+  .page-main .timeline-grid .roller-current {opacity:.65;}
+  #timeline .timeline-sticky-stage {gap:.65rem;padding-block:.65rem;}
+}
+@media(max-width:680px) and (max-height:690px) {
+  #timeline .timeline-sticky-stage {gap:.3rem;padding-block:.4rem;}
+  .page-main .timeline-grid {gap:.25rem;}
+  .page-main .timeline-summary .alarm-clock {padding:.35rem .5rem;}
+  .page-main .alarm-clock .countdown-strip {padding:.2rem .35rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:1.05rem;}
+  .page-main .alarm-clock .countdown-strip span {font-size:.48rem;}
+  .page-main .timeline-summary .milestone-instruction {font-size:.61rem;margin-top:.2rem;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(68px,12svh,90px);}
+  .page-main .timeline-machine .roller-control {min-height:30px;padding:.2rem .5rem;font-size:.67rem;}
+  .page-main .timeline-grid .milestone-btn {min-height:48px;padding:.1rem;}
+  .page-main .timeline-grid .milestone-dot {width:27px;height:27px;font-size:.75rem;}
+  .page-main .timeline-grid .milestones-rail {gap:.2rem;}
+  .page-main .timeline-grid .milestone-detail {padding:.45rem .55rem;gap:.3rem;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:32px;}
+}
+@media(max-width:350px) and (max-height:610px) {
+  .page-main .timeline-summary .milestone-instruction {display:none;}
+  .page-main .timeline-grid .milestone-btn {min-height:43px;}
+  .page-main .timeline-grid .milestone-name {font-size:.63rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.71rem;}
+  .page-main .timeline-grid .milestone-number {font-size:1.4rem;}
+  .page-main .tracks-left-col .tracks-viewport {height:110px;}
+  .page-main .tracks-cards-wrap .track-card {min-height:44px;padding:.25rem;}
+  .page-main .tracks-cards-wrap .track-title {font-size:.7rem;}
+  .page-main .compact-track-details {padding:.4rem .55rem;}
+}
+/* Use the extra height on modern phones for the related visuals and text. */
+@media(max-width:680px) and (min-height:760px) {
+  .page-main .contact-grid .signal-viewport {height:clamp(170px,29svh,240px);}
+  .page-main .brochure-folio .folio-cover,.page-main .brochure-folio .folio-page {min-height:clamp(245px,36svh,320px);}
+  .page-main .faq-grid .section-visual .oracle-viewport,.page-main .submit-grid .section-visual .submit-viewport {height:clamp(180px,29svh,235px);}
+  .page-main .faq-grid .section-subtitle,.page-main .submit-grid .section-subtitle {font-size:.92rem;}
+  .page-main .contact-item {padding:.75rem;font-size:.9rem;}
+  .page-main .contact-grid .section-subtitle {font-size:.95rem;}
+}
+
+@media(max-width:680px) {
+  .page-main .timeline-machine .timeline-viewport {height:clamp(95px,14svh,120px);}
+  .page-main .timeline-grid .milestone-btn {position:relative;padding:.35rem .25rem;min-height:64px;}
+  .page-main .timeline-grid .milestone-btn::after {content:'↗';position:absolute;right:.32rem;top:.25rem;font-size:.62rem;color:#ffc3d1;}
+  .page-main .timeline-grid .milestone-btn.is-active::after {content:'✓';}
+  .page-main .timeline-grid .milestone-action {display:none;}
+  .page-main .timeline-grid .milestone-dot {width:33px;height:33px;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.82rem;}
+  #timeline .timeline-sticky-stage {gap:.45rem;padding-block:.55rem;}
+}
+@media(max-width:680px) and (max-height:690px) {
+  .page-main .timeline-grid {grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);grid-template-areas:"timer machine" "schedule schedule";gap:.35rem;}
+  .page-main .timeline-machine .timeline-viewport {height:82px;}
+  .page-main .timeline-summary .alarm-clock {padding:.4rem .45rem;}
+  .page-main .alarm-clock .countdown-strip {gap:.1rem;padding:.2rem .15rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(.75rem,3.3vw,1.15rem);}
+  .page-main .alarm-clock .countdown-strip span {font-size:.44rem;}
+  .page-main .timeline-summary .milestone-instruction {font-size:.62rem;}
+  .page-main .timeline-grid .milestone-btn {min-height:45px;padding:.1rem;gap:.15rem;}
+  .page-main .timeline-grid .milestone-dot {width:27px;height:27px;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.74rem;}
+  #timeline .timeline-sticky-stage {gap:.35rem;padding-block:.4rem;}
+}
+@media(max-width:680px) {
+  .page-main .timeline-grid .milestone-btn {background:linear-gradient(145deg,#441b2ded,#271620f5);}
+  .page-main .timeline-grid .milestone-btn.is-active {background:linear-gradient(145deg,#6d2b40f0,#421b2ddf);}
+  .about-section .orbit-plate-fill {clip-path:none;}
+  .about-section .orbit-plate-meta {min-width:0;}
+  .about-section .orbit-plate-name {white-space:nowrap;letter-spacing:0;}
+}
+@media(max-width:420px) {
+  .about-section .orbit-plate-fill {gap:.18rem;}
+  .about-section .orbit-plate-name {font-size:.59rem;}
+  .about-section .orbit-plate-icon-fill {width:.9rem;height:.9rem;}
+}
+@media(max-width:350px) {
+  .about-section .orbit-pillar-plate--collaborate .orbit-plate-icon {display:none;}
+}

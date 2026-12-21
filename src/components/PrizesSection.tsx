@@ -128,7 +128,7 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
       const start = performance.now(), duration = index === undefined ? 2200 : 950;
       lens.classList.add('is-visible');
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / duration), travel = t * (focus.length - 1);
+        const t = Math.max(0, Math.min(1, (now - start) / duration)), travel = t * (focus.length - 1);
         const i = Math.min(focus.length - 1, Math.floor(travel)), next = focus[Math.min(i + 1, focus.length - 1)];
         const ease = (travel - i) ** 2 * (3 - 2 * (travel - i));
         placeLens(focus[i].x + (next.x - focus[i].x) * ease, focus[i].y + (next.y - focus[i].y) * ease);

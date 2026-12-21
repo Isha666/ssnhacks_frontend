@@ -1,3 +1,4 @@
+import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createSectionMap, createPageMesh, projectHead } from '../scene/beamPath';
 import { publishBeam } from '../scene/beamJourney';
@@ -106,32 +107,7 @@ export function FluidBackdrop() {
         return enter.x * enter.y * leave.x * leave.y;
       }
 
-      float hash(vec2 p) {
-        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-      }
-
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        float a = hash(i);
-        float b = hash(i + vec2(1.0, 0.0));
-        float c = hash(i + vec2(0.0, 1.0));
-        float d = hash(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float amp = 0.52;
-        mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-        for (int i = 0; i < 3; i++) {
-          v += amp * noise(p);
-          p = rot * p * 2.04;
-          amp *= 0.5;
-        }
-        return v;
-      }
+      ${silkNoise}
 
       float streamCenterX(float docY) {
         float t = max(0.0, docY - 1.45);
@@ -202,6 +178,11 @@ export function FluidBackdrop() {
           placement = max(placement, middleGap * .50);
           placement = max(placement, .075) * (1.0 - reading * .97);
           quiet = mix(quiet, placement, uDesktopHero);
+          // The centered phone hero uses its edges for vivid silk and a quiet reading area.
+          float phoneEdge = smoothstep(.24,.49,abs(vUv.x-.5));
+          float phoneEnd = max(1.0-smoothstep(.04,.20,travel),smoothstep(.82,.98,travel));
+          float phoneQuiet = max(.12, max(phoneEdge*.85,phoneEnd*.75));
+          quiet = mix(quiet, phoneQuiet*(1.0-reading*.70),phone);
           // A low, moving silk texture keeps the open gap alive between brighter folds.
           col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
                * middleGap * (1.0 - reading) * heroSpectrum;
@@ -350,11 +331,18 @@ export function FluidBackdrop() {
       viewH = Math.max(1, window.innerHeight);
       const title = document.querySelector('#hero h1')?.getBoundingClientRect();
       const content = document.querySelector('#hero .section-content')?.getBoundingClientRect();
+      const heroJourney = document.querySelector('#hero .hero-journey')?.getBoundingClientRect();
+      const heroActions = document.querySelector('#hero .section-actions')?.getBoundingClientRect();
       if (title && content) {
         titleBounds = [title.left - 16, title.top + window.scrollY - 12,
                        title.right + 16, title.bottom + window.scrollY + 12];
-        infoBounds = [content.left - 16, title.bottom + window.scrollY,
-                      content.right + 16, content.bottom + window.scrollY + 16];
+        if (content.width === 0 && heroJourney && heroActions) {
+          infoBounds = [heroJourney.left - 16, heroJourney.top + window.scrollY,
+                        heroActions.right + 16, heroActions.bottom + window.scrollY + 16];
+        } else {
+          infoBounds = [content.left - 16, title.bottom + window.scrollY,
+                        content.right + 16, content.bottom + window.scrollY + 16];
+        }
       }
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       centers = Array.from(document.querySelectorAll('main > section'), (section) => {
@@ -440,7 +428,7 @@ export function FluidBackdrop() {
       const cB = lerp3(p0.b, p1.b, mixT);
       const base = lerp3(p0.base, p1.base, mixT);
 
-      gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
+      gl.uniform1f(uPhone, window.innerWidth <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
       gl.uniform4f(uHeroTitleBounds, titleBounds[0] / window.innerWidth,
         (titleBounds[1] - window.scrollY) / viewH, titleBounds[2] / window.innerWidth,
