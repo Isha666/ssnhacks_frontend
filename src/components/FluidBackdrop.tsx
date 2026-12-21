@@ -2,6 +2,7 @@ import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createSectionMap, createPageMesh, projectHead } from '../scene/beamPath';
 import { publishBeam } from '../scene/beamJourney';
+import { portalPoint } from '../scene/signalPortal';
 
 const SECTION_PALETTES: Array<{
   a: [number, number, number];
@@ -100,6 +101,7 @@ export function FluidBackdrop() {
       uniform float uDesktopHero;
       uniform vec4 uHeroTitleBounds;
       uniform vec4 uHeroInfoBounds;
+      uniform vec2 uPortal; // x: screen fraction, y: docY of the beacon intake
 
       float readingMask(vec2 p, vec4 bounds) {
         vec2 enter = smoothstep(bounds.xy - vec2(.025,.025), bounds.xy, p);
@@ -238,12 +240,20 @@ export function FluidBackdrop() {
         }
 
         // --- MAIN LIQUID-SILK STREAM ---
-        float cx = streamCenterX(docY);
+        float bend = smoothstep(uPortal.y - .75, uPortal.y, docY);
+        float cx = mix(streamCenterX(docY), uPortal.x, bend);
         float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
-        float dx = (vUv.x - cx + warp) * aspect.x;
-        float dist = abs(dx);
+        float dx = (vUv.x - cx + warp * (1.0 - bend)) * aspect.x;
+        // Narrow the light into the collar as it arrives.
+        float funnel = smoothstep(uPortal.y - .32, uPortal.y, docY);
+        float dist = abs(dx) * (1.0 + 3.0 * funnel * funnel);
 
         float reveal = 1.0 - smoothstep(uHeadDocY - 0.28, uHeadDocY + 0.08, docY);
+
+        // The light ends cleanly at the intake mouth.
+        float beforeMouth = 1.0 - smoothstep(uPortal.y - .012, uPortal.y + .003, docY);
+        float docked = smoothstep(uPortal.y - .45, uPortal.y, uHeadDocY);
+        reveal = mix(reveal, 1.0, docked) * beforeMouth;
 
         float veil = exp(-dist * dist * 18.0);
         float silkRibbon = exp(-dist * dist * 135.0);
@@ -257,11 +267,14 @@ export function FluidBackdrop() {
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
         col += streamCol * reveal * (1.0 - heroSpectrum * .86);
 
-        float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
+        float headBend = smoothstep(uPortal.y - .75, uPortal.y, uHeadDocY);
+        float headX = mix(streamCenterX(uHeadDocY), uPortal.x, headBend)
+          - (0.018 * sin(uHeadDocY * 4.0) + 0.008 * sin(uHeadDocY * 8.0 + t)) * (1.0 - headBend);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
+        headDist = length(headDelta * vec2(1.0 + 2.5 * smoothstep(uPortal.y - .45, uPortal.y, uHeadDocY), 1.0));
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * beforeMouth * (1.0 - heroSpectrum * .92);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
@@ -309,6 +322,7 @@ export function FluidBackdrop() {
 
     const uTime = gl.getUniformLocation(program, 'uTime');
     const uScroll = gl.getUniformLocation(program, 'uScroll');
+    const uPortal = gl.getUniformLocation(program, 'uPortal');
     const uHeadDocY = gl.getUniformLocation(program, 'uHeadDocY');
     const uRes = gl.getUniformLocation(program, 'uRes');
     const uColorA = gl.getUniformLocation(program, 'uColorA');
@@ -347,7 +361,9 @@ export function FluidBackdrop() {
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       centers = Array.from(document.querySelectorAll('main > section'), (section) => {
         const rect = section.getBoundingClientRect();
-        return rect.top + window.scrollY + rect.height / 2;
+        // The pinned contact section is tall; anchor the route to its first screen.
+        const height = section.id === 'contact' ? Math.min(rect.height, viewH) : rect.height;
+        return rect.top + window.scrollY + height / 2;
       });
       worldRoute = window.innerWidth >= 901;
       pxToDocY = createSectionMap(centers, viewH, worldRoute);
@@ -409,9 +425,13 @@ export function FluidBackdrop() {
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
+      const mouth = reducedMotion ? null : portalPoint();
+      const portalX = mouth ? mouth.x / window.innerWidth : 0;
+      const portalDoc = mouth ? pxToDocY(scrollY + mouth.y) : 1000;
+      gl.uniform2f(uPortal, portalX, portalDoc);
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
-        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.22));
+        : Math.max(0.60, Math.min(docFocus + 0.22, mouth ? portalDoc : sectionsCount + 0.2));
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
@@ -452,8 +472,13 @@ export function FluidBackdrop() {
         const eased = blend * blend * (3 - 2 * blend);
         return .73 + (.5 + .30 * Math.cos(Math.max(0, d - 1.45) * Math.PI) - .73) * eased;
       };
-      const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
-        - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
+      const headX = (d: number) => {
+        const k = Math.max(0, Math.min(1, (d - portalDoc + .75) / .75));
+        const bend = k * k * (3 - 2 * k);
+        const warp = .018 * Math.sin(d * 4)
+          + .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09);
+        return (centerX(d) + (portalX - centerX(d)) * bend - warp * (1 - bend)) * window.innerWidth;
+      };
       const head = projectHead(vertices, rows, headDocY, scrollY, viewH, worldRoute);
       const pixelsPerDoc = worldRoute
         ? 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1))
