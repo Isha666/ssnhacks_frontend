@@ -1,7 +1,8 @@
+import { intake, lemniscatePoint, MOUTH, TUBE_RADIUS } from './SignalVoyage';
 import * as T from 'three';
 import { mesh, roundedDisc, type Finishes } from './builders';
 
-function glowTexture(size = 128) {
+export function glowTexture(size = 128) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d')!;
@@ -24,7 +25,7 @@ function glowTexture(size = 128) {
   return texture;
 }
 
-function halo(texture: T.Texture, color: string, scale: number) {
+export function halo(texture: T.Texture, color: string, scale: number) {
   const sprite = new T.Sprite(
     new T.SpriteMaterial({
       map: texture,
@@ -62,17 +63,9 @@ function rimRing(
 }
 
 class Lemniscate extends T.Curve<T.Vector3> {
-  constructor() {
-    super();
-  }
+  constructor() { super(); }
   getPoint(t: number, target = new T.Vector3()) {
-    const a = t * Math.PI * 2;
-    const d = 1 + Math.sin(a) ** 2;
-    return target.set(
-      (2.7 * Math.cos(a)) / d,
-      (2.7 * Math.sin(a) * Math.cos(a)) / d + 1.35,
-      0.55 * Math.sin(a),
-    );
+    return lemniscatePoint(t * Math.PI * 2, target);
   }
 }
 
@@ -116,11 +109,20 @@ export function createSignalBeacon(f: Finishes) {
   root.add(loop);
 
   const lemniscate = new Lemniscate();
-  mesh(
-    new T.TubeGeometry(lemniscate, 140, 0.2, 16, true),
-    silverChrome,
-    loop,
-  );
+  // Glass, so the rocket stays visible while it flies through.
+  const glass = new T.MeshPhysicalMaterial({
+    color: '#c7d2fe', metalness: 0.35, roughness: 0.08, clearcoat: 1,
+    transparent: true, opacity: 0.2, depthWrite: false,
+  });
+  mesh(new T.TubeGeometry(lemniscate, 220, TUBE_RADIUS, 24, true), glass, loop).renderOrder = 3;
+  mesh(new T.TubeGeometry(intake, 48, TUBE_RADIUS * 0.96, 24, false), glass, loop).renderOrder = 3;
+
+  // Docking collar at the mouth: the point where the beam ends.
+  const collar = new T.MeshBasicMaterial({ color: brightIris, toneMapped: false });
+  for (const [radius, tube, drop] of [[0.4, 0.035, 0], [0.34, 0.016, 0.14]]) {
+    mesh(new T.TorusGeometry(radius, tube, 10, 56), collar, loop, MOUTH.x, MOUTH.y - drop, MOUTH.z)
+      .rotation.x = Math.PI / 2;
+  }
 
   const signalMat = new T.ShaderMaterial({
     transparent: true,
@@ -137,9 +139,9 @@ export function createSignalBeacon(f: Finishes) {
     fragmentShader: `varying vec2 vUv;uniform float time,surge;uniform vec3 color;
 void main(){float p=pow(fract(vUv.x*3.-time*.35),14.)*2.2+pow(fract(vUv.x*9.+time*.6),30.);
 float band=smoothstep(.35,.5,vUv.y)*smoothstep(.65,.5,vUv.y);
-gl_FragColor=vec4(color*(.22+p*(1.+surge*2.))*(.35+band),1.);}`,
+gl_FragColor=vec4(color*(.16+p*(.55+surge))*(.25+band),1.);}`,
   });
-  mesh(new T.TubeGeometry(lemniscate, 140, 0.215, 12, true), signalMat, loop);
+  mesh(new T.TubeGeometry(lemniscate, 220, TUBE_RADIUS + 0.012, 24, true), signalMat, loop);
 
   // Antenna and hub
   mesh(
