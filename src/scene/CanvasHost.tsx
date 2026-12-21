@@ -16,14 +16,23 @@ function ContinuousFrames({ active, lowPower }: { active: boolean; lowPower: boo
     let frame = 0;
     let previous = -Infinity;
     const render = (time: number) => {
+      if (document.hidden) return;
       if (time - previous >= (lowPower ? 40 : 32)) {
         previous = time;
         invalidate();
       }
       frame = requestAnimationFrame(render);
     };
-    frame = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(frame);
+    const resume = () => {
+      cancelAnimationFrame(frame);
+      if (!document.hidden) frame = requestAnimationFrame(render);
+    };
+    document.addEventListener('visibilitychange', resume);
+    resume();
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('visibilitychange', resume);
+    };
   }, [active, lowPower, invalidate]);
   return null;
 }

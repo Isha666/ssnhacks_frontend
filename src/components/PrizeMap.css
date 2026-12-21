@@ -69,3 +69,29 @@
  .map-ocean-marks {opacity:.35;}
  .map-stop strong {font-size:1.07rem;}
 }
+@media(min-width:681px) and (max-width:1120px) {
+  .page-main .treasure-layout {grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:1rem;}
+  .treasure-map {min-height:490px;}
+}
+@media(max-width:680px) {
+  .treasure-map {min-height:clamp(395px,58svh,515px);}
+  .treasure-map-heading h2 {font-size:1.85rem;}
+  .map-stop {width:132px;gap:.15rem;}
+  .map-stop strong {font-size:1rem;}
+  .map-stop-description {font-size:.73rem;line-height:1.25;max-width:130px;}
+  .map-cross {font-size:1.6rem;height:23px;}
+  .map-stop-0 {left:16%;top:30%;}
+  .map-stop-1 {left:47%;top:48%;}
+  .map-stop-2 {left:21%;top:70%;}
+  .map-ship {top:18%;width:32%;}
+  .map-island-large {top:52%;width:25%;}
+  .map-coins {display:none;}
+  .map-instruction {bottom:3%;}
+  .page-main .treasure-visual .prize-viewport {height:clamp(110px,19svh,165px);}
+}
+@media(max-width:680px) and (max-height:610px) {
+  .treasure-map {min-height:365px;}
+  .map-stop-description {font-size:.7rem;line-height:1.2;}
+  .map-stop-2 {top:68%;}
+  .page-main .treasure-visual .prize-viewport {height:100px;}
+}

@@ -178,6 +178,11 @@ export function FluidBackdrop() {
           placement = max(placement, middleGap * .50);
           placement = max(placement, .075) * (1.0 - reading * .97);
           quiet = mix(quiet, placement, uDesktopHero);
+          // The centered phone hero uses its edges for vivid silk and a quiet reading area.
+          float phoneEdge = smoothstep(.24,.49,abs(vUv.x-.5));
+          float phoneEnd = max(1.0-smoothstep(.04,.20,travel),smoothstep(.82,.98,travel));
+          float phoneQuiet = max(.12, max(phoneEdge*.85,phoneEnd*.75));
+          quiet = mix(quiet, phoneQuiet*(1.0-reading*.70),phone);
           // A low, moving silk texture keeps the open gap alive between brighter folds.
           col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
                * middleGap * (1.0 - reading) * heroSpectrum;
@@ -326,11 +331,18 @@ export function FluidBackdrop() {
       viewH = Math.max(1, window.innerHeight);
       const title = document.querySelector('#hero h1')?.getBoundingClientRect();
       const content = document.querySelector('#hero .section-content')?.getBoundingClientRect();
+      const heroJourney = document.querySelector('#hero .hero-journey')?.getBoundingClientRect();
+      const heroActions = document.querySelector('#hero .section-actions')?.getBoundingClientRect();
       if (title && content) {
         titleBounds = [title.left - 16, title.top + window.scrollY - 12,
                        title.right + 16, title.bottom + window.scrollY + 12];
-        infoBounds = [content.left - 16, title.bottom + window.scrollY,
-                      content.right + 16, content.bottom + window.scrollY + 16];
+        if (content.width === 0 && heroJourney && heroActions) {
+          infoBounds = [heroJourney.left - 16, heroJourney.top + window.scrollY,
+                        heroActions.right + 16, heroActions.bottom + window.scrollY + 16];
+        } else {
+          infoBounds = [content.left - 16, title.bottom + window.scrollY,
+                        content.right + 16, content.bottom + window.scrollY + 16];
+        }
       }
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       centers = Array.from(document.querySelectorAll('main > section'), (section) => {
@@ -416,7 +428,7 @@ export function FluidBackdrop() {
       const cB = lerp3(p0.b, p1.b, mixT);
       const base = lerp3(p0.base, p1.base, mixT);
 
-      gl.uniform1f(uPhone, window.innerWidth <= 600 ? 1 : 0);
+      gl.uniform1f(uPhone, window.innerWidth <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
       gl.uniform4f(uHeroTitleBounds, titleBounds[0] / window.innerWidth,
         (titleBounds[1] - window.scrollY) / viewH, titleBounds[2] / window.innerWidth,

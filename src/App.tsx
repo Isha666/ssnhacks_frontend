@@ -15,7 +15,6 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
-import { computeTimelineStep } from './motion/timelineScroll';
 import { ViewportProp } from './scene/ViewportProp';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
@@ -75,6 +74,26 @@ function useCountdown(targetIso: string) {
   };
 }
 
+function TimelineCountdown() {
+  const countdown = useCountdown(EVENT_META.eventStartAt);
+  return (
+    <>
+      <div className="countdown-strip" aria-label="Event countdown">
+        <div><strong>{countdown.days}</strong><span>Days</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.hours}</strong><span>Hours</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.minutes}</strong><span>Minutes</span></div>
+        <span className="countdown-sep" aria-hidden="true">:</span>
+        <div><strong>{countdown.seconds}</strong><span>Seconds</span></div>
+      </div>
+      <p className="ist-clock">
+        LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
+      </p>
+    </>
+  );
+}
+
 function TrackIcon({ id }: { id: string }) {
   switch (id) {
     case 'ai-ml':
@@ -126,10 +145,6 @@ export function App() {
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
-  const [timelineManual, setTimelineManual] = useState(false);
-  const timelineManualRef = useRef(false);
-  const timelineSectionRef = useRef<HTMLElement>(null);
-  const timelineStageRef = useRef<HTMLDivElement>(null);
   const [regSubmitted, setRegSubmitted] = useState(false);
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
@@ -267,59 +282,14 @@ export function App() {
     const observer = new ResizeObserver(schedule);
     [grid, details, model, grid.querySelector<HTMLElement>('.milestone-detail')!].forEach((node) => observer.observe(node));
     measure();
-    window.addEventListener('scroll', schedule, { passive: true });
     document.fonts.ready.then(schedule);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener('scroll', schedule);
     };
   }, [activeMilestone]);
 
-  const countdown = useCountdown(EVENT_META.eventStartAt);
-
-  useEffect(() => {
-    const section = timelineSectionRef.current;
-    const stage = timelineStageRef.current;
-    if (!section || !stage) return;
-    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const sectionRect = section.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const { progress, index } = computeTimelineStep({
-        sectionTop: sectionRect.top,
-        sectionHeight: sectionRect.height,
-        stageHeight: stageRect.height,
-        viewportHeight: window.innerHeight,
-        pinTop: 64,
-        count: MILESTONES.length,
-      });
-      stage.style.setProperty('--timeline-scrub', progress.toFixed(4));
-
-      if (timelineManualRef.current || motion.matches) return;
-      setActiveMilestone((prev) => (prev === index ? prev : index));
-    };
-
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    update();
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
-
   const selectMilestone = (next: number | ((current: number) => number)) => {
-    timelineManualRef.current = true;
-    setTimelineManual(true);
     setActiveMilestone(next);
   };
 
@@ -526,8 +496,7 @@ export function App() {
               </h2>
 
               <p className="section-subtitle">
-                Five directions. One impossible build. Explore the tracks, pick
-                your focus, and build a solution that creates real-world impact.
+                Explore five technology tracks and choose your focus.
               </p>
 
               <ViewportProp
@@ -549,14 +518,17 @@ export function App() {
               </div>
             </div>
 
-            <div className="tracks-cards-wrap" role="list">
+            <div className="tracks-cards-wrap" role="group" aria-label="Choose a technology track">
+              <div className="compact-track-details" aria-live="polite">
+                <h3>{TRACKS[selectedTrackIndex].title}</h3>
+                <p>{TRACKS[selectedTrackIndex].description}</p>
+              </div>
               {TRACKS.map((track, idx) => {
                 const isActive = idx === selectedTrackIndex;
                 return (
                   <button
                     key={track.id}
                     type="button"
-                    role="listitem"
                     aria-pressed={isActive}
                     onClick={() => setSelectedTrackIndex(idx)}
                     className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
@@ -581,11 +553,10 @@ export function App() {
         {/* 06 — Timeline: The Time Engine */}
         <section
           id="timeline"
-          ref={timelineSectionRef}
-          className={`section timeline-scroll-section ${timelineManual ? 'is-manual' : ''}`}
+          className="section timeline-scroll-section is-manual"
           aria-labelledby="timeline-title"
         >
-          <div className="timeline-sticky-stage" ref={timelineStageRef}>
+          <div className="timeline-sticky-stage" style={{ '--timeline-scrub': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}>
           <header className="timeline-heading">
             <div className="timeline-title-group">
               <h2 id="timeline-title" className="section-title">Event timeline</h2>
@@ -614,41 +585,10 @@ export function App() {
                 <span>STOP {String(activeMilestone + 1).padStart(2, '0')} / {String(MILESTONES.length).padStart(2, '0')}</span>
                 <strong>{MILESTONES[activeMilestone].label}</strong>
               </div>
-              <div className="countdown-strip" aria-label="Event countdown">
-                <div>
-                  <strong>{countdown.days}</strong>
-                  <span>Days</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.hours}</strong>
-                  <span>Hours</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.minutes}</strong>
-                  <span>Minutes</span>
-                </div>
-                <span className="countdown-sep" aria-hidden="true">
-                  :
-                </span>
-                <div>
-                  <strong>{countdown.seconds}</strong>
-                  <span>Seconds</span>
-                </div>
-              </div>
-              <p className="ist-clock">
-                LOCAL TIME <strong>{countdown.istTime}</strong> · ASIA/KOLKATA
-              </p>
+              <TimelineCountdown />
               </div>
               <p className="milestone-instruction">
-                {timelineManual
-                  ? 'Manual control · tap any milestone or turn the rollers'
-                  : 'Keep scrolling to step 01 → 06 · or tap any milestone'}
+                Select a milestone or turn the rollers
               </p>
             </div>
             <div
@@ -847,21 +787,19 @@ export function App() {
 
               <h2 className="section-title">Transmit your build.</h2>
               <p className="section-subtitle">
-                Sign in, charge the capsule with your build and proof, then send
-                it to the judges. (Frontend preview — nothing is uploaded.)
+                Sign in to submit your build and proof. Preview only.
               </p>
 
               <div className="submit-body-grid">
-                <div className="submit-steps-list" role="list">
+                <div className="submit-steps-list" role="group" aria-label="Submission steps">
                   {SUBMISSION_STEPS.map((step, idx) => {
                     const isLit = idx <= submissionStep;
                     return (
                       <button
                         key={step.id}
                         type="button"
-                        role="listitem"
-                        onClick={() => setSubmissionStep(idx)}
-                        className={`submit-step-btn ${isLit ? 'is-lit' : ''}`}
+                            onClick={() => setSubmissionStep(idx)}
+                        className={`submit-step-btn ${isLit ? 'is-lit' : ''} ${idx === submissionStep ? 'is-current' : ''}`} aria-pressed={idx === submissionStep}
                       >
                         <span className="submit-step-badge">{step.num}</span>
                         <div>
@@ -872,6 +810,7 @@ export function App() {
                     );
                   })}
                 </div>
+                <p className="compact-submit-description">{SUBMISSION_STEPS[submissionStep]?.desc ?? SUBMISSION_STEPS.at(-1)?.desc}</p>
 
                 <AuthGate next="submit">
                 <form
@@ -959,9 +898,7 @@ export function App() {
 
               <h2 className="section-title">Questions, answered.</h2>
               <p className="section-subtitle">
-                Find quick answers about registration, eligibility, team
-                formation, problem statements and everything else about SSN HACKS
-                1.0.
+                Registration, eligibility, teams and event format.
               </p>
 
               <div className="faq-accordion">
