@@ -142,3 +142,34 @@
 /* Keep the page navigation readable above the hanging credential. */
 .pass-topbar {z-index:5;}
 @media(max-width:600px) {.pass-topbar {background:linear-gradient(180deg,#050c16e8,#050c1690,transparent);}}
+
+/* Electric blue glass with luminous rose reflections. */
+.participant-pass {
+  background:
+    radial-gradient(ellipse at 0% 0%,#8fddff91,transparent 45%),
+    radial-gradient(ellipse at 100% 0%,#379aff61,transparent 43%),
+    radial-gradient(ellipse at 97% 100%,#ff69bd92,transparent 48%),
+    radial-gradient(ellipse at 0% 95%,#1c85ff65,transparent 54%),
+    linear-gradient(125deg,#3264a596,#10254bcf 43%,#18386abb 70%,#345b9ca8);
+  border-color:#b2dfffdf;
+  box-shadow:inset 0 0 24px #75b7ff53,inset 1px 1px 2px #e2f6ffdf,inset -1px -1px 2px #ffb2da9c,0 20px 60px #02060e80;
+}
+.pass-lanyard {background:repeating-linear-gradient(0deg,#c0e3ff13 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#e5eeff18 0 1px,transparent 1px 3px),linear-gradient(90deg,#153762,#337ac3 15%,#8dcaff 45%,#3779b9 76%,#183b6b);}
+.pass-card-top b,.participant-pass h1 span {color:#9fe7ff;}
+.pass-accent-rule {background:#ff91cf;box-shadow:0 0 10px #ff78bc60;}
+.participant-pass::after {background:linear-gradient(to bottom,#091d3b 0%,#091d3b 3%,#d3f7ff 4%,#77d8ff 42%,#3399ff 47%,#122d50 48%,#122d5077 99%);}
+.google-signin {background:linear-gradient(105deg,#a3e5ff,#72bfff 75%,#c3c7ff);border-color:#d8f5ff;color:#102841;}
+.google-signin:hover {background:linear-gradient(105deg,#c4f0ff,#a0d8ff);}
+.pass-clasp {background:linear-gradient(170deg,#b5e4ff,#467eaf 25%,#254c7e 48%,#6eace4 80%,#d2eaff);}
+#register .registration-signin {
+  border:0;
+  border-radius:0;
+  background:none;
+  box-shadow:none;
+  padding:clamp(1.25rem,3vw,2.1rem);
+}
+.registration-signin .registration-sheet-fields {padding-block:clamp(1.5rem,3vw,2.5rem);}
+.registration-signin .registration-sheet-fields p {font-size:clamp(.95rem,1.5vw,1.1rem);line-height:1.65;margin:0;color:#e6f6ee;}
+.registration-signin .registration-sheet-fields .registration-preview-details {font-size:.85rem;color:#c4d7d2;}
+.registration-signin .registration-sheet-fields small {margin:0;color:#becdc9;}
+.registration-signin .form-submit-row {margin-top:0;}

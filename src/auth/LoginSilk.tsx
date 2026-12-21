@@ -16,7 +16,7 @@ vec3 silk(float distance, float width, vec3 tint, float phase) {
   float rim = (abs(d)-.78)*5.0;
   float edge = exp(-rim*rim);
   float halo = exp(-d*d*.22);
-  return tint * (body*(.26+.65*sheen) + edge*.36 + halo*.12)
+  return tint * (body*(.30+.76*sheen) + edge*.40 + halo*.13)
        + vec3(.78,.95,1.0)*body*sheen*.12;
 }
 
@@ -33,9 +33,9 @@ void main() {
   float left = .08 + .13*sin(y*7.2+t) + (warp.y-.4)*.17;
   float right = .92 + .16*sin(y*6.5+2.3-t) + (warp.x-.4)*.15;
   float w = .047 + .024*sin(x*12.0+t);
-  vec3 pink = vec3(1.0,.26,.49);
-  vec3 blue = vec3(.13,.58,1.0);
-  vec3 teal = vec3(.05,.88,.87);
+  vec3 pink = vec3(1.0,.25,.63);
+  vec3 blue = vec3(.12,.68,1.0);
+  vec3 teal = vec3(.08,.93,.98);
   vec3 col = vec3(.006,.012,.023);
   col += silk(y-upper,w,mix(pink,teal,x),warp.y*7.0);
   col += silk(y-lower,w*1.6,mix(teal,blue,x),warp.x*9.0);
