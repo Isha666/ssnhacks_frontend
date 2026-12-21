@@ -24,3 +24,8 @@ Chrome on the development laptop, 3.5-second runs at 600, 1800 and 5000 CSS px/s
 
 Before the shared pool, rapid navigation briefly mounted up to eight canvases and produced a 1900ms gap on the normal laptop, and larger gaps on throttled phones. The pooled runs used at most three canvases on laptop and two on phone, including the background. Only the hero prop chunk was requested on initial normal-speed page load, with the other props requested as navigation reaches them. The final pool also resumes construction when scrolling eases after a rapid movement. Cold scene construction can still cause isolated stalls at heavy throttling, which motivates the planned adaptive rendering work.
 
+## Follow-up visual refinement
+
+The teal satin hero wordmark is restored on compact screens. About uses a separate horizontal control row below the rocket on phones, and its sheet finishes unfolding as the section reaches the navbar. Tracks uses a full-width canvas at phone sizes. The timeline now has a sticky scroll runway again. Its six progress intervals update the active milestone and the rollers, while direct selection and the roller button jump to the corresponding interval. Reduced-motion mode retains manual controls and a standard section layout.
+
+Browser checks at 320×568, 360×640, 390×844, 430×932, 768×1024 and 1366×768 observed stops 01–06 in order, a pinned stage, successful direct selection and roller cycling, and release into Registration. All active detail cards stayed inside the viewport. A slightly taller About section on short phones preserves the enlarged rocket and readable manifest. The 390×844 hero buttons end at y=751, the 360×640 buttons at y=576, and the 320×568 buttons at y=528. TypeScript, build and all 31 tests passed.

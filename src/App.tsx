@@ -16,6 +16,7 @@ import {
   TRACKS,
 } from './content/event';
 import { ViewportProp } from './scene/ViewportProp';
+import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
 
@@ -145,6 +146,8 @@ export function App() {
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
+  const timelineSectionRef = useRef<HTMLElement>(null);
+  const timelineStageRef = useRef<HTMLDivElement>(null);
   const [regSubmitted, setRegSubmitted] = useState(false);
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
@@ -264,7 +267,14 @@ export function App() {
       const rightLane = host.width - 4;
       const right = panel.right - host.left;
       const panelMid = py + panel.height * .5;
-      const d = stacked
+      const phone = window.innerWidth <= 680;
+      const buttonTop = details.closest('button')!.getBoundingClientRect().top - host.top;
+      const dotX = selected.left + selected.width / 2 - host.left;
+      const dotY = selected.top - host.top;
+      const laneY = buttonTop - 3;
+      const d = phone
+        ? `M ${dotX} ${dotY} V ${laneY} H 4 V ${modelY} H ${inputX}`
+        : stacked
         ? `M ${sx} ${sy} H 16 Q 4 ${sy} 4 ${sy + 12} V ${modelY - 12} Q 4 ${modelY} 16 ${modelY} H ${inputX}`
         : `M ${sx} ${sy} V ${crest + 10} Q ${sx} ${crest} ${sx + 10} ${crest} H ${leftLane - 10} Q ${leftLane} ${crest} ${leftLane} ${crest - 10} V ${modelY + 10} Q ${leftLane} ${modelY} ${leftLane + 10} ${modelY} H ${inputX}`;
       const detailPath = stacked
@@ -289,8 +299,61 @@ export function App() {
     };
   }, [activeMilestone]);
 
+  useEffect(() => {
+    const section = timelineSectionRef.current;
+    const stage = timelineStageRef.current;
+    if (!section || !stage) return;
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let sectionTop = 0, sectionHeight = 0, stageHeight = 0, pinTop = 64;
+    const update = () => {
+      frame = 0;
+      if (motion.matches || stageHeight > window.innerHeight - pinTop + 40) return;
+      const { index } = computeTimelineStep({
+        sectionTop: sectionTop - window.scrollY, sectionHeight, stageHeight,
+        viewportHeight: window.innerHeight, pinTop, count: MILESTONES.length,
+      });
+      setActiveMilestone(previous => previous === index ? previous : index);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      sectionTop = rect.top + window.scrollY;
+      sectionHeight = rect.height;
+      stageHeight = stage.offsetHeight;
+      pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+      schedule();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(section);
+    observer.observe(stage);
+    observer.observe(document.documentElement);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', measure);
+    motion.addEventListener('change', measure);
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', measure);
+      motion.removeEventListener('change', measure);
+    };
+  }, []);
+
   const selectMilestone = (next: number | ((current: number) => number)) => {
-    setActiveMilestone(next);
+    const index = typeof next === 'function' ? next(activeMilestone) : next;
+    setActiveMilestone(index);
+    const section = timelineSectionRef.current;
+    const stage = timelineStageRef.current;
+    if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+    if (stage.offsetHeight > window.innerHeight - pinTop + 40) return;
+    const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
+    const position = (index + .5) / MILESTONES.length;
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
   };
 
 
@@ -490,7 +553,7 @@ export function App() {
               </div>
 
               <h2 className="section-title">
-                Find your
+                Find your{' '}
                 <br />
                 next frontier.
               </h2>
@@ -553,10 +616,11 @@ export function App() {
         {/* 06 — Timeline: The Time Engine */}
         <section
           id="timeline"
-          className="section timeline-scroll-section is-manual"
+          ref={timelineSectionRef}
+          className="section timeline-scroll-section"
           aria-labelledby="timeline-title"
         >
-          <div className="timeline-sticky-stage" style={{ '--timeline-scrub': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}>
+          <div className="timeline-sticky-stage" ref={timelineStageRef} style={{ '--timeline-scrub': activeMilestone / (MILESTONES.length - 1) } as CSSProperties}>
           <header className="timeline-heading">
             <div className="timeline-title-group">
               <h2 id="timeline-title" className="section-title">Event timeline</h2>
@@ -588,7 +652,7 @@ export function App() {
               <TimelineCountdown />
               </div>
               <p className="milestone-instruction">
-                Select a milestone or turn the rollers
+                Scroll or tap a milestone to explore.
               </p>
             </div>
             <div
@@ -630,7 +694,7 @@ export function App() {
                       >
                         <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                         <span className="milestone-name">{m.label}</span>
-                        <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Explore ↗'}</span>
+                        <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Select ↗'}</span>
                       </button>
                     </li>
                   );
