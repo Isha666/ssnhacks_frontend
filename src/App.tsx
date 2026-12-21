@@ -1058,7 +1058,7 @@ export function App() {
               </div>
             </div>
 
-            <div className="section-visual">
+            <div className="section-visual signal-track">
               <ViewportProp
                 cameraPosition={[0, 0.2, 5.8]}
                 fov={36}
