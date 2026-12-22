@@ -116,7 +116,7 @@ function registerSlot(element: HTMLElement, mount: Slot['mount'], prepare?: Slot
         if (slot) slot.entry = entry;
       }
       updatePool();
-    }, { rootMargin: '800px 0px', threshold: [0, .08, .25, .6, 1] });
+    }, { rootMargin: '360px 0px', threshold: [0, .08, .25, .6, 1] });
     lastScroll = window.scrollY;
     lastScrollTime = performance.now();
     window.addEventListener('scroll', watchScroll, { passive: true });

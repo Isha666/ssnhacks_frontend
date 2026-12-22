@@ -59,7 +59,7 @@ export function SceneRealism() {
     const f = frame.current;
     // Props attach their parts in effects (some lazily), so re-scan for new
     // lights/materials for the first few seconds, then rarely.
-    if (f === 1 || f === 60) {
+    if (f === 2 || f === 60) {
       rebuildEnvIfLightsChanged();
       applyRealism(scene);
     }
