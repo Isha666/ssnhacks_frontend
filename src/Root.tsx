@@ -1,7 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthProvider';
 import './auth/participant.css';
-const Website = lazy(() => import('./App'));
+const Website = lazy(() => {
+  if (!location.hash || location.hash === '#hero') {
+    void import('./scene/CanvasHost').catch(() => {});
+    void import('./scene/HeroProp').catch(() => {});
+  }
+  return import('./App');
+});
 const Login = lazy(() => import('./auth/LoginPage'));
 export default function Root() {
   const [login, setLogin] = useState(() => location.hash === '#login');
