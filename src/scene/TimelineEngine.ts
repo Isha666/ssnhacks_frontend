@@ -63,15 +63,15 @@ function rollerTexture(
     ctx.translate(x + width / 2, canvas.height / 2);
     ctx.rotate(Math.PI / 2);
     ctx.fillStyle = '#120d1c';
-    const fontSize = value === 'JAN 2027' ? 76 : value.length > 5 ? 65 : 100;
-    ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+    const fontSize = value === 'JAN 2027' ? 94 : value.length > 5 ? 86 : 126;
+    ctx.font = `900 ${fontSize}px Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (value === 'JAN 2027') {
-      ctx.fillText('JAN', 0, -40, canvas.height - 40);
-      ctx.fillText('2027', 0, 40, canvas.height - 40);
+      ctx.fillText('JAN', 0, -53, canvas.height - 24);
+      ctx.fillText('2027', 0, 53, canvas.height - 24);
     } else {
-      ctx.fillText(value, 0, 0, canvas.height - 40);
+      ctx.fillText(value, 0, 0, canvas.height - 24);
     }
     ctx.restore();
   });
