@@ -598,3 +598,22 @@
   .page-main .timeline-grid .milestones-rail > li:nth-child(n) {transform:translate(-50%,-15px);}
   .page-main .timeline-machine .timeline-viewport {height:82px;}
 }
+
+
+/* Reserve the finished wordmark while its local font loads, then type in place. */
+#hero .hero-title-stacked {text-shadow:none;}
+#hero .hero-title-stacked:not(.hero-font-ready) {visibility:hidden;}
+#hero .hero-title-word .hero-typed-letter {display:inline-block;background:inherit;background-clip:text;-webkit-background-clip:text;}
+#hero .hero-title-stacked .hero-typed-letter {animation:none;opacity:0;}
+#hero .hero-font-ready .hero-typed-letter {animation:hero-type-letter .01s steps(1,end) both;animation-delay:calc(.09s * var(--letter));}
+@keyframes hero-type-letter {to {opacity:1;}}
+@media(max-width:900px) {
+  #hero .hero-title-word,#hero .hero-title-stacked .hero-letter {
+    background:linear-gradient(180deg,#f2fffc 8%,#c5fff1 39%,#70f2d5 78%,#4ddcbe 100%);
+    background-clip:text;-webkit-background-clip:text;
+    filter:drop-shadow(0 1px 3px #073a32);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #hero .hero-font-ready .hero-typed-letter {animation:none;opacity:1;}
+}
