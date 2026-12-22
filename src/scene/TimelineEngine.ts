@@ -63,15 +63,15 @@ function rollerTexture(
     ctx.translate(x + width / 2, canvas.height / 2);
     ctx.rotate(Math.PI / 2);
     ctx.fillStyle = '#120d1c';
-    const fontSize = value === 'JAN 2027' ? 76 : value.length > 5 ? 65 : 100;
-    ctx.font = `700 ${fontSize}px Arial, sans-serif`;
+    const fontSize = value === 'JAN 2027' ? 94 : value.length > 5 ? 86 : 126;
+    ctx.font = `900 ${fontSize}px Arial, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     if (value === 'JAN 2027') {
-      ctx.fillText('JAN', 0, -40, canvas.height - 40);
-      ctx.fillText('2027', 0, 40, canvas.height - 40);
+      ctx.fillText('JAN', 0, -53, canvas.height - 24);
+      ctx.fillText('2027', 0, 53, canvas.height - 24);
     } else {
-      ctx.fillText(value, 0, 0, canvas.height - 40);
+      ctx.fillText(value, 0, 0, canvas.height - 24);
     }
     ctx.restore();
   });
@@ -294,16 +294,9 @@ export function createTimelineEngine(
     const geometry = new T.CylinderGeometry(1.48, 1.48, 2.02, 48, 1, false);
     geometry.rotateZ(Math.PI / 2);
     const drumTex = rollerTexture(milestones, i);
-    const material = new T.MeshPhysicalMaterial({
-      map: drumTex,
-      emissiveMap: drumTex,
-      emissive: new T.Color('#ffffff'),
-      emissiveIntensity: 0.3,
-      metalness: 0.2,
-      roughness: 0.34,
-      clearcoat: 0.25,
-      clearcoatRoughness: 0.18,
-    });
+    // Printed inserts use their baked satin gradient so specular highlights
+    // cannot wash out the black lettering. The surrounding rings stay metallic.
+    const material = new T.MeshBasicMaterial({ map: drumTex, toneMapped: false });
     mesh(geometry, material, group);
     for (const side of [-1, 1]) {
       const ring = mesh(

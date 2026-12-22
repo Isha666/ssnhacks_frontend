@@ -8,6 +8,8 @@ interface ViewportPropProps {
   fov?: number;
   className?: string;
   label: string;
+  preload?: () => Promise<unknown>;
+  detailDpr?: number;
 }
 
 interface Slot {
@@ -15,6 +17,8 @@ interface Slot {
   entry?: IntersectionObserverEntry;
   mounted: boolean;
   timer: number;
+  prepare?: () => Promise<unknown>;
+  prepared: boolean;
 }
 
 const slots = new Map<HTMLElement, Slot>();
@@ -32,7 +36,7 @@ function watchScroll() {
   lastScrollTime = now;
   // Suppress scene construction during very fast navigation. Resume as soon as
   // scrolling settles; already mounted visible models keep their animations.
-  const rapid = distance / elapsed > (window.innerWidth <= 680 ? 1.8 : 2.8);
+  const rapid = distance / elapsed > (window.innerWidth <= 680 ? 1.6 : 2.8);
   if (rapid) {
     fastScroll = true;
     for (const slot of slots.values()) {
@@ -58,16 +62,31 @@ function watchScroll() {
  */
 function updatePool() {
   const height = window.innerHeight;
-  const capacity = window.innerWidth <= 680 ? 1 : 2;
+  const phone = window.innerWidth <= 680;
   const candidates = [...slots.values()].filter(slot => slot.entry?.isIntersecting);
-  const score = (slot: Slot) => {
+  // Read layout once per candidate on observer notifications, never every frame.
+  const ranked = candidates.map(slot => {
     const rect = slot.entry!.target.getBoundingClientRect();
     const visible = Math.max(0, Math.min(height, rect.bottom) - Math.max(0, rect.top));
-    return visible > 0 ? 10000 + visible : -Math.abs((rect.top + rect.bottom) / 2 - height / 2);
-  };
-  // Read layout once per candidate on observer notifications, never every frame.
-  const selected = new Set(candidates.map(slot => ({ slot, score: score(slot) }))
-    .sort((a, b) => b.score - a.score).slice(0, capacity).map(item => item.slot));
+    const distance = Math.max(0, rect.top - height, -rect.bottom);
+    // Give every still-visible mounted model priority over incoming models.
+    const score = visible > 0 ? 10000 + (slot.mounted ? 10000 : 0) + visible : -distance;
+    return { slot, score, visible, distance };
+  }).sort((a, b) => b.score - a.score);
+  const available = ranked.filter(item => item.visible > 0 || item.distance <= (phone ? 260 : 360));
+  // Use the second phone slot only for a genuine handoff while a prop is visible.
+  const capacity = phone && !available.some(item => item.visible > 0) ? 1 : 2;
+  const selected = new Set(available.slice(0, capacity).map(item => item.slot));
+
+  // Download the upcoming module before geometry construction is permitted.
+  // Dynamic imports are cached and shared with the existing React.lazy loader.
+  for (const item of ranked.slice(0, 2)) {
+    const slot = item.slot;
+    if (!slot.prepared && slot.prepare) {
+      slot.prepared = true;
+      void slot.prepare().catch(() => { slot.prepared = false; });
+    }
+  }
 
   for (const slot of slots.values()) {
     if (!selected.has(slot)) {
@@ -86,11 +105,11 @@ function updatePool() {
       slot.timer = 0;
       slot.mounted = true;
       slot.mount(true);
-    }, 120);
+    }, 55);
   }
 }
 
-function registerSlot(element: HTMLElement, mount: Slot['mount']) {
+function registerSlot(element: HTMLElement, mount: Slot['mount'], prepare?: Slot['prepare']) {
   if (!observer) {
     observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
@@ -98,13 +117,13 @@ function registerSlot(element: HTMLElement, mount: Slot['mount']) {
         if (slot) slot.entry = entry;
       }
       updatePool();
-    }, { rootMargin: '160px 0px', threshold: [0, .25, .6, 1] });
+    }, { rootMargin: '360px 0px', threshold: [0, .08, .25, .6, 1] });
     lastScroll = window.scrollY;
     lastScrollTime = performance.now();
     window.addEventListener('scroll', watchScroll, { passive: true });
     window.addEventListener('resize', updatePool);
   }
-  const slot: Slot = { mount, mounted: false, timer: 0 };
+  const slot: Slot = { mount, mounted: false, timer: 0, prepare, prepared: false };
   slots.set(element, slot);
   observer.observe(element);
   return () => {
@@ -129,6 +148,8 @@ export function ViewportProp({
   fov = 36,
   className = '',
   label,
+  preload,
+  detailDpr,
 }: ViewportPropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
@@ -137,7 +158,7 @@ export function ViewportProp({
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    const unregister = registerSlot(el, setShouldMount);
+    const unregister = registerSlot(el, setShouldMount, preload);
     const activeObserver = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.01 },
@@ -163,6 +184,7 @@ export function ViewportProp({
             cameraPosition={cameraPosition}
             fov={fov}
             inView={inView}
+            detailDpr={detailDpr}
           >
             {children}
           </LazyCanvasHost>

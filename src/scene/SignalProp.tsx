@@ -13,7 +13,7 @@ export function SignalProp() {
   const beacon = useMemo(() => {
     const f = materials();
     const built = createSignalBeacon(f);
-    built.root.scale.setScalar(0.5);
+    built.root.scale.setScalar(0.45);
     return built;
   }, []);
 

@@ -1,4 +1,4 @@
-/** Section anchors share slope AND curvature on the desktop route. */
+/** Section anchors share slope AND curvature on the document route. */
 export function createSectionMap(centers: number[], viewHeight: number, smoothCurvature = true) {
   const rates = centers.slice(1).map((v, i) => 1 / Math.max(1, v - centers[i]));
   const slopes = centers.map((_, i) => {

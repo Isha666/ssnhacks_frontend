@@ -64,8 +64,8 @@ export function FluidBackdrop() {
     });
     if (!gl) return;
 
-    let worldRoute = window.innerWidth >= 901;
-    let rows = window.innerWidth <= 600 ? 128 : 64;
+    const meshStep = 16;
+    let rows = 1;
     let vertices = new Float32Array((rows + 1) * 8);
     const vsSource = `
       attribute vec2 aPos;
@@ -73,12 +73,11 @@ export function FluidBackdrop() {
       attribute float aPageY;
       uniform float uPageScroll;
       uniform float uViewHeight;
-      uniform float uWorldRoute;
       varying float vDocY;
       varying vec2 vUv;
       void main() {
         vDocY = aDocY;
-        float screenY = mix(aPos.y, 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight, uWorldRoute);
+        float screenY = 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight;
         vec2 screen = vec2(aPos.x, screenY);
         vUv = screen * 0.5 + 0.5;
         gl_Position = vec4(screen, 0.0, 1.0);
@@ -129,21 +128,32 @@ export function FluidBackdrop() {
         bgUv = mix(bgUv, phoneUv, phone);
 
         float t = uTime * 0.09;
+        float f;
+        float bgSilk = 0.0;
+        float bgCloud = 0.0;
+        vec3 col = uBase;
+        if (phone > .5) {
+          // One low-frequency gradient outside the hero keeps the beam prominent.
+          f = .5 + .22 * sin(docY * 2.4 + vUv.x * 4.0 + t);
+          float ambient = .5 + .5 * cos(vUv.x * 3.14159 - docY * 1.6);
+          col += uColorA * ambient * .055;
+        } else {
         vec2 q = vec2(
           fbm(bgUv + vec2(0.0, t)),
           fbm(bgUv + vec2(5.2, 1.3 - t * 0.8))
         );
         vec2 r = vec2(noise(bgUv + 2.5 * q + vec2(1.7, 9.2) + 0.14 * t), q.y);
-        float f = fbm(bgUv + 1.9 * r);
+        f = fbm(bgUv + 1.9 * r);
 
         float bgRidge = 1.0 - abs(sin((f * 3.2 + r.x * 1.4) * 3.14159));
-        float bgSilk = pow(max(0.0001, clamp(bgRidge, 0.0, 1.0)), 1.8);
-        float bgCloud = smoothstep(0.25, 0.9, f);
+        bgSilk = pow(max(0.0001, clamp(bgRidge, 0.0, 1.0)), 1.8);
+        bgCloud = smoothstep(0.25, 0.9, f);
 
-        vec3 col = uBase;
         col = mix(col, uColorA * 0.25, bgCloud * 0.40);
         col += uColorA * bgSilk * 0.095;
         col += uColorB * pow(max(0.0001, bgSilk), 2.0) * 0.08;
+
+        }
 
         // Six distinct light trajectories converge into the purple continuation.
         float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
@@ -151,7 +161,7 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
-          float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.78,1.,travel), phone);
+          float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.64,1.,travel), phone);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
           float topLight = 1.0 - smoothstep(.05, .28, travel);
           float bottomLight = smoothstep(.78, 1., travel);
@@ -181,8 +191,12 @@ export function FluidBackdrop() {
           // The centered phone hero uses its edges for vivid silk and a quiet reading area.
           float phoneEdge = smoothstep(.24,.49,abs(vUv.x-.5));
           float phoneEnd = max(1.0-smoothstep(.04,.20,travel),smoothstep(.82,.98,travel));
-          float phoneQuiet = max(.12, max(phoneEdge*.85,phoneEnd*.75));
-          quiet = mix(quiet, phoneQuiet*(1.0-reading*.70),phone);
+          float phoneQuiet = max(.20, max(phoneEdge*.86,phoneEnd*.85));
+          // Feather the reading area radially so it blends into the live silk.
+          float centerOffset = (vUv.x-.5)*3.7;
+          float centerRead = exp(-centerOffset*centerOffset);
+          float contentY = smoothstep(.08,.23,travel)*(1.0-smoothstep(.72,.93,travel));
+          quiet = mix(quiet, phoneQuiet*(1.0-centerRead*contentY*.48),phone);
           // A low, moving silk texture keeps the open gap alive between brighter folds.
           col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
                * middleGap * (1.0 - reading) * heroSpectrum;
@@ -190,7 +204,7 @@ export function FluidBackdrop() {
                * modelSurround * uDesktopHero * (1.0 - reading) * heroSpectrum;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
-          vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
+          vec2 phoneField = vec2(vUv.x*.95, travel*1.12 + .13*sin(vUv.x*4.1+travel*5.0));
           field = mix(field, phoneField, phone);
           // The phone folds gather back onto the same screen-space beam.
 
@@ -198,7 +212,7 @@ export function FluidBackdrop() {
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
           vec2 lower = field - vec2(.27, .64);
-          float twist = folds * mix(1., .48, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
+          float twist = folds * mix(1., .86, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
                                - 3.2 * exp(-dot(lower, lower) * 17.0));
           vec2 pivot = mix(vec2(.27, .64), vec2(.71, .26), smoothstep(.25, .75, field.x));
           field = pivot + mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * (field - pivot);
@@ -219,12 +233,8 @@ export function FluidBackdrop() {
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float sampleX = mix(field.x, vUv.x, phone * smoothstep(.78,1.,travel));
+            float sampleX = mix(field.x, vUv.x, phone * convergence);
             float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
-            float phoneWave = vUv.x * .45 + travel * 9.0
-                            + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t * 2.8) + lane * .72 - uTime * .18;
-            float phoneDistance = abs(sin(phoneWave)) * .28;
-            d = mix(d, phoneDistance, phone * (1.0 - convergence));
             float width = (.021 + .011*sin(field.y*9.+lane)) * (1.0 + middleGap * .22);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
@@ -233,7 +243,7 @@ export function FluidBackdrop() {
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
             vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-            col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum;
+            col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum*mix(1.0,1.0-convergence*.96,phone);
           }
         }
 
@@ -255,13 +265,14 @@ export function FluidBackdrop() {
                        + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-        col += streamCol * reveal * (1.0 - heroSpectrum * .86);
+        float phoneStream = smoothstep(.68,1.04,docY);
+        col += streamCol * reveal * mix(1.0 - heroSpectrum * .86, phoneStream, phone);
 
         float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * mix(1.0 - heroSpectrum * .92, phoneStream, phone);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
@@ -305,7 +316,6 @@ export function FluidBackdrop() {
     gl.vertexAttribPointer(pageLoc, 1, gl.FLOAT, false, 16, 12);
     const uPageScroll = gl.getUniformLocation(program, 'uPageScroll');
     const uViewHeight = gl.getUniformLocation(program, 'uViewHeight');
-    const uWorldRoute = gl.getUniformLocation(program, 'uWorldRoute');
 
     const uTime = gl.getUniformLocation(program, 'uTime');
     const uScroll = gl.getUniformLocation(program, 'uScroll');
@@ -322,7 +332,7 @@ export function FluidBackdrop() {
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
-    let pxToDocY = createSectionMap([], viewH, worldRoute);
+    let pxToDocY = createSectionMap([], viewH);
     let geometryDirty = true;
     let titleBounds = [0, 0, 0, 0];
     let infoBounds = [0, 0, 0, 0];
@@ -349,14 +359,8 @@ export function FluidBackdrop() {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      worldRoute = window.innerWidth >= 901;
-      pxToDocY = createSectionMap(centers, viewH, worldRoute);
-      if (worldRoute) {
-        ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH));
-      } else {
-        rows = window.innerWidth <= 600 ? 128 : 64;
-        vertices = new Float32Array((rows + 1) * 8);
-      }
+      pxToDocY = createSectionMap(centers, viewH);
+      ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
     };
 
@@ -381,7 +385,7 @@ export function FluidBackdrop() {
     const start = performance.now();
     let lastScrollY = -1;
     let lastDraw = -Infinity;
-    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
+    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
 
     const render = (now: number) => {
       if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
@@ -390,22 +394,13 @@ export function FluidBackdrop() {
       }
       lastDraw = now;
       const scrollY = window.scrollY;
-      if (geometryDirty || (!worldRoute && scrollY !== lastScrollY)) {
-        if (!worldRoute) {
-          for (let row = 0; row <= rows; row++) {
-            const fraction = row / rows;
-            const y = 1 - 2 * fraction;
-            const docY = pxToDocY(scrollY + viewH * fraction);
-            vertices.set([-1, y, docY, 0, 1, y, docY, 0], row * 8);
-          }
-        }
+      if (geometryDirty) {
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         geometryDirty = false;
       }
       lastScrollY = scrollY;
       gl.uniform1f(uPageScroll, scrollY);
       gl.uniform1f(uViewHeight, viewH);
-      gl.uniform1f(uWorldRoute, worldRoute ? 1 : 0);
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
@@ -444,7 +439,11 @@ export function FluidBackdrop() {
       gl.uniform3f(uColorB, cB[0], cB[1], cB[2]);
       gl.uniform3f(uBase, base[0], base[1], base[2]);
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (rows + 1) * 2);
+      // Draw only the visible slice of the fixed document mesh. Scrolling never
+      // resamples or uploads geometry, so a strand cannot shift at section joins.
+      const firstRow = Math.max(0, Math.floor(scrollY / meshStep));
+      const lastRow = Math.min(rows, Math.ceil((scrollY + viewH) / meshStep));
+      gl.drawArrays(gl.TRIANGLE_STRIP, firstRow * 2, (lastRow - firstRow + 1) * 2);
 
       // Match the fragment shader's head position and the mesh's interpolated Y.
       const centerX = (d: number) => {
@@ -454,10 +453,8 @@ export function FluidBackdrop() {
       };
       const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
         - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
-      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, worldRoute);
-      const pixelsPerDoc = worldRoute
-        ? 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1))
-        : head.pixelsPerDoc;
+      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, true);
+      const pixelsPerDoc = 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1));
       publishBeam({ x: headX(headDocY), y: head.y,
         angle: Math.atan2(pixelsPerDoc * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
         scrollY, reducedMotion });

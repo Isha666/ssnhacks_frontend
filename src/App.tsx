@@ -143,6 +143,12 @@ function TrackIcon({ id }: { id: string }) {
 
 export function App() {
   const { user, signOut } = useAuth();
+  const [heroFontReady, setHeroFontReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void document.fonts.load('800 1em "Hero Syne"').then(() => { if (active) setHeroFontReady(true); }, () => { if (active) setHeroFontReady(true); });
+    return () => { active = false; };
+  }, []);
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
@@ -268,10 +274,9 @@ export function App() {
       const right = panel.right - host.left;
       const panelMid = py + panel.height * .5;
       const phone = window.innerWidth <= 680;
-      const buttonTop = details.closest('button')!.getBoundingClientRect().top - host.top;
       const dotX = selected.left + selected.width / 2 - host.left;
       const dotY = selected.top - host.top;
-      const laneY = buttonTop - 3;
+      const laneY = dial.top - host.top - 4;
       const d = phone
         ? `M ${dotX} ${dotY} V ${laneY} H 4 V ${modelY} H ${inputX}`
         : stacked
@@ -308,7 +313,7 @@ export function App() {
     let sectionTop = 0, sectionHeight = 0, stageHeight = 0, pinTop = 64;
     const update = () => {
       frame = 0;
-      if (motion.matches || stageHeight > window.innerHeight - pinTop + 40) return;
+      if (motion.matches) return;
       const { index } = computeTimelineStep({
         sectionTop: sectionTop - window.scrollY, sectionHeight, stageHeight,
         viewportHeight: window.innerHeight, pinTop, count: MILESTONES.length,
@@ -350,7 +355,6 @@ export function App() {
     const stage = timelineStageRef.current;
     if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
-    if (stage.offsetHeight > window.innerHeight - pinTop + 40) return;
     const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
     const position = (index + .5) / MILESTONES.length;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
@@ -395,15 +399,13 @@ export function App() {
         <section id="hero" className="section section-hero">
           <div className="section-grid hero-grid">
             <div className="section-content">
-              <h1 className="hero-title hero-title-kinetic hero-title-stacked" aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
+              <h1 className={`hero-title hero-title-kinetic hero-title-stacked ${heroFontReady ? 'hero-font-ready' : ''}`} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
                 <span className="hero-title-top" aria-hidden="true">
                   <span className="hero-title-word">SSN</span>
                   <span className="hero-event-version">{EVENT_META.version}</span>
                 </span>
                 <span className="hero-title-main" aria-hidden="true">
-                  {Array.from('HACKS').map((letter, index) => (
-                    <span className="hero-letter" key={index} style={{ '--letter': index } as CSSProperties}>{letter}</span>
-                  ))}
+                  <span className="hero-letter hero-hacks-word">HACKS</span>
                 </span>
               </h1>
 
@@ -418,6 +420,7 @@ export function App() {
                     <path className="journey-track" d="M 4 46 C 80 60 140 0 230 24" />
                     <path className="journey-light" pathLength="1" d="M 4 46 C 80 60 140 0 230 24" />
                     <path className="journey-arrow" d="m 220 14 12 10-15 5" />
+                    <path className="journey-arrow-phone" d="m 201 5 31 19-36 17" />
                   </svg>
                   <div className="hero-journey-stage">
                     <span className="hero-journey-tag">At SSN</span>
@@ -444,7 +447,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" label="Chandelier and glass city woven into shape by a trail of light">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light">
                 <HeroProp />
               </ViewportProp>
             </div>
@@ -535,7 +538,7 @@ export function App() {
             <ViewportProp
               cameraPosition={[0, 0.12, 5.75]}
               fov={36}
-              className="prize-viewport"
+              className="prize-viewport" preload={() => import('./scene/PrizeProp')}
               label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
             >
               <PrizeProp />
@@ -565,7 +568,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.15, 5.8]}
                 fov={38}
-                className="tracks-viewport"
+                className="tracks-viewport" preload={() => import('./scene/TracksProp')}
                 label="3D five-capsule laboratory gallery"
               >
                 <TracksProp activeIndex={selectedTrackIndex} />
@@ -677,6 +680,15 @@ export function App() {
                   return <line key={i} x1={x - (i % 5 === 0 ? 23 : 12)} x2={x - 3} y1={y} y2={y} />;
                 })}
               </svg>
+              <svg className="dial-phone-arc" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 50 52 Q 300 -12 550 52" />
+                {Array.from({ length: 41 }, (_, index) => {
+                  const t = index / 40;
+                  const x = 50 + 500 * t;
+                  const y = 52 - 128 * t * (1 - t);
+                  return <line key={index} x1={x} x2={x} y1={y} y2={y - (index % 5 === 0 ? 8 : 4)} />;
+                })}
+              </svg>
               <ul
                 className="milestones-rail"
                 aria-label="Event milestones"
@@ -684,16 +696,18 @@ export function App() {
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
-                    <li key={m.id} style={{ '--narrow-x': `${15 + 46.6667 * (idx / 5) * (1 - idx / 5)}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
+                    <li key={m.id} style={{ '--phone-x': `${(idx + .5) / 6 * 100}%`, '--phone-y': `${52 - 128 * (idx / 5) * (1 - idx / 5)}px`, '--narrow-x': `${15 + 46.6667 * (idx / 5) * (1 - idx / 5)}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
                       <button
                         type="button"
                         aria-pressed={isActive}
                         aria-controls="milestone-details"
+                        aria-label={m.label}
                         onClick={() => selectMilestone(idx)}
                         className={`milestone-btn ${isActive ? 'is-active' : ''}`}
                       >
                         <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                         <span className="milestone-name">{m.label}</span>
+                        <span className="milestone-phone-label" aria-hidden="true">{['PPT', 'Finalists', 'Start', 'Submit', 'Judging', 'Closing'][idx]}</span>
                         <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Select ↗'}</span>
                       </button>
                     </li>
@@ -728,7 +742,8 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.15, 4.6]}
                 fov={36}
-                className="timeline-viewport"
+                detailDpr={Math.min(window.devicePixelRatio || 1, 1.5)}
+                className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
               >
                 <TimelineProp activeMilestone={activeMilestone} />
@@ -749,7 +764,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.25, 4.8]}
                 fov={36}
-                className="register-viewport"
+                className="register-viewport" preload={() => import('./scene/RegistrationProp')}
                 label="3D emerald ink reservoir and receipt printer"
               >
                 <RegistrationProp printed={regSubmitted} printSequence={printSequence} />
@@ -931,7 +946,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.1, 5.05]}
                 fov={36}
-                className="submit-viewport"
+                className="submit-viewport" preload={() => import('./scene/UplinkProp')}
                 label="3D blue uplink forge capsule with orbital gyroscope rings"
               >
                 <UplinkProp step={submissionStep} />
@@ -947,7 +962,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.1, 4.85]}
                 fov={36}
-                className="oracle-viewport"
+                className="oracle-viewport" preload={() => import('./scene/OracleProp')}
                 label="3D metallic silver armillary oracle crystal"
               >
                 <OracleProp activeFaq={openFaq} />
@@ -1062,7 +1077,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.2, 5.8]}
                 fov={36}
-                className="signal-viewport"
+                className="signal-viewport" preload={() => import('./scene/SignalProp')}
                 label="3D electric blue infinity signal beacon"
               >
                 <SignalProp />
