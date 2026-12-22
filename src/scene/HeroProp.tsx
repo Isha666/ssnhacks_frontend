@@ -7,7 +7,7 @@ import { weaveEntrance } from './HeroWeave';
 
 export function HeroProp() {
   const startedAt = useRef<number | null>(null);
-  const duration = window.innerWidth <= 680 ? 700 : 1050;
+  const duration = 1050;
   const reduced = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches, []);
   const scene = useMemo(() => {
     const engine = createAboutEngine(materials());
