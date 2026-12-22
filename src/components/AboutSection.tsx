@@ -147,9 +147,7 @@ export function AboutSection() {
       const enterTl = gsap.timeline({
         scrollTrigger: {
           trigger: frame,
-          start: () => window.innerWidth <= 680
-            ? 'top 90%'
-            : 'top 90%',
+          start: 'top 90%',
           end: () => window.innerWidth <= 680
             ? `top ${Math.max(76, Math.min(window.innerHeight * .35, window.innerHeight - frame.offsetHeight - 12))}px`
             : `+=${Math.max(window.innerHeight * 0.95, frame.offsetHeight * 0.9)}`,
