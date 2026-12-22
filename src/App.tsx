@@ -313,7 +313,7 @@ export function App() {
     let sectionTop = 0, sectionHeight = 0, stageHeight = 0, pinTop = 64;
     const update = () => {
       frame = 0;
-      if (motion.matches || stageHeight > window.innerHeight - pinTop + 40) return;
+      if (motion.matches) return;
       const { index } = computeTimelineStep({
         sectionTop: sectionTop - window.scrollY, sectionHeight, stageHeight,
         viewportHeight: window.innerHeight, pinTop, count: MILESTONES.length,
@@ -355,7 +355,6 @@ export function App() {
     const stage = timelineStageRef.current;
     if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
-    if (stage.offsetHeight > window.innerHeight - pinTop + 40) return;
     const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
     const position = (index + .5) / MILESTONES.length;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
