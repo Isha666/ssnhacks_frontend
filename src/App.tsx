@@ -402,9 +402,7 @@ export function App() {
             <div className="section-content">
               <h1 className={`hero-title hero-title-kinetic hero-title-stacked ${heroFontReady ? 'hero-font-ready' : ''}`} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
                 <span className="hero-title-top" aria-hidden="true">
-                  <span className="hero-title-word">{Array.from('SSN').map((letter, index) => (
-                    <span className="hero-typed-letter" key={index} style={{ '--letter': index } as CSSProperties}>{letter}</span>
-                  ))}</span>
+                  <span className="hero-title-word">SSN</span>
                   <span className="hero-event-version">{EVENT_META.version}</span>
                 </span>
                 <span className="hero-title-main" aria-hidden="true">
