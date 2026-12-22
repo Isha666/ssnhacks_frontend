@@ -423,6 +423,7 @@ export function App() {
                     <path className="journey-track" d="M 4 46 C 80 60 140 0 230 24" />
                     <path className="journey-light" pathLength="1" d="M 4 46 C 80 60 140 0 230 24" />
                     <path className="journey-arrow" d="m 220 14 12 10-15 5" />
+                    <path className="journey-arrow-phone" d="m 201 5 31 19-36 17" />
                   </svg>
                   <div className="hero-journey-stage">
                     <span className="hero-journey-tag">At SSN</span>

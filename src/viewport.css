@@ -622,7 +622,11 @@
 }
 
 /* Keep the current legible when the journey graphic is scaled to a phone. */
+.journey-arrow-phone {display:none;}
 @media(max-width:680px) {
+  #hero .hero-journey-stages {grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);}
+  #hero .journey-arrow {display:none;}
+  #hero .journey-arrow-phone {display:block;}
   #hero .hero-journey-link {stroke:#e3b5ff;filter:drop-shadow(0 0 3px #a25bff88);}
   #hero .hero-journey-link path {vector-effect:non-scaling-stroke;stroke-width:2.2px;}
   #hero .journey-track {opacity:.9;}
