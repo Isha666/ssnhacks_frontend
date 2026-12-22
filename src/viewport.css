@@ -625,3 +625,14 @@
   #hero .journey-track {opacity:.9;}
   #hero .journey-light {stroke:#fff;stroke-width:3.5px;stroke-dasharray:.13 .87;animation-duration:1.7s;}
 }
+
+/* Reading surfaces stay legible against the bright strand on every device. */
+.page-main .section-subtitle,
+.page-main .manifest-description,
+.page-main .manifest-format p,
+.page-main .compact-track-details p,
+.page-main .milestone-detail p,
+.page-main .faq-answer {
+  color:#f7f5ff;
+  text-shadow:0 1px 5px #080510c9;
+}
