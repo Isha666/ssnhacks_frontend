@@ -1,0 +1,57 @@
+import { useContext, useEffect, useRef, useState, type RefObject } from 'react';
+import { useThree } from '@react-three/fiber';
+import type * as T from 'three';
+import { loadModel } from './loadModel';
+import { PropStatus } from '../PropStatus';
+
+interface Controller {
+  root: T.Object3D;
+  dispose(): void;
+}
+
+/**
+ * Loads a bundled .glb, wraps it in its controller and puts it in `host`.
+ * While it loads, and if it fails, the viewport keeps showing the still image.
+ */
+export function useProp<C extends Controller>(
+  url: string,
+  create: (model: T.Object3D) => C,
+  host: RefObject<T.Group | null>,
+) {
+  const report = useContext(PropStatus);
+  const invalidate = useThree((s) => s.invalidate);
+  const scene = useThree((s) => s.scene);
+  const [controller, setController] = useState<C | null>(null);
+  const make = useRef(create);
+
+  useEffect(() => {
+    let live = true;
+    let built: C | null = null;
+    loadModel(url)
+      .then((model) => {
+        if (!live) return;
+        built = make.current(model);
+        host.current?.add(built.root);
+        setController(built);
+        // Reflections and the contact shadow settle on frames 2 and 5. Frames are
+        // drawn on demand, so ask for them: reduced motion never draws its own.
+        scene.userData.modelArrived = true;
+        invalidate(12);
+        report('ready');
+      })
+      .catch((error: unknown) => {
+        console.error(`3D prop failed to load (${url})`, error);
+        if (live) report('failed');
+      });
+    return () => {
+      live = false;
+      built?.dispose();
+      setController(null);
+    };
+  }, [url, host, report, invalidate, scene]);
+
+  return controller;
+}
+
+export const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;

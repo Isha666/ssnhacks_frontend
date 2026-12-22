@@ -59,6 +59,7 @@ export default function CanvasHost({
 
   return (
     <Canvas
+      shadows="percentage"
       dpr={detailDpr ?? (lowPower ? 1 : [1, 1.1])}
       frameloop="demand"
       camera={{ position: cameraPosition, fov }}

@@ -5,6 +5,7 @@ import {
   applyRealism,
   buildStudioScene,
   contactShadowTexture,
+  PRODUCT_STUDIO,
   sceneLightColors,
 } from './realism';
 
@@ -30,10 +31,12 @@ export function SceneRealism() {
 
   const rebuildEnvIfLightsChanged = () => {
     const { key, fill } = sceneLightColors(scene);
-    const sig = key.getHexString() + fill.getHexString();
+    // Modelled props ask for the brighter product-photo studio.
+    const product = Boolean(scene.getObjectByProperty('name', PRODUCT_STUDIO));
+    const sig = key.getHexString() + fill.getHexString() + product;
     if (envRef.current?.sig === sig) return;
     const pmrem = new T.PMREMGenerator(gl);
-    const { studio, dispose } = buildStudioScene(key, fill);
+    const { studio, dispose } = buildStudioScene(key, fill, product);
     const constrained = window.innerWidth <= 680 || navigator.hardwareConcurrency <= 4;
     const tex = pmrem.fromScene(studio, 0.02, 0.1, 100, { size: constrained ? 64 : 128 }).texture;
     dispose();
@@ -55,6 +58,11 @@ export function SceneRealism() {
   }, [scene]);
 
   useFrame(() => {
+    // A model that finished downloading restarts the settling schedule below.
+    if (scene.userData.modelArrived) {
+      scene.userData.modelArrived = false;
+      frame.current = 0;
+    }
     frame.current++;
     const f = frame.current;
     // Props attach their parts in effects (some lazily), so re-scan for new

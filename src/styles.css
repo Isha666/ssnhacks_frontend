@@ -1103,6 +1103,17 @@ body {
   border-radius: 20px;
 }
 
+.prop-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+.prop-viewport[data-prop-state='ready'] .prop-poster { opacity: 0; }
+
 /* Footer & Modal */
 .site-footer {
   position: relative;
