@@ -1,0 +1,72 @@
+{
+ "oracle": {
+  "maxEdge": 0.34,
+  "moving": [
+   "gimbal_outer"
+  ]
+ },
+ "signal": {
+  "maxEdge": 0.46,
+  "moving": [
+   "turntable",
+   "lamp_rotor"
+  ],
+  "curveUV": [
+   {
+    "node": "signal_front",
+    "w": 2.7,
+    "d": 0.55,
+    "y": 3.0
+   },
+   {
+    "node": "signal_back",
+    "w": 2.7,
+    "d": 0.55,
+    "y": 3.0
+   }
+  ]
+ },
+ "printer": {
+  "maxEdge": 0.3,
+  "moving": [
+   "lid",
+   "gear_a",
+   "gear_b",
+   "gear_c",
+   "gear_d"
+  ],
+  "noSplit": [
+   "platen_rubber",
+   "trim",
+   "tank_knurl",
+   "tank_cap_knurl",
+   "feed_pipe",
+   "tear_bar",
+   "paper_roll_sheet",
+   "roll_flanges",
+   "feet",
+   "feet_collars",
+   "hinge",
+   "tank_ring",
+   "gear_a_wheel",
+   "gear_b_wheel",
+   "gear_c_wheel",
+   "gear_d_wheel",
+   "knob_cap",
+   "button_seat",
+   "plinth",
+   "deck_panel",
+   "tank_collar"
+  ],
+  "noAO": [
+   "gear_a_wheel",
+   "gear_b_wheel",
+   "gear_c_wheel",
+   "gear_d_wheel"
+  ],
+  "edge": {
+   "body": 0.3,
+   "lid_frame": 0.2
+  }
+ }
+}

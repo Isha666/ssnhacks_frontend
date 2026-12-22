@@ -1,0 +1,65 @@
+// node build.mjs <name...> : sculta/<name>.sculta -> Sculta GLB -> split long edges -> baked ambient occlusion (COLOR_0) -> quantized .glb
+import * as S from 'sculta-3d'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { NodeIO, Document } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { quantize, prune, dedup, weld } from '@gltf-transform/functions';
+import * as T from 'three'; import { MeshBVH } from 'three-mesh-bvh';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+const OUT = process.env.OUT ?? 'C:/projects/ssnhacks-sculta/src/assets/models';
+const cfg = JSON.parse(readFileSync('build.config.json', 'utf8'));
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); mkdirSync(OUT, { recursive: true });
+
+function split(pos, nor, idx, maxLen) { // conforming long-edge split: both triangles on an edge decide by the same length test
+  for (let pass = 0; pass < 7; pass++) {
+    const mids = new Map(), out = []; let any = false;
+    const len = (a, b) => Math.hypot(pos[a*3]-pos[b*3], pos[a*3+1]-pos[b*3+1], pos[a*3+2]-pos[b*3+2]);
+    const mid = (a, b) => { const k = a < b ? a + '_' + b : b + '_' + a; let m = mids.get(k); if (m !== undefined) return m;
+      m = pos.length / 3; for (let c = 0; c < 3; c++) pos.push((pos[a*3+c] + pos[b*3+c]) / 2);
+      const n = [0,1,2].map(c => nor[a*3+c] + nor[b*3+c]), l = Math.hypot(...n) || 1; nor.push(...n.map(v => v / l)); mids.set(k, m); return m; };
+    for (let i = 0; i < idx.length; i += 3) { const [a, b, c] = [idx[i], idx[i+1], idx[i+2]];
+      const e = [[len(a,b),a,b,c],[len(b,c),b,c,a],[len(c,a),c,a,b]].sort((x, y) => y[0] - x[0])[0];
+      if (e[0] <= maxLen) { out.push(a, b, c); continue; } any = true;
+      // split every long edge of the triangle (1->2, 3 or 4)
+      const L = [len(a,b) > maxLen, len(b,c) > maxLen, len(c,a) > maxLen], n = L.filter(Boolean).length;
+      if (n === 3) { const x = mid(a,b), y = mid(b,c), z = mid(c,a); out.push(a,x,z, x,b,y, z,y,c, x,y,z); }
+      else if (n === 1) { const m = mid(e[1], e[2]); out.push(e[1], m, e[3], m, e[2], e[3]); }
+      else { let v = [a, b, c], l = L; while (l[2]) { v = [v[1], v[2], v[0]]; l = [l[1], l[2], l[0]]; } const x = mid(v[0], v[1]), y = mid(v[1], v[2]); out.push(v[0], x, v[2], x, y, v[2], x, v[1], y); } }
+    idx = out; if (!any) break;
+  } return idx; }
+
+for (const name of process.argv.slice(2)) {
+  const c = cfg[name], ses = (await S.loadSculta()).createSession();
+  const o = ses.eval(readFileSync('sculta/lib.sculta', 'utf8') + '\n' + readFileSync(`sculta/${name}.sculta`, 'utf8'), { strict: true });
+  if (o.ok === false) throw new Error(o.text);
+  const doc = await io.readBinary(new Uint8Array(ses.exportSceneBytes('glb'))); const root = doc.getRoot(); const buf = root.listBuffers()[0];
+  const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked']);
+  for (const n of root.listNodes()) { n.setExtras({}); const m = n.getMesh(); if (!m) continue; m.setName(n.getName());
+    for (const p of m.listPrimitives()) { const mat = p.getMaterial()?.getName() ?? '?';
+      let pos = [...p.getAttribute('POSITION').getArray()], nor = [...p.getAttribute('NORMAL').getArray()], idx = [...p.getIndices().getArray()];
+      if (!skip.has(mat) && !(c.noSplit ?? []).includes(n.getName())) idx = split(pos, nor, idx, c.edge?.[n.getName()] ?? c.maxEdge ?? 0.2);
+      p.setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(pos)).setBuffer(buf));
+      p.setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(nor)).setBuffer(buf));
+      p.setIndices(doc.createAccessor().setType('SCALAR').setArray(pos.length / 3 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(buf));
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(nor), 3)); g.setIndex(idx);
+      g.applyMatrix4(new T.Matrix4().fromArray(n.getWorldMatrix())); meshes.push({ n, p, g, mat, moving: (c.moving ?? []).some(k => { for (let q = n; q; q = q.getParentNode?.()) if (q.getName() === k) return true; return false; }) }); } }
+  // AO: rays only hit opaque parts; a moving part is occluded by itself only, and never darkens the static parts.
+  const solid = meshes.filter(m => !skip.has(m.mat)); const bvhOf = l => { const g = mergeGeometries(l.map(m => { const q = m.g.clone(); return q; })); return new MeshBVH(g); };
+  const still = solid.filter(m => !m.moving), stillB = still.length && bvhOf(still);
+  const R = c.aoRadius ?? 0.7, N = 40, ray = new T.Ray(), q = new T.Quaternion(), up = new T.Vector3(0, 0, 1), d = new T.Vector3(), nv = new T.Vector3(), pv = new T.Vector3();
+  const dirs = Array.from({ length: N }, (_, i) => { const u = (i + 0.5) / N, a = i * 2.399963; const r = Math.sqrt(u); return new T.Vector3(r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - u)); });
+  let tris = 0;
+  for (const m of meshes) { tris += m.g.index.count / 3; if (skip.has(m.mat)) continue;
+    const bvh = m.moving ? bvhOf(solid.filter(s => s.n.getParentNode?.() === m.n.getParentNode?.() && s.moving)) : stillB; const P = m.g.attributes.position, Nn = m.g.attributes.normal; const col = new Uint8Array(P.count * 4);
+    for (let i = 0; i < P.count; i++) { nv.fromBufferAttribute(Nn, i).normalize(); pv.fromBufferAttribute(P, i).addScaledVector(nv, 0.004); q.setFromUnitVectors(up, nv); let occ = 0;
+      for (const r of dirs) { d.copy(r).applyQuaternion(q); ray.set(pv, d); const h = bvh.raycastFirst(ray, T.DoubleSide, 0, R); if (h) occ += 1 - (h.distance / R) ** 2 * 0.9; }
+      const ao = (c.noAO ?? []).includes(m.n.getName()) ? 255 : Math.round(255 * Math.max(0.12, 1 - occ / N) ** 1.15); col.set([ao, ao, ao, 255], i * 4); }
+    m.p.setAttribute('COLOR_0', doc.createAccessor().setType('VEC4').setArray(col).setNormalized(true).setBuffer(buf)); }
+  for (const cv of c.curveUV ?? []) { const m = meshes.find(k => k.n.getName() === cv.node), P = m.g.attributes.position, uv = new Float32Array(P.count * 2); const K = 720;
+    const pts = Array.from({ length: K }, (_, k) => { const a = k / K * 2 * Math.PI, D = 1 + Math.sin(a) ** 2; return [cv.w * Math.cos(a) / D, cv.y + cv.w * Math.sin(a) * Math.cos(a) / D, cv.d * Math.sin(a)]; });
+    for (let i = 0; i < P.count; i++) { let b = 1e9, bi = 0; for (let k = 0; k < K; k++) { const e = (P.getX(i) - pts[k][0]) ** 2 + (P.getY(i) - pts[k][1]) ** 2 + (P.getZ(i) - pts[k][2]) ** 2; if (e < b) { b = e; bi = k; } } uv.set([bi / K, 0], i * 2); }
+    m.p.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(uv).setBuffer(buf)); }
+  root.getAsset().generator = 'Sculta 0.4.7 + build.mjs'; root.setExtras({});
+  await doc.transform(prune({ keepAttributes: true, keepLeaves: true, keepExtras: false }), quantize({ quantizePosition: 14, quantizeNormal: 12, quantizeTexcoord: 12, quantizeColor: 8, quantizationVolume: 'mesh', pattern: /^(?!TEXCOORD)/ }));
+  const bin = await io.writeBinary(doc); writeFileSync(`${OUT}/${name}.glb`, bin);
+  if (process.env.V) console.log(meshes.map(m => [m.g.index.count / 3, m.n.getName()]).sort((a, b) => b[0] - a[0]).slice(0, 14).join(' | '));
+  console.log(name, 'KB', (bin.length / 1024).toFixed(0), 'tris', tris, 'meshes', meshes.length, root.listNodes().map(n => n.getName()).join(' '));
+}

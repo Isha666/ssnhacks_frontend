@@ -19,6 +19,9 @@ import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
+import oracleStill from './assets/models/oracle.webp?url';
+import printerStill from './assets/models/printer.webp?url';
+import signalStill from './assets/models/signal.webp?url';
 
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
@@ -766,6 +769,7 @@ export function App() {
                 fov={36}
                 className="register-viewport" preload={() => import('./scene/RegistrationProp')}
                 label="3D emerald ink reservoir and receipt printer"
+                poster={printerStill}
               >
                 <RegistrationProp printed={regSubmitted} printSequence={printSequence} />
               </ViewportProp>
@@ -964,6 +968,7 @@ export function App() {
                 fov={36}
                 className="oracle-viewport" preload={() => import('./scene/OracleProp')}
                 label="3D metallic silver armillary oracle crystal"
+                poster={oracleStill}
               >
                 <OracleProp activeFaq={openFaq} />
               </ViewportProp>
@@ -1079,8 +1084,9 @@ export function App() {
                 fov={36}
                 className="signal-viewport" preload={() => import('./scene/SignalProp')}
                 label="3D electric blue infinity signal beacon"
+                poster={signalStill}
               >
-                <SignalProp />
+                <SignalProp sent={copiedEmail ? 1 : 0} />
               </ViewportProp>
             </div>
           </div>

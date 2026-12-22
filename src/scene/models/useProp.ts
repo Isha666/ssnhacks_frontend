@@ -24,6 +24,10 @@ export function useProp<C extends Controller>(
   const [controller, setController] = useState<C | null>(null);
   const make = useRef(create);
 
+  // Frames are drawn on demand. With reduced motion nothing else asks for one,
+  // so a new answer, step or receipt has to.
+  useEffect(() => invalidate());
+
   useEffect(() => {
     let live = true;
     let built: C | null = null;

@@ -1,47 +1,41 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import * as T from 'three';
-import { materials } from './builders';
-import { createSignalBeacon } from './SignalBeacon';
+import type * as T from 'three';
+import modelUrl from '../assets/models/signal.glb?url';
+import { KeyLight } from './models/KeyLight';
+import { createSignal } from './models/signal';
+import { prefersReducedMotion, useProp } from './models/useProp';
 
 /**
- * Scaled-down real 3D Infinity Signal Beacon from WorkshopParts.ts in electric blue.
+ * The signal beacon: an endless signal running round a loop on a turntable,
+ * under a stepped-lens lamp. When `sent` goes up (the email address was copied), it flashes.
  */
-export function SignalProp() {
+export function SignalProp({ sent = 0 }: { sent?: number }) {
   const hostRef = useRef<T.Group>(null);
-
-  const beacon = useMemo(() => {
-    const f = materials();
-    const built = createSignalBeacon(f);
-    built.root.scale.setScalar(0.45);
-    return built;
-  }, []);
+  const beacon = useProp(modelUrl, createSignal, hostRef);
+  const seen = useRef(sent);
+  const time = useRef(0);
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    host.add(beacon.root);
-    return () => {
-      host.remove(beacon.root);
-    };
-  }, [beacon]);
+    if (!beacon) return;
+    if (sent > seen.current && !prefersReducedMotion()) beacon.pulse(1);
+    seen.current = sent;
+  }, [beacon, sent]);
 
-  useFrame((state) => {
-    const t = state.clock.getElapsedTime();
-    beacon.signalMat.uniforms.time.value = t;
-    beacon.waves.uniforms.time.value = t;
-    if (hostRef.current) {
-      hostRef.current.rotation.y = Math.sin(t * 0.35) * 0.16;
-    }
+  useFrame((_, delta) => {
+    if (!beacon || prefersReducedMotion()) return;
+    const dt = Math.min(delta, 0.05);
+    time.current += dt;
+    beacon.setPose({ yaw: Math.sin(time.current * 0.35) * 0.32 });
+    beacon.update(dt);
   });
 
   return (
     <>
       <ambientLight intensity={0.25} />
-      <directionalLight position={[4, 5, 5]} intensity={2.2} color="#a5b4fc" />
+      <KeyLight position={[3.5, 5.5, 4.5]} intensity={2.2} color="#c7d0ff" />
       <directionalLight position={[-4, 2, 4]} intensity={1.2} color="#6366f1" />
-      <pointLight position={[0, 1.4, 3]} intensity={2.2} color="#6366f1" />
-      <group ref={hostRef} position={[0, -0.15, 0]} />
+      <group ref={hostRef} position={[0, -1.5, 0]} rotation-y={-0.12} scale={0.6} />
     </>
   );
 }

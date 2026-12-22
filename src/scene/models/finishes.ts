@@ -22,7 +22,7 @@ export const FINISHES: Record<string, FinishSpec> = {
   dark: { color: '#20232c', metalness: 0.75, roughness: 0.36, wear: 0.12, clearcoat: 0.25, envMapIntensity: 1.3 },
   brass: { color: '#d9ab58', metalness: 1, roughness: 0.24, wear: 0.12, envMapIntensity: 1.5 },
   copper: { color: '#d08a5e', metalness: 1, roughness: 0.22, wear: 0.14, envMapIntensity: 1.5 },
-  body: { color: '#1f6b57', metalness: 0.35, roughness: 0.42, wear: 0.08, clearcoat: 0.6, envMapIntensity: 1.1 },
+  body: { color: '#0b4537', metalness: 0.2, roughness: 0.38, wear: 0.06, clearcoat: 0.9, envMapIntensity: 1.1 },
   rubber: { color: '#15161a', metalness: 0, roughness: 0.85, wear: 0.08, envMapIntensity: 0.5 },
   plastic: { color: '#e9ede9', metalness: 0, roughness: 0.4, wear: 0.05, envMapIntensity: 0.8 },
 };
@@ -59,7 +59,7 @@ export function makeFinish(name: string, override: Partial<FinishSpec> = {}) {
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-        float smudge = fNoise(vObj * 5.) * .6 + fNoise(vObj * 17.) * .3 + fNoise(vObj * 70.) * .1;
+        float smudge = fNoise(vObj * 6.) * .4 + fNoise(vObj * 21.) * .35 + fNoise(vObj * 80.) * .25;
         roughnessFactor = clamp(roughnessFactor + (smudge - .5) * 2. * uWear, .05, 1.);`,
       );
   };

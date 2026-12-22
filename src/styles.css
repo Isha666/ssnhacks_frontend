@@ -1103,12 +1103,16 @@ body {
   border-radius: 20px;
 }
 
+.prop-viewport[data-prop-state] { overflow: clip; }
+/* Sized by height, like the camera, so the still and the 3D line up. */
 .prop-poster {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 50%;
   height: 100%;
-  object-fit: contain;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
   pointer-events: none;
   transition: opacity 0.35s ease;
 }
