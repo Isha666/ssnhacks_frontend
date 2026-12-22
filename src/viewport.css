@@ -617,3 +617,11 @@
 @media(prefers-reduced-motion:reduce) {
   #hero .hero-font-ready .hero-typed-letter {animation:none;opacity:1;}
 }
+
+/* Keep the current legible when the journey graphic is scaled to a phone. */
+@media(max-width:680px) {
+  #hero .hero-journey-link {stroke:#e3b5ff;filter:drop-shadow(0 0 3px #a25bff88);}
+  #hero .hero-journey-link path {vector-effect:non-scaling-stroke;stroke-width:2.2px;}
+  #hero .journey-track {opacity:.9;}
+  #hero .journey-light {stroke:#fff;stroke-width:3.5px;stroke-dasharray:.13 .87;animation-duration:1.7s;}
+}
