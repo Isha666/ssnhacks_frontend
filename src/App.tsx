@@ -406,9 +406,7 @@ export function App() {
                   <span className="hero-event-version">{EVENT_META.version}</span>
                 </span>
                 <span className="hero-title-main" aria-hidden="true">
-                  {Array.from('HACKS').map((letter, index) => (
-                    <span className="hero-letter hero-typed-letter" key={index} style={{ '--letter': index + 3 } as CSSProperties}>{letter}</span>
-                  ))}
+                  <span className="hero-letter hero-hacks-word">HACKS</span>
                 </span>
               </h1>
 
