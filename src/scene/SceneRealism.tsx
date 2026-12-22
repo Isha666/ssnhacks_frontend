@@ -34,7 +34,8 @@ export function SceneRealism() {
     if (envRef.current?.sig === sig) return;
     const pmrem = new T.PMREMGenerator(gl);
     const { studio, dispose } = buildStudioScene(key, fill);
-    const tex = pmrem.fromScene(studio, 0.02, 0.1, 100, { size: 128 }).texture;
+    const constrained = window.innerWidth <= 680 || navigator.hardwareConcurrency <= 4;
+    const tex = pmrem.fromScene(studio, 0.02, 0.1, 100, { size: constrained ? 64 : 128 }).texture;
     dispose();
     pmrem.dispose();
     envRef.current?.tex.dispose();
