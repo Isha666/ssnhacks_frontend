@@ -151,7 +151,7 @@ export function FluidBackdrop() {
         vec3 spectrum = vec3(.65,.4,1.);
         if (docY < 1.08) {
           float travel = min(docY, 1.);
-          float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.78,1.,travel), phone);
+          float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.64,1.,travel), phone);
           float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
           float topLight = 1.0 - smoothstep(.05, .28, travel);
           float bottomLight = smoothstep(.78, 1., travel);
@@ -181,8 +181,12 @@ export function FluidBackdrop() {
           // The centered phone hero uses its edges for vivid silk and a quiet reading area.
           float phoneEdge = smoothstep(.24,.49,abs(vUv.x-.5));
           float phoneEnd = max(1.0-smoothstep(.04,.20,travel),smoothstep(.82,.98,travel));
-          float phoneQuiet = max(.12, max(phoneEdge*.85,phoneEnd*.75));
-          quiet = mix(quiet, phoneQuiet*(1.0-reading*.70),phone);
+          float phoneQuiet = max(.20, max(phoneEdge*.86,phoneEnd*.85));
+          // Feather the reading area radially so it blends into the live silk.
+          float centerOffset = (vUv.x-.5)*3.7;
+          float centerRead = exp(-centerOffset*centerOffset);
+          float contentY = smoothstep(.08,.23,travel)*(1.0-smoothstep(.72,.93,travel));
+          quiet = mix(quiet, phoneQuiet*(1.0-centerRead*contentY*.48),phone);
           // A low, moving silk texture keeps the open gap alive between brighter folds.
           col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
                * middleGap * (1.0 - reading) * heroSpectrum;
@@ -190,7 +194,7 @@ export function FluidBackdrop() {
                * modelSurround * uDesktopHero * (1.0 - reading) * heroSpectrum;
           // Bend the sampling field so strands fold back and bunch like marbled ink.
           vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
-          vec2 phoneField = vec2(travel * 1.55 + .18 * sin(vUv.x * 5.8 + travel * 3.), vUv.x * .9);
+          vec2 phoneField = vec2(vUv.x*.95, travel*1.12 + .13*sin(vUv.x*4.1+travel*5.0));
           field = mix(field, phoneField, phone);
           // The phone folds gather back onto the same screen-space beam.
 
@@ -198,7 +202,7 @@ export function FluidBackdrop() {
           // Rotate the field locally around two eddies to wrap the colored bands.
           vec2 upper = field - vec2(.71, .26);
           vec2 lower = field - vec2(.27, .64);
-          float twist = folds * mix(1., .48, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
+          float twist = folds * mix(1., .86, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
                                - 3.2 * exp(-dot(lower, lower) * 17.0));
           vec2 pivot = mix(vec2(.27, .64), vec2(.71, .26), smoothstep(.25, .75, field.x));
           field = pivot + mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * (field - pivot);
@@ -219,12 +223,8 @@ export function FluidBackdrop() {
             float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
             float target = streamCenterX(docY);
             float rayX = mix(crossing, target, convergence);
-            float sampleX = mix(field.x, vUv.x, phone * smoothstep(.78,1.,travel));
+            float sampleX = mix(field.x, vUv.x, phone * convergence);
             float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
-            float phoneWave = vUv.x * .45 + travel * 9.0
-                            + .42 * sin(vUv.x * 6.0 + travel * 2.0 + t * 2.8) + lane * .72 - uTime * .18;
-            float phoneDistance = abs(sin(phoneWave)) * .28;
-            d = mix(d, phoneDistance, phone * (1.0 - convergence));
             float width = (.021 + .011*sin(field.y*9.+lane)) * (1.0 + middleGap * .22);
             float core = exp(-d*d/(width*width));
             float rim = abs(d - width * 1.55) / (width * .38);
@@ -233,7 +233,7 @@ export function FluidBackdrop() {
             float halo = exp(-d*d/(width*width*18.));
             float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
             vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-            col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum;
+            col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum*mix(1.0,1.0-convergence*.96,phone);
           }
         }
 
@@ -255,13 +255,14 @@ export function FluidBackdrop() {
                        + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
         streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-        col += streamCol * reveal * (1.0 - heroSpectrum * .86);
+        float phoneStream = smoothstep(.68,1.04,docY);
+        col += streamCol * reveal * mix(1.0 - heroSpectrum * .86, phoneStream, phone);
 
         float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
         vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
         float headDist = length(headDelta);
         float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - heroSpectrum * .92);
+        col += mix(uColorB, vec3(1.0), 0.52) * headGlow * mix(1.0 - heroSpectrum * .92, phoneStream, phone);
 
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);

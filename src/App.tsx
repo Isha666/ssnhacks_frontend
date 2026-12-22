@@ -268,10 +268,9 @@ export function App() {
       const right = panel.right - host.left;
       const panelMid = py + panel.height * .5;
       const phone = window.innerWidth <= 680;
-      const buttonTop = details.closest('button')!.getBoundingClientRect().top - host.top;
       const dotX = selected.left + selected.width / 2 - host.left;
       const dotY = selected.top - host.top;
-      const laneY = buttonTop - 3;
+      const laneY = dial.top - host.top - 4;
       const d = phone
         ? `M ${dotX} ${dotY} V ${laneY} H 4 V ${modelY} H ${inputX}`
         : stacked
@@ -444,7 +443,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" label="Chandelier and glass city woven into shape by a trail of light">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light">
                 <HeroProp />
               </ViewportProp>
             </div>
@@ -535,7 +534,7 @@ export function App() {
             <ViewportProp
               cameraPosition={[0, 0.12, 5.75]}
               fov={36}
-              className="prize-viewport"
+              className="prize-viewport" preload={() => import('./scene/PrizeProp')}
               label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
             >
               <PrizeProp />
@@ -565,7 +564,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.15, 5.8]}
                 fov={38}
-                className="tracks-viewport"
+                className="tracks-viewport" preload={() => import('./scene/TracksProp')}
                 label="3D five-capsule laboratory gallery"
               >
                 <TracksProp activeIndex={selectedTrackIndex} />
@@ -677,6 +676,15 @@ export function App() {
                   return <line key={i} x1={x - (i % 5 === 0 ? 23 : 12)} x2={x - 3} y1={y} y2={y} />;
                 })}
               </svg>
+              <svg className="dial-phone-arc" viewBox="0 0 600 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M 50 52 Q 300 -12 550 52" />
+                {Array.from({ length: 41 }, (_, index) => {
+                  const t = index / 40;
+                  const x = 50 + 500 * t;
+                  const y = 52 - 128 * t * (1 - t);
+                  return <line key={index} x1={x} x2={x} y1={y} y2={y - (index % 5 === 0 ? 8 : 4)} />;
+                })}
+              </svg>
               <ul
                 className="milestones-rail"
                 aria-label="Event milestones"
@@ -684,16 +692,18 @@ export function App() {
                 {MILESTONES.map((m, idx) => {
                   const isActive = idx === activeMilestone;
                   return (
-                    <li key={m.id} style={{ '--narrow-x': `${15 + 46.6667 * (idx / 5) * (1 - idx / 5)}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
+                    <li key={m.id} style={{ '--phone-x': `${(idx + .5) / 6 * 100}%`, '--phone-y': `${52 - 128 * (idx / 5) * (1 - idx / 5)}px`, '--narrow-x': `${15 + 46.6667 * (idx / 5) * (1 - idx / 5)}%`, '--narrow-y': `${40 + idx * 64}px`, '--stop-x': `${8 + idx * 16.8}%`, '--stop-y': `${172 - 474 * ((8 + idx * 16.8) / 100) * (1 - (8 + idx * 16.8) / 100)}px` } as CSSProperties}>
                       <button
                         type="button"
                         aria-pressed={isActive}
                         aria-controls="milestone-details"
+                        aria-label={m.label}
                         onClick={() => selectMilestone(idx)}
                         className={`milestone-btn ${isActive ? 'is-active' : ''}`}
                       >
                         <span className="milestone-dot" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                         <span className="milestone-name">{m.label}</span>
+                        <span className="milestone-phone-label" aria-hidden="true">{['PPT', 'Finalists', 'Start', 'Submit', 'Judging', 'Closing'][idx]}</span>
                         <span className="milestone-action" aria-hidden="true">{isActive ? 'Selected' : 'Select ↗'}</span>
                       </button>
                     </li>
@@ -728,7 +738,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.15, 4.6]}
                 fov={36}
-                className="timeline-viewport"
+                className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
               >
                 <TimelineProp activeMilestone={activeMilestone} />
@@ -749,7 +759,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.25, 4.8]}
                 fov={36}
-                className="register-viewport"
+                className="register-viewport" preload={() => import('./scene/RegistrationProp')}
                 label="3D emerald ink reservoir and receipt printer"
               >
                 <RegistrationProp printed={regSubmitted} printSequence={printSequence} />
@@ -931,7 +941,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.1, 5.05]}
                 fov={36}
-                className="submit-viewport"
+                className="submit-viewport" preload={() => import('./scene/UplinkProp')}
                 label="3D blue uplink forge capsule with orbital gyroscope rings"
               >
                 <UplinkProp step={submissionStep} />
@@ -947,7 +957,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.1, 4.85]}
                 fov={36}
-                className="oracle-viewport"
+                className="oracle-viewport" preload={() => import('./scene/OracleProp')}
                 label="3D metallic silver armillary oracle crystal"
               >
                 <OracleProp activeFaq={openFaq} />
@@ -1062,7 +1072,7 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.2, 5.8]}
                 fov={36}
-                className="signal-viewport"
+                className="signal-viewport" preload={() => import('./scene/SignalProp')}
                 label="3D electric blue infinity signal beacon"
               >
                 <SignalProp />
