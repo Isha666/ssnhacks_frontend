@@ -130,6 +130,8 @@ export function FluidBackdrop() {
 
         float t = uTime * 0.09;
         float f;
+        float bgSilk = 0.0;
+        float bgCloud = 0.0;
         vec3 col = uBase;
         if (phone > .5) {
           // One low-frequency gradient outside the hero keeps the beam prominent.
@@ -145,8 +147,8 @@ export function FluidBackdrop() {
         f = fbm(bgUv + 1.9 * r);
 
         float bgRidge = 1.0 - abs(sin((f * 3.2 + r.x * 1.4) * 3.14159));
-        float bgSilk = pow(max(0.0001, clamp(bgRidge, 0.0, 1.0)), 1.8);
-        float bgCloud = smoothstep(0.25, 0.9, f);
+        bgSilk = pow(max(0.0001, clamp(bgRidge, 0.0, 1.0)), 1.8);
+        bgCloud = smoothstep(0.25, 0.9, f);
 
         col = mix(col, uColorA * 0.25, bgCloud * 0.40);
         col += uColorA * bgSilk * 0.095;
