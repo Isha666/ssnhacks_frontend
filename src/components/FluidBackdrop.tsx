@@ -64,8 +64,8 @@ export function FluidBackdrop() {
     });
     if (!gl) return;
 
-    let worldRoute = window.innerWidth >= 901;
-    let rows = window.innerWidth <= 600 ? 128 : 64;
+    const meshStep = 16;
+    let rows = 1;
     let vertices = new Float32Array((rows + 1) * 8);
     const vsSource = `
       attribute vec2 aPos;
@@ -73,12 +73,11 @@ export function FluidBackdrop() {
       attribute float aPageY;
       uniform float uPageScroll;
       uniform float uViewHeight;
-      uniform float uWorldRoute;
       varying float vDocY;
       varying vec2 vUv;
       void main() {
         vDocY = aDocY;
-        float screenY = mix(aPos.y, 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight, uWorldRoute);
+        float screenY = 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight;
         vec2 screen = vec2(aPos.x, screenY);
         vUv = screen * 0.5 + 0.5;
         gl_Position = vec4(screen, 0.0, 1.0);
@@ -317,7 +316,6 @@ export function FluidBackdrop() {
     gl.vertexAttribPointer(pageLoc, 1, gl.FLOAT, false, 16, 12);
     const uPageScroll = gl.getUniformLocation(program, 'uPageScroll');
     const uViewHeight = gl.getUniformLocation(program, 'uViewHeight');
-    const uWorldRoute = gl.getUniformLocation(program, 'uWorldRoute');
 
     const uTime = gl.getUniformLocation(program, 'uTime');
     const uScroll = gl.getUniformLocation(program, 'uScroll');
@@ -334,7 +332,7 @@ export function FluidBackdrop() {
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
-    let pxToDocY = createSectionMap([], viewH, worldRoute);
+    let pxToDocY = createSectionMap([], viewH);
     let geometryDirty = true;
     let titleBounds = [0, 0, 0, 0];
     let infoBounds = [0, 0, 0, 0];
@@ -361,14 +359,8 @@ export function FluidBackdrop() {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      worldRoute = window.innerWidth >= 901;
-      pxToDocY = createSectionMap(centers, viewH, worldRoute);
-      if (worldRoute) {
-        ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH));
-      } else {
-        rows = window.innerWidth <= 600 ? 128 : 64;
-        vertices = new Float32Array((rows + 1) * 8);
-      }
+      pxToDocY = createSectionMap(centers, viewH);
+      ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
     };
 
@@ -402,22 +394,13 @@ export function FluidBackdrop() {
       }
       lastDraw = now;
       const scrollY = window.scrollY;
-      if (geometryDirty || (!worldRoute && scrollY !== lastScrollY)) {
-        if (!worldRoute) {
-          for (let row = 0; row <= rows; row++) {
-            const fraction = row / rows;
-            const y = 1 - 2 * fraction;
-            const docY = pxToDocY(scrollY + viewH * fraction);
-            vertices.set([-1, y, docY, 0, 1, y, docY, 0], row * 8);
-          }
-        }
+      if (geometryDirty) {
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         geometryDirty = false;
       }
       lastScrollY = scrollY;
       gl.uniform1f(uPageScroll, scrollY);
       gl.uniform1f(uViewHeight, viewH);
-      gl.uniform1f(uWorldRoute, worldRoute ? 1 : 0);
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = SECTION_PALETTES.length;
@@ -456,7 +439,11 @@ export function FluidBackdrop() {
       gl.uniform3f(uColorB, cB[0], cB[1], cB[2]);
       gl.uniform3f(uBase, base[0], base[1], base[2]);
 
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, (rows + 1) * 2);
+      // Draw only the visible slice of the fixed document mesh. Scrolling never
+      // resamples or uploads geometry, so a strand cannot shift at section joins.
+      const firstRow = Math.max(0, Math.floor(scrollY / meshStep));
+      const lastRow = Math.min(rows, Math.ceil((scrollY + viewH) / meshStep));
+      gl.drawArrays(gl.TRIANGLE_STRIP, firstRow * 2, (lastRow - firstRow + 1) * 2);
 
       // Match the fragment shader's head position and the mesh's interpolated Y.
       const centerX = (d: number) => {
@@ -466,10 +453,8 @@ export function FluidBackdrop() {
       };
       const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
         - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
-      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, worldRoute);
-      const pixelsPerDoc = worldRoute
-        ? 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1))
-        : head.pixelsPerDoc;
+      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, true);
+      const pixelsPerDoc = 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1));
       publishBeam({ x: headX(headDocY), y: head.y,
         angle: Math.atan2(pixelsPerDoc * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
         scrollY, reducedMotion });
