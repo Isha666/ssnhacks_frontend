@@ -129,21 +129,30 @@ export function FluidBackdrop() {
         bgUv = mix(bgUv, phoneUv, phone);
 
         float t = uTime * 0.09;
+        float f;
+        vec3 col = uBase;
+        if (phone > .5) {
+          // One low-frequency gradient outside the hero keeps the beam prominent.
+          f = .5 + .22 * sin(docY * 2.4 + vUv.x * 4.0 + t);
+          float ambient = .5 + .5 * cos(vUv.x * 3.14159 - docY * 1.6);
+          col += uColorA * ambient * .055;
+        } else {
         vec2 q = vec2(
           fbm(bgUv + vec2(0.0, t)),
           fbm(bgUv + vec2(5.2, 1.3 - t * 0.8))
         );
         vec2 r = vec2(noise(bgUv + 2.5 * q + vec2(1.7, 9.2) + 0.14 * t), q.y);
-        float f = fbm(bgUv + 1.9 * r);
+        f = fbm(bgUv + 1.9 * r);
 
         float bgRidge = 1.0 - abs(sin((f * 3.2 + r.x * 1.4) * 3.14159));
         float bgSilk = pow(max(0.0001, clamp(bgRidge, 0.0, 1.0)), 1.8);
         float bgCloud = smoothstep(0.25, 0.9, f);
 
-        vec3 col = uBase;
         col = mix(col, uColorA * 0.25, bgCloud * 0.40);
         col += uColorA * bgSilk * 0.095;
         col += uColorB * pow(max(0.0001, bgSilk), 2.0) * 0.08;
+
+        }
 
         // Six distinct light trajectories converge into the purple continuation.
         float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
@@ -382,7 +391,7 @@ export function FluidBackdrop() {
     const start = performance.now();
     let lastScrollY = -1;
     let lastDraw = -Infinity;
-    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches;
+    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
 
     const render = (now: number) => {
       if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
