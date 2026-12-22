@@ -655,3 +655,27 @@
   #timeline .timeline-sticky-stage {gap:.35rem;}
   .page-main .timeline-grid .milestone-detail {padding:.45rem .6rem;}
 }
+
+/* Matching inset parallelograms leave the label inside the slanted sides. */
+.about-section .orbit-pillar-plate {
+  --plate-slant:10px;
+  clip-path:polygon(var(--plate-slant) 0,100% 0,calc(100% - var(--plate-slant)) 100%,0 100%);
+}
+.about-section .orbit-plate-fill {
+  box-sizing:border-box;
+  clip-path:polygon(calc(var(--plate-slant) - 1px) 0,100% 0,calc(100% - var(--plate-slant) + 1px) 100%,0 100%);
+  padding-inline:calc(var(--plate-slant) + 3px);
+}
+@media(max-width:680px) {
+  .about-section .orbit-pillar-plate {--plate-slant:6px;}
+  .about-section .orbit-plate-fill {padding-inline:7px;gap:.2rem;min-width:0;}
+  .about-section .orbit-plate-icon {flex:none;clip-path:none;background:none;padding:0;}
+  .about-section .orbit-plate-icon-fill {clip-path:none;background:none;}
+  .about-section .orbit-plate-name {font-family:var(--font-body);font-size:clamp(.56rem,2.1vw,.74rem);letter-spacing:0;}
+  .about-section .orbit-pillar-plate.is-active,
+  .about-section .orbit-pillar-plate:hover,
+  .about-section .orbit-pillar-plate:focus-visible {transform:none;}
+}
+@media(max-width:350px) {
+  .about-section .orbit-plate-fill {padding-inline:6px;gap:.15rem;}
+}
