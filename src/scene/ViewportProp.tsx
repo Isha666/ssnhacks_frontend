@@ -9,6 +9,7 @@ interface ViewportPropProps {
   className?: string;
   label: string;
   preload?: () => Promise<unknown>;
+  detailDpr?: number;
 }
 
 interface Slot {
@@ -148,6 +149,7 @@ export function ViewportProp({
   className = '',
   label,
   preload,
+  detailDpr,
 }: ViewportPropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
@@ -182,6 +184,7 @@ export function ViewportProp({
             cameraPosition={cameraPosition}
             fov={fov}
             inView={inView}
+            detailDpr={detailDpr}
           >
             {children}
           </LazyCanvasHost>

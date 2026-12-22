@@ -7,6 +7,7 @@ interface CanvasHostProps {
   cameraPosition: [number, number, number];
   fov: number;
   inView: boolean;
+  detailDpr?: number;
 }
 
 function ContinuousFrames({ active, lowPower }: { active: boolean; lowPower: boolean }) {
@@ -42,6 +43,7 @@ export default function CanvasHost({
   cameraPosition,
   fov,
   inView,
+  detailDpr,
 }: CanvasHostProps) {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -57,7 +59,7 @@ export default function CanvasHost({
 
   return (
     <Canvas
-      dpr={lowPower ? 1 : [1, 1.1]}
+      dpr={detailDpr ?? (lowPower ? 1 : [1, 1.1])}
       frameloop="demand"
       camera={{ position: cameraPosition, fov }}
       gl={{ alpha: true, antialias: true, powerPreference: 'default' }}

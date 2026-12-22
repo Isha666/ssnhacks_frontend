@@ -294,16 +294,9 @@ export function createTimelineEngine(
     const geometry = new T.CylinderGeometry(1.48, 1.48, 2.02, 48, 1, false);
     geometry.rotateZ(Math.PI / 2);
     const drumTex = rollerTexture(milestones, i);
-    const material = new T.MeshPhysicalMaterial({
-      map: drumTex,
-      emissiveMap: drumTex,
-      emissive: new T.Color('#ffffff'),
-      emissiveIntensity: 0.3,
-      metalness: 0.2,
-      roughness: 0.34,
-      clearcoat: 0.25,
-      clearcoatRoughness: 0.18,
-    });
+    // Printed inserts use their baked satin gradient so specular highlights
+    // cannot wash out the black lettering. The surrounding rings stay metallic.
+    const material = new T.MeshBasicMaterial({ map: drumTex, toneMapped: false });
     mesh(geometry, material, group);
     for (const side of [-1, 1]) {
       const ring = mesh(
