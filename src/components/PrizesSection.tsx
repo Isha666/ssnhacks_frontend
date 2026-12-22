@@ -88,8 +88,8 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
     let frame = 0, hideTimer = 0, visible = true;
     const cancel = () => { cancelAnimationFrame(frame); window.clearTimeout(hideTimer); };
     const placeLens = (x: number, y: number) => {
-      x = Math.max(diameter / 2 + 3, Math.min(width - diameter / 2 - 40, x));
-      y = Math.max(diameter / 2 + 3, Math.min(height - diameter / 2 - 40, y));
+      x = Math.max(diameter / 2 + 3, Math.min(width - diameter / 2 - 3, x));
+      y = Math.max(diameter / 2 + 3, Math.min(height - diameter / 2 - 3, y));
       lens.style.transform = `translate3d(${x - diameter / 2}px,${y - diameter / 2}px,0)`;
       enlarged.style.transform = `translate(${lensCenter - x * 1.7}px,${lensCenter - y * 1.7}px) scale(1.7)`;
     };
@@ -123,9 +123,9 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
     const animate = (index?: number) => {
       cancel();
       if (motion.matches || !visible || points.length !== 3) return;
-      const targets = index === undefined ? (width < 500 ? [points[0]] : points) : [points[index]];
+      const targets = index === undefined ? points : [points[index]];
       const focus = targets.map(p => ({ x: p.x, y: Math.min(height - 80, p.y + 44) }));
-      const start = performance.now(), duration = index === undefined ? 2200 : 950;
+      const start = performance.now(), duration = index === undefined ? 3000 : 1500;
       lens.classList.add('is-visible');
       const tick = (now: number) => {
         const t = Math.max(0, Math.min(1, (now - start) / duration)), travel = t * (focus.length - 1);
@@ -145,16 +145,25 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
       const y = Math.max(45, Math.min(height - 70, event.clientY - pageTop + window.scrollY));
       frame = requestAnimationFrame(() => { lens.classList.add('is-visible'); placeLens(x, y); });
     };
-    const pointerLeave = () => { cancel(); lens.classList.remove('is-visible'); };
+    const hide = () => { cancel(); lens.classList.remove('is-visible'); };
+    const pointerLeave = (event: PointerEvent) => { if (event.pointerType === 'mouse') hide(); };
+    const pointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || motion.matches || !visible) return;
+      cancel();
+      const rect = map.getBoundingClientRect();
+      lens.classList.add('is-visible');
+      placeLens(event.clientX - rect.left, event.clientY - rect.top);
+      hideTimer = window.setTimeout(hide, 1800);
+    };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible && !map.classList.contains('map-discovered')) { map.classList.add('map-discovered'); grid.classList.add('map-revealed'); animate(); }
-      else if (!visible) pointerLeave();
+      else if (!visible) hide();
     }, { threshold: .55 });
     const resize = new ResizeObserver(measure); resize.observe(grid); resize.observe(map); resize.observe(visual);
     measure(); observer.observe(map);
-    map.addEventListener('pointermove', pointerMove); map.addEventListener('pointerleave', pointerLeave);
-    return () => { cancel(); observer.disconnect(); resize.disconnect(); map.removeEventListener('pointermove', pointerMove); map.removeEventListener('pointerleave', pointerLeave); moveToStop.current = () => {}; };
+    map.addEventListener('pointermove', pointerMove); map.addEventListener('pointerleave', pointerLeave); map.addEventListener('pointerdown', pointerDown);
+    return () => { cancel(); observer.disconnect(); resize.disconnect(); map.removeEventListener('pointermove', pointerMove); map.removeEventListener('pointerleave', pointerLeave); map.removeEventListener('pointerdown', pointerDown); moveToStop.current = () => {}; };
   }, []);
 
   const select = (index: number) => { setActive(index); moveToStop.current(index); };
