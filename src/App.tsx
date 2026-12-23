@@ -21,6 +21,7 @@ import './components/cards/tracks.css';
 import './components/cards/timeline.css';
 import './components/cards/register.css';
 import './components/cards/submit.css';
+import './components/cards/faq.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
