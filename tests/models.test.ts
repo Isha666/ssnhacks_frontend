@@ -115,13 +115,7 @@ describe('rocket', () => {
     expect(code).toMatch(/import type \{ LaunchStage \}/);
     expect(code).toContain("await import('../scene/launch/stage')");
     expect(code).toMatch(/addEventListener\('scroll', once/);
-    for (const f of ['flight', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
-  });
-
-  it('the canvas is under the words, cards and props of every section, About included', () => {
-    const css = src('styles.css');
-    expect(css).toMatch(/\.launch-canvas \{[^}]*z-index:1;/);
-    expect(css).toMatch(/\.about-section \{position:relative;z-index:2;\}/);
+    for (const f of ['flight', 'route', 'pilot', 'vehicle', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
   });
 
   it('clamps swing outward, the engine stays within its gimbal, and the pad never flies', async () => {

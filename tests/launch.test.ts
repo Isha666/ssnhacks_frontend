@@ -1,91 +1,221 @@
-/** The launch, checked on layouts measured from the real page at six window sizes. */
+/** The rocket's trip, flown on layouts measured from the real page at seven window sizes. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createBeamRoute } from '../src/scene/beamPath';
-import { clearance } from '../src/scene/launch/flight';
+import { createPilot, JITTER, type Pose } from '../src/scene/launch/pilot';
 import { planFlight } from '../src/scene/launch/plan';
+import { standing } from '../src/scene/launch/flight';
+import { extent, touches, type Box } from '../src/scene/launch/route';
 import layouts from './fixtures/launch-layouts.json';
 
-type Raw = (typeof layouts)['1440x900'];
-const flights = Object.entries(layouts as Record<string, Raw>).map(([size, raw]) => {
+interface Raw {
+  nav: number;
+  centers: number[];
+  aboutTop: number;
+  end: number;
+  pad: { x: number; y: number; unit: number };
+  dock: { x: number; y: number; unit: number };
+  obstacles: number[][];
+}
+const DT = 1 / 60;
+const pages = Object.entries(layouts as unknown as Record<string, Raw>).map(([size, raw]) => {
   const [viewWidth, viewHeight] = size.split('x').map(Number);
-  const route = createBeamRoute(raw.centers, viewWidth, viewHeight, raw.centers.length, raw.pad);
-  const [left, top, width, height] = raw.sign;
-  const obstacles = raw.obstacles.map(([l, t, r, b]) => ({ left: l, top: t, right: r, bottom: b }));
-  const flight = planFlight(
-    { viewWidth, viewHeight, nav: raw.nav, aboutTop: raw.aboutTop, pad: raw.pad, sign: { left, top, width, height }, obstacles },
-    route,
-  );
-  return { size, flight, route, obstacles, raw, sign: { left, top, right: left + width, bottom: top + height }, vh: viewHeight };
+  const beam = createBeamRoute(raw.centers, viewWidth, viewHeight, raw.centers.length, raw.pad, raw.dock);
+  const obstacles: Box[] = raw.obstacles.map(([left, top, right, bottom, from, travel]) => ({
+    left, top, right, bottom, ...(from === undefined ? {} : { pin: { from, travel } }),
+  }));
+  const flight = planFlight({ viewWidth, viewHeight, ...raw, obstacles }, beam);
+  return { size, raw, beam, obstacles, flight, vw: viewWidth, vh: viewHeight };
 });
-const range = (from: number, to: number, step: number) =>
-  Array.from({ length: Math.max(0, Math.floor((to - from) / step)) }, (_, i) => from + i * step);
+type Page = (typeof pages)[number];
+const fly = (page: Page) => {
+  const pilot = createPilot();
+  pilot.setFlight(page.flight);
+  let scroll = 0;
+  return {
+    pilot,
+    /** Stay here for some seconds; returns every pose. */
+    wait(seconds: number, at = scroll) {
+      scroll = at;
+      return Array.from({ length: Math.round(seconds / DT) }, () => pilot.step(DT, scroll)!);
+    },
+    /** Scroll there at this many pixels a second. */
+    go(to: number, speed: number) {
+      const poses: { pose: Pose; scroll: number }[] = [];
+      while (scroll !== to) {
+        const left = to - scroll;
+        scroll = Math.abs(left) <= speed * DT ? to : scroll + Math.sign(left) * speed * DT;
+        poses.push({ pose: pilot.step(DT, scroll)!, scroll });
+      }
+      return poses;
+    },
+  };
+};
+const degrees = (a: number) => ((((a * 180) / Math.PI) % 360) + 360) % 360;
+const fromUp = (a: number) => Math.min(degrees(a), 360 - degrees(a));
 
-describe.each(flights)('launch at $size', ({ flight, route, obstacles, raw, sign, vh }) => {
-  it('is a pure function of scroll: backwards is the same launch in reverse', () => {
-    const steps = range(flight.ignite - 100, raw.scrollMax, 37);
-    const down = steps.map((s) => flight.at(s));
-    const up = [...steps].reverse().map((s) => flight.at(s)).reverse();
-    expect(up).toEqual(down);
-  });
+describe.each(pages)('the trip at $size', (page) => {
+  const { flight, raw, obstacles, vw, vh } = page;
 
-  it('never jumps: a pixel of scroll never moves it more than a few pixels', () => {
-    let last = flight.at(flight.ignite - 10);
-    for (const s of range(flight.ignite - 9, raw.scrollMax, 1)) {
-      const p = flight.at(s);
-      expect(Math.hypot(p.x - last.x, p.y - last.y), `scroll ${s} ${p.phase}`).toBeLessThan(60);
-      last = p;
+  it('wherever the visitor stops, it is whole in the window and off all words, controls and props', () => {
+    for (let s = Math.ceil(flight.release); s < flight.land; s += 17) {
+      const p = flight.route.at(s);
+      const e = extent(p.unit);
+      expect(p.x - e.x, `left at ${s}`).toBeGreaterThanOrEqual(0);
+      expect(p.x + e.x, `right at ${s}`).toBeLessThanOrEqual(vw);
+      expect(p.y - e.y, `top at ${s}`).toBeGreaterThanOrEqual(raw.nav);
+      expect(p.y + e.y, `bottom at ${s}`).toBeLessThanOrEqual(vh);
+      for (const box of obstacles) expect(touches(p, box, s), `at ${s} ${JSON.stringify(box)}`).toBe(false);
     }
   });
 
-  it('the nose always points along the path', () => {
-    for (const s of range(flight.release + 4, raw.scrollMax, 23)) {
-      const [a, p, b] = [flight.at(s - 0.5), flight.at(s), flight.at(s + 0.5)];
-      const [dx, dy] = [b.x - a.x, b.y - a.y];
-      if (Math.hypot(dx, dy) < 0.05 || p.unit < 1 || a.phase !== b.phase) continue;
-      const off = Math.sin(p.heading) * dx - Math.cos(p.heading) * dy;
-      expect(off / Math.hypot(dx, dy), `scroll ${s} ${p.phase}`).toBeGreaterThan(0.99);
+  it('settles on that place within three seconds of stopping', () => {
+    const f = fly(page);
+    f.wait(1);
+    for (const k of [0.2, 0.45, 0.7, 0.93]) {
+      const at = flight.release + (flight.land - flight.release) * k;
+      f.go(at, 4000);
+      const pose = f.wait(3).at(-1)!;
+      const spot = flight.route.at(at);
+      expect(Math.hypot(pose.x - spot.x, pose.y - spot.y)).toBeLessThan(1);
+      expect(pose.unit).toBeCloseTo(spot.unit, 1);
     }
   });
 
-  it('stands on the beam at the pad and stays on it until the last approach', () => {
-    expect(Math.abs(route.xAt(raw.pad.y) - raw.pad.x)).toBeLessThan(1);
-    for (const s of range(flight.rejoin, raw.scrollMax, 29)) {
-      const p = flight.at(s, 40);
-      if (p.y < flight.goalFrom) expect(Math.abs(p.x - route.xAt(p.y, 40))).toBeLessThan(1);
+  it('stays in the window for the whole trip, both ways', () => {
+    const f = fly(page);
+    f.wait(1);
+    for (const to of [raw.end, 0]) {
+      for (const { pose, scroll } of f.go(to, 2600)) {
+        if (scroll < flight.release || pose.at !== 'air') continue;
+        const e = extent(pose.unit);
+        expect(pose.y - e.y).toBeGreaterThanOrEqual(raw.nav - 1);
+        expect(pose.y + e.y).toBeLessThanOrEqual(vh + 1);
+        expect(pose.x - e.x).toBeGreaterThanOrEqual(-1);
+        expect(pose.x + e.x).toBeLessThanOrEqual(vw + 1);
+        expect(pose.unit).toBeGreaterThan(4);
+      }
+      f.wait(5);
     }
   });
 
-  it('is clear of every word, card, label and prop whenever it can be seen', () => {
-    for (const s of range(flight.rejoin, raw.scrollMax, 11)) {
-      const p = flight.at(s);
-      if (p.presence < 0.02 || p.unit < 0.5) continue;
-      for (const box of obstacles) expect(clearance(p, box), `scroll ${s} ${JSON.stringify(box)}`).toBeGreaterThan(0);
-      if (p.y > sign.top - vh) expect(clearance(p, { ...sign, top: sign.top + (sign.bottom - sign.top) * 0.1 }), `sign at ${s}`).toBeGreaterThan(0);
+  it('stands exactly on the dock at the end and exactly on its first pad at the start', () => {
+    const f = fly(page);
+    f.wait(1);
+    f.go(raw.end, 3000);
+    const docked = f.wait(7).at(-1)!;
+    expect(docked).toMatchObject({ at: 'dock', heading: 0, x: raw.dock.x, unit: raw.dock.unit, throttle: 0, lift: 0, smoke: 0 });
+    expect(docked.y).toBeCloseTo(standing(raw.dock) - raw.end, 6);
+    expect(docked.open.dock).toBe(0);
+    expect(f.wait(4).every((p) => p.throttle === 0 && p.lift === 0)).toBe(true);
+    f.go(0, 3000);
+    const home = f.wait(7).at(-1)!;
+    expect(home).toMatchObject({ at: 'pad', heading: 0, x: raw.pad.x, unit: raw.pad.unit, throttle: 0, lift: 0, smoke: 0 });
+    expect(home.y).toBeCloseTo(standing(raw.pad), 6);
+  });
+
+  it('points down the page on the way down, up on the way up, and lands on its tail', () => {
+    const f = fly(page);
+    f.wait(1);
+    const middle = (flight.release + flight.land) / 2;
+    f.go(middle, 900);
+    expect(fromUp(f.wait(1.5).at(-1)!.heading)).toBeGreaterThan(178);
+    f.go(middle - 400, 900);
+    expect(fromUp(f.wait(1.5).at(-1)!.heading)).toBeLessThan(2);
+    f.go(raw.end, 2500);
+    const landing = f.wait(5).filter((p) => p.at === 'dock');
+    expect(landing.length).toBeGreaterThan(20);
+    for (const p of landing) expect(fromUp(p.heading)).toBeLessThan(25);
+    for (const p of landing.filter((q) => q.lift < 0.6)) expect(fromUp(p.heading)).toBeLessThan(6);
+  });
+
+  it('never snaps: position and nose move smoothly even when the visitor keeps changing their mind', () => {
+    const f = fly(page);
+    f.wait(1);
+    const middle = (flight.release + flight.land) / 2;
+    const poses = [
+      ...f.go(middle, 2500), ...f.go(middle - 300, 1500), ...f.go(middle + 200, 1500), ...f.go(middle - 100, 1500),
+      ...f.go(raw.end, 2500), ...f.go(0, 5000),
+    ];
+    for (let i = 1; i < poses.length; i++) {
+      const [a, b] = [poses[i - 1].pose, poses[i].pose];
+      if (a.at !== 'air' || b.at !== 'air') continue;
+      expect(Math.abs(b.heading - a.heading), `turn at ${poses[i].scroll}`).toBeLessThan(0.3);
+      expect(Math.hypot(b.x - a.x, b.y - a.y), `move at ${poses[i].scroll}`).toBeLessThan(vh * 0.16);
     }
   });
 
-  it('is seen on the way, not only at the pad', () => {
-    const seen = range(flight.rejoin, raw.scrollMax, 11).filter((s) => {
-      const p = flight.at(s);
-      return p.presence > 0.9 && p.unit > 10 && p.y > s + raw.nav && p.y < s + vh;
-    });
-    expect(seen.length * 11).toBeGreaterThan(vh * 0.25);
-  });
-
-  it('lifts off slowly, then faster, and is gone through the top', () => {
-    const rise = (t: number) => flight.at(flight.release + (flight.gone - flight.release) * t).lift;
-    expect(rise(0.25)).toBeLessThan(rise(0.99) * 0.08);
-    expect(rise(0.75) - rise(0.5)).toBeGreaterThan(rise(0.5) - rise(0.25));
-    const out = flight.at(flight.gone);
-    expect(out.y + 1.9 * out.unit).toBeLessThan(flight.gone + raw.nav);
+  it('the beam runs through the launch pad and ends on the dock', () => {
+    expect(Math.abs(page.beam.xAt(raw.pad.y) - raw.pad.x)).toBeLessThan(2);
+    expect(Math.abs(page.beam.xAt(raw.dock.y) - raw.dock.x)).toBeLessThan(2);
+    expect(page.beam.headAt(raw.end)).toBeLessThanOrEqual(raw.dock.y + 2);
   });
 });
 
-describe('a visitor who arrives mid-launch', () => {
-  it('sees it start from the still: same pose, and from rest', async () => {
-    const { catchUp } = await import('../src/scene/launch/stage');
-    expect(catchUp(100, 900, 0)).toBe(100);
-    expect(catchUp(100, 900, 0.01) - 100).toBeLessThan(0.1);
-    expect(catchUp(100, 900, 1)).toBe(900);
+describe('small things about the flight', () => {
+  const page = pages.find((p) => p.size === '1440x900')!;
+  const middle = (page.flight.release + page.flight.land) / 2;
+
+  it('a trembling hand does not turn it', () => {
+    const f = fly(page);
+    f.wait(1);
+    f.go(middle, 1200);
+    f.wait(2);
+    for (let i = 0; i < 12; i++) f.go(middle + (i % 2 ? 0 : -(JITTER - 6)), 400);
+    expect(f.pilot.state().travel).toBe(1);
+    expect(fromUp(f.wait(1).at(-1)!.heading)).toBeGreaterThan(178);
+  });
+
+  it('turning round takes about half a second', () => {
+    const f = fly(page);
+    f.wait(1);
+    f.go(middle, 1200);
+    f.wait(2);
+    f.go(middle - JITTER - 10, 6000);
+    const poses = f.wait(2);
+    const done = poses.findIndex((p) => fromUp(p.heading) < 18) * DT;
+    expect(done).toBeGreaterThan(0.35);
+    expect(done).toBeLessThan(0.65);
+  });
+
+  it('climbs heavily: slow off the clamps, then faster', () => {
+    const f = fly(page);
+    f.wait(1);
+    f.go(page.flight.release + 2, 3000);
+    const climb = f.wait(3).filter((p) => p.at === 'pad' && p.lift > 0.001).map((p) => p.lift);
+    const at = (t: number) => climb[Math.floor((climb.length - 1) * t)];
+    expect(climb.length).toBeGreaterThan(25);
+    expect(at(0.3)).toBeLessThan(at(1) * 0.2);
+  });
+
+  it('a jump from the menu ends in flight or on a pad, never lost', () => {
+    const f = fly(page);
+    f.wait(1);
+    const far = f.wait(4, middle).at(-1)!;
+    expect(far.at).toBe('air');
+    expect(f.wait(6, page.raw.end).at(-1)!.at).toBe('dock');
+    expect(f.wait(6, 0).at(-1)!.at).toBe('pad');
+  });
+
+  it('layers: ground, sections, rocket, bar; clicks go through', () => {
+    const css = (f: string) => readFileSync(join(__dirname, '..', 'src', f), 'utf8');
+    const launch = css('scene/launch/launch.css');
+    expect(launch).toMatch(/\.launch-canvas \{[^}]*pointer-events: none/);
+    const z = (name: string) => Number(launch.match(new RegExp(`\\.${name} \\{[^}]*z-index: (\\d+)`))![1]);
+    expect(z('launch-ground')).toBeLessThan(z('about-section'));
+    expect(z('launch-sky')).toBeGreaterThan(z('about-section'));
+    expect(css('styles.css')).toMatch(/\.page-main \{[^}]*z-index: 1;/);
+    expect(css('styles.css')).toMatch(/\.site-nav \{z-index:1000/);
+    const app = css('App.tsx');
+    expect(app.indexOf('<BeamRocket')).toBeGreaterThan(app.indexOf('<main'));
+    expect(app.indexOf('<BeamRocket')).toBeLessThan(app.indexOf('</main>'));
+  });
+
+  it('with reduced motion both pads keep their still picture', () => {
+    const css = readFileSync(join(__dirname, '..', 'src/scene/launch/launch.css'), 'utf8');
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.launch-canvas \{ display: none/);
+    const code = readFileSync(join(__dirname, '..', 'src/components/BeamRocket.tsx'), 'utf8');
+    expect(code).toMatch(/motion\.matches\) return/);
   });
 });

@@ -142,6 +142,8 @@ export function createSmoke(
     uTime: { value: 0 },
     uFire: { value: 0 },
     uLift: { value: 0 },
+    /** 0 steam from the launch pad, 1 dust of the moon: lower, wider, greyer. */
+    uDust: { value: 0 },
   };
   const material = new T.ShaderMaterial({
     uniforms,
@@ -151,7 +153,7 @@ export function createSmoke(
     blending: T.CustomBlending,
     blendSrc: T.OneFactor,
     blendDst: T.OneMinusSrcAlphaFactor,
-    vertexShader: `attribute vec4 aMove,aLife;uniform float uClock,uTime,uLift;varying vec2 vP;varying float vAge,vSeed,vNear;varying vec3 vToFire;
+    vertexShader: `attribute vec4 aMove,aLife;uniform float uClock,uTime,uLift,uDust;varying vec2 vP;varying float vAge,vSeed,vNear;varying vec3 vToFire;
       void main(){
         float age=(uClock-aLife.x)/mix(.62,.5,aLife.z);
         vAge=age;vSeed=aLife.w;vP=uv*2.-1.;
@@ -160,21 +162,23 @@ export function createSmoke(
         vec3 c=vec3(aMove.x*(.45+aMove.z*roll),0.,aMove.y*(.3+aMove.z*.7*roll));
         // Ground smoke hugs the deck first, then its own heat lifts it.
         c.y=aMove.w+mix(.25+a*a*(1.6+1.2*aLife.w),-.5*a,aLife.z);
+        c.y*=1.-.72*uDust*(1.-aLife.z);c.x*=1.+.35*uDust;
         c.x+=sin(uTime*.5+aLife.w*30.)*.05*a;
         c.y+=sin(uTime*.37+aLife.w*50.)*.05*a;
         float size=aLife.y*mix(.4+1.75*sqrt(a),.7+1.5*a,aLife.z);
-        if(age<=0.||age>=1.)size=0.;
+        size*=1.-.3*uDust;
+        if(age<=0.||age>=1.||(uDust>.5&&aLife.z>.5))size=0.;
         vec3 fire=vec3(0.,min(uLift,2.)*.5,0.);
         vToFire=(modelViewMatrix*vec4(fire,1.)).xyz-(modelViewMatrix*vec4(c,1.)).xyz;
         vNear=exp(-length((c-fire)*vec3(.8,.9,.5))*.72);
         vec4 mv=modelViewMatrix*vec4(c,1.);
         // Wholly in front of the pad or wholly behind it, never slicing through.
         float unit=length(modelMatrix[0].xyz);
-        mv.z+=(aMove.y*(1.-aLife.z)>.6&&abs(aMove.x)>.5?3.:-1.6)*unit;
+        mv.z+=(aMove.y*(1.-aLife.z)>.3&&abs(c.x)>1.9?3.:-1.6)*unit;
         mv.xy+=position.xy*size*unit;
         gl_Position=projectionMatrix*mv;
       }`,
-    fragmentShader: `varying vec2 vP;varying float vAge,vSeed,vNear;varying vec3 vToFire;uniform float uTime,uFire;${NOISE}
+    fragmentShader: `varying vec2 vP;varying float vAge,vSeed,vNear;varying vec3 vToFire;uniform float uTime,uFire,uDust;${NOISE}
       float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<${octaves};i++){v+=a*vn(p);p=p*2.07+vec2(3.1,1.7);a*=.5;}return v;}
       void main(){
         float r=length(vP);if(r>1.||vAge<=0.||vAge>=1.)discard;
@@ -189,6 +193,7 @@ export function createSmoke(
         float fire=pow(max(0.,.35+.65*dot(nor,normalize(vToFire+vec3(0.,0.,.5)))),1.5)*vNear*uFire;
         float crease=smoothstep(.25,.62,n);
         vec3 c=mix(vec3(.035,.026,.075),vec3(.52,.47,.72),sky*sky*(.25+.95*crease));
+        c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,.98,.95)*.8,uDust);a*=1.-.3*uDust;
         c+=vec3(1.,.78,.95)*fire*1.5*(.35+.75*crease)+vec3(.80,.36,.78)*vNear*uFire*.34*crease;
         c=1.-exp(-c*1.35);
         gl_FragColor=vec4(c,1.);

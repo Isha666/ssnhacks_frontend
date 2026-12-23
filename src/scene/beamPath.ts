@@ -38,6 +38,7 @@ export function createBeamRoute(
   viewHeight: number,
   sections = centers.length,
   pad: { x: number; y: number } | null = null,
+  dock: { x: number; y: number } | null = null,
 ) {
   const map = createSectionMap(centers, viewHeight);
   const end = (centers[centers.length - 1] ?? 0) + viewHeight * 2;
@@ -47,10 +48,13 @@ export function createBeamRoute(
     return .73 + (.5 + .30 * Math.cos(Math.max(0, doc - 1.45) * Math.PI) - .73) * eased;
   };
   const still = (doc: number) => centre(doc) - .018 * Math.sin(doc * 4) - .008 * Math.sin(doc * 8);
-  /** The beam bends so that it stands exactly on the launch pad. */
+  /** The beam bends so that it stands exactly on the launch pad, and ends exactly on the dock. */
+  const near = (doc: number) => Math.exp(-((doc / PAD_BEND) ** 2));
   const padDoc = pad ? map(pad.y) : 0;
   const padShift = pad ? pad.x / viewWidth - still(padDoc) : 0;
-  const bend = (doc: number) => padShift * Math.exp(-(((doc - padDoc) / PAD_BEND) ** 2));
+  const dockDoc = dock ? map(dock.y) : sections + 9;
+  const dockShift = dock ? dock.x / viewWidth - still(dockDoc) - padShift * near(dockDoc - padDoc) : 0;
+  const bend = (doc: number) => padShift * near(doc - padDoc) + dockShift * near(doc - dockDoc);
   /** Page y for a section position; the map only ever increases, so bisect. */
   const pageAt = (doc: number) => {
     let low = -viewHeight, high = end;
@@ -61,12 +65,13 @@ export function createBeamRoute(
     return (low + high) / 2;
   };
   const headDoc = (scroll: number) =>
-    Math.max(.60, Math.min(sections + .2, map(scroll + viewHeight * .5) + .22));
+    Math.max(.60, Math.min(Math.min(sections + .2, dockDoc), map(scroll + viewHeight * .5) + .22));
   return {
     map,
     headDoc,
     /** What the shader needs to bend the drawn beam the same way. */
     pad: { doc: padDoc, shift: padShift },
+    dock: { doc: dockDoc, shift: dockShift },
     xAt: (page: number, time = 0) => {
       const doc = map(page);
       return (centre(doc) + bend(doc) - .018 * Math.sin(doc * 4) - .008 * Math.sin(doc * 8 + time * .09)) * viewWidth;

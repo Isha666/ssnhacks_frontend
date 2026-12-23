@@ -3836,14 +3836,6 @@ body {
  }
 }
 
-/* The launch and the journey: one canvas behind every section's words, labels and props. */
-.launch-canvas {position:fixed;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;}
-@media(prefers-reduced-motion:reduce) {.launch-canvas {display:none;}}
-/* This section is not a .section, so it needs the same layer as the others. */
-.about-section {position:relative;z-index:2;}
-.rocket-still {display:block;width:100%;height:100%;object-fit:contain;transition:opacity 240ms ease;}
-.launch-live .rocket-still {opacity:0;}
-
 /* One continuous lavender document, including its rolled lower edge. */
 .about-section .about-grid {grid-template-columns:minmax(0,1.5fr) minmax(310px,.8fr);gap:1.5rem;align-items:center;}
 .manifest-stage {position:relative;isolation:isolate;}

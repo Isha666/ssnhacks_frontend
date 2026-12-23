@@ -1,67 +1,88 @@
-import type { Box } from './flight';
+import type { Pad } from './flight';
+import type { Box } from './route';
 
-/** The still picture of the pad is drawn in this frame; the 3D scene lines up with it. */
+/** The still picture of a pad is drawn in this frame; the 3D scene lines up with it. */
 export const FRAME = { width: 460, height: 540, deck: 434, unit: 100 } as const;
 
-/** Where the pad stands on the page. Uses offsets, so entrance animations do not disturb it. */
-export function measurePad() {
-  const rig = document.querySelector<HTMLElement>('#about .rocket-svg-rig');
-  const shell = rig?.offsetParent as HTMLElement | null | undefined;
-  if (!rig || !shell || !rig.offsetWidth) return null;
-  const rect = shell.getBoundingClientRect();
-  const scale = Math.min(rig.offsetWidth / FRAME.width, rig.offsetHeight / FRAME.height);
-  const top = rect.top + window.scrollY + rig.offsetTop;
+/** Page position of an element from its offsets, so entrance animations do not disturb it. */
+function place(el: HTMLElement) {
+  let x = 0;
+  let y = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) {
+    x += e.offsetLeft;
+    y += e.offsetTop;
+  }
+  return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+}
+
+/** Where a pad stands on the page: the launch pad in About, or the dock on the moon. */
+export function measurePad(selector = '#about .rocket-svg-rig'): Pad | null {
+  const rig = document.querySelector<HTMLElement>(selector);
+  if (!rig?.offsetWidth) return null;
+  const r = place(rig);
+  const scale = Math.min(r.width / FRAME.width, r.height / FRAME.height);
   return {
-    x: rect.left + window.scrollX + rig.offsetLeft + rig.offsetWidth / 2,
-    y: top + rig.offsetHeight / 2 + (FRAME.deck - FRAME.height / 2) * scale,
+    x: r.x + r.width / 2,
+    y: r.y + r.height / 2 + (FRAME.deck - FRAME.height / 2) * scale,
     unit: FRAME.unit * scale,
   };
 }
+export const measureDock = () => measurePad('.moon-dock');
 
-const WORDS = '.launch-manifest,h1,h2,h3,h4,p,li,a,button,input,select,textarea,label,img,strong,small';
+const CONTROLS = 'a,button,input,select,textarea,[role="button"],[role="tab"]';
+/** Things that fold or turn as the page scrolls: keep clear of all of them. */
+const SOLID = '.brochure-book,.interactive-brochure,.magnifier,.treasure-lens';
 
 /**
- * Everything on the page the rocket must not touch: words, buttons, cards and
- * the other sections' 3D props, in page pixels. The final goal
- * and the About section's own pad are left out by the caller.
+ * Everything the rocket may not rest on, in page pixels: each line of words, every
+ * control, the pictures, and the main shape of each prop. The empty parts of cards
+ * are free, it flies above them.
  */
 export function measureObstacles(): Box[] {
   const boxes: Box[] = [];
-  for (const section of document.querySelectorAll<HTMLElement>('main > section')) {
-    if (section.id === 'hero') continue;
-    const area = section.getBoundingClientRect();
-    for (const el of section.querySelectorAll<HTMLElement>('*')) {
-      const r = el.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4) continue;
-      if (el.closest('.about-rocket-stage, .signal-viewport')) continue;
-      const prop = el.classList.contains('prop-viewport');
-      if (!prop && el.closest('.prop-viewport, svg')) continue;
-      if (!prop && !el.matches(WORDS)) {
-        // A card: something with its own background or edge, smaller than the section.
-        if (r.width * r.height > area.width * area.height * 0.7) continue;
-        const style = getComputedStyle(el);
-        const filled = /rgba?\((?!.*, 0\)$)/.test(style.backgroundColor) || style.backgroundImage !== 'none';
-        if (!filled && !parseFloat(style.borderTopWidth)) continue;
-      }
-      // A prop does not fill its canvas to the edge.
-      const inset = prop ? 0.08 : 0;
-      const box = {
-        left: r.left + r.width * inset,
-        right: r.right - r.width * inset,
-        top: r.top + window.scrollY + r.height * inset,
-        bottom: r.bottom + window.scrollY - r.height * inset,
-      };
-      // A pinned stage slides through its section, so it can be anywhere in it.
-      const pinned = el.closest<HTMLElement>('.timeline-sticky-stage');
-      if (pinned && getComputedStyle(pinned).position === 'sticky') {
-        const p = pinned.getBoundingClientRect();
-        const travel = Math.max(0, area.height - p.height);
-        const rest = p.top - area.top;
-        box.top -= rest;
-        box.bottom += travel - rest;
-      }
-      boxes.push(box);
+  const scroll = window.scrollY;
+  const stage = document.querySelector<HTMLElement>('.timeline-sticky-stage');
+  let pin: { shift: number; from: number; travel: number } | null = null;
+  if (stage?.parentElement && getComputedStyle(stage).position === 'sticky') {
+    const area = stage.parentElement.getBoundingClientRect();
+    const style = getComputedStyle(stage.parentElement);
+    const top = area.top + scroll + parseFloat(style.paddingTop);
+    const shift = stage.getBoundingClientRect().top + scroll - top;
+    const travel = area.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - stage.offsetHeight;
+    pin = { shift, from: top - (parseFloat(getComputedStyle(stage).top) || 0), travel: Math.max(0, travel) };
+  }
+  const add = (el: Element, r: DOMRect, inset = 0) => {
+    if (r.width < 3 || r.height < 3) return;
+    const pinned = pin && stage?.contains(el);
+    const shift = scroll - (pinned && pin ? pin.shift : 0);
+    boxes.push({
+      left: r.left + r.width * inset,
+      right: r.right - r.width * inset,
+      top: r.top + shift + r.height * inset,
+      bottom: r.bottom + shift - r.height * inset,
+      ...(pinned && pin ? { pin: { from: pin.from, travel: pin.travel } } : {}),
+    });
+  };
+  const range = document.createRange();
+  for (const area of document.querySelectorAll<HTMLElement>('main > section, .site-footer')) {
+    if (area.id === 'hero') continue;
+    const words = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    while (words.nextNode()) {
+      const node = words.currentNode;
+      const parent = node.parentElement;
+      if (!node.nodeValue?.trim() || !parent || parent.closest('.prop-viewport,script,style')) continue;
+      range.selectNodeContents(node);
+      for (const line of range.getClientRects()) add(parent, line);
     }
+    for (const el of area.querySelectorAll(CONTROLS)) add(el, el.getBoundingClientRect());
+    for (const el of area.querySelectorAll('img,svg')) {
+      if (el.closest('.prop-viewport,.about-rocket-stage,a,button')) continue;
+      const r = el.getBoundingClientRect();
+      // Large line drawings lie under the words; icons and pictures are things to avoid.
+      if (r.width < 220 && r.height < 220) add(el, r);
+    }
+    for (const el of area.querySelectorAll('.prop-viewport')) add(el, el.getBoundingClientRect(), 0.12);
+    for (const el of area.querySelectorAll(SOLID)) add(el, el.getBoundingClientRect());
   }
   return boxes;
 }

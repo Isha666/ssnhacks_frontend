@@ -4,6 +4,7 @@ import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { BeamRocket } from './components/BeamRocket';
+import { MoonDock } from './components/MoonDock';
 import { AboutSection } from './components/AboutSection';
 import { PrizesSection } from './components/PrizesSection';
 import {
@@ -1092,6 +1093,7 @@ export function App() {
             </div>
           </div>
         </section>
+        <MoonDock />
       </main>
 
       <footer className="site-footer">

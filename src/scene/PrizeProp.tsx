@@ -45,7 +45,7 @@ export function PrizeProp() {
       <KeyLight position={[3.5, 5, 6]} intensity={2.4} color="#ffe2a0" />
       <directionalLight position={[-4, 2, 4]} intensity={1.1} color="#e6b35b" />
       <pointLight position={[0, 0.9, 0.9]} intensity={1.6} color="#ffd199" />
-      <Fit width={3.9}>
+      <Fit width={4.3}>
         <group ref={hostRef} position={[0, -0.02, 0]} scale={0.33} />
       </Fit>
     </>

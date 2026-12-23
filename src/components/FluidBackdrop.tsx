@@ -2,7 +2,7 @@ import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createBeamRoute, createPageMesh, PAD_BEND } from '../scene/beamPath';
 import { LEVELS, onFrame, type Frame } from '../scene/frameLoop';
-import { measurePad } from '../scene/launch/measure';
+import { measureDock, measurePad } from '../scene/launch/measure';
 import { publishBeam } from '../scene/beamJourney';
 
 const SECTION_PALETTES: Array<{
@@ -100,6 +100,7 @@ export function FluidBackdrop() {
       uniform float uPhone;
       uniform float uDesktopHero;
       uniform vec2 uPad;
+      uniform vec2 uDock;
       uniform vec4 uHeroTitleBounds;
       uniform vec4 uHeroInfoBounds;
 
@@ -118,7 +119,8 @@ export function FluidBackdrop() {
         float altX = 0.5 + 0.30 * wave;
         // Stand on the launch pad: the same bend as createBeamRoute().
         float fromPad = (docY - uPad.x) / ${PAD_BEND.toFixed(2)};
-        return mix(0.73, altX, heroBlend) + uPad.y * exp(-fromPad * fromPad);
+        float fromDock = (docY - uDock.x) / ${PAD_BEND.toFixed(2)};
+        return mix(0.73, altX, heroBlend) + uPad.y * exp(-fromPad * fromPad) + uDock.y * exp(-fromDock * fromDock);
       }
 
       void main() {
@@ -332,6 +334,7 @@ export function FluidBackdrop() {
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
     const uPad = gl.getUniformLocation(program, 'uPad');
+    const uDock = gl.getUniformLocation(program, 'uDock');
     const uHeroTitleBounds = gl.getUniformLocation(program, 'uHeroTitleBounds');
     const uHeroInfoBounds = gl.getUniformLocation(program, 'uHeroInfoBounds');
 
@@ -368,7 +371,7 @@ export function FluidBackdrop() {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      route = createBeamRoute(centers, window.innerWidth, viewH, SECTION_PALETTES.length, measurePad());
+      route = createBeamRoute(centers, window.innerWidth, viewH, SECTION_PALETTES.length, measurePad(), measureDock());
       pxToDocY = route.map;
       ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
@@ -421,7 +424,7 @@ export function FluidBackdrop() {
       const sectionsCount = SECTION_PALETTES.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
-        : Math.max(0.60, Math.min(sectionsCount + 0.2, docFocus + 0.22));
+        : Math.max(0.60, Math.min(sectionsCount + 0.2, route.dock.doc, docFocus + 0.22));
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
@@ -439,6 +442,7 @@ export function FluidBackdrop() {
       const base = lerp3(p0.base, p1.base, mixT);
 
       gl.uniform2f(uPad, route.pad.doc, route.pad.shift);
+      gl.uniform2f(uDock, route.dock.doc, route.dock.shift);
       gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, viewW >= 901 ? 1 : 0);
       gl.uniform4f(uHeroTitleBounds, titleBounds[0] / viewW,

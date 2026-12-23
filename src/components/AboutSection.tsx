@@ -90,7 +90,6 @@ export function AboutSection() {
     compete: null,
   });
   const rocketWrapRef = useRef<HTMLDivElement>(null);
-  const rocketTethersRef = useRef<SVGSVGElement>(null);
 
   const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
   const [selectedStage, setSelectedStage] = useState<StageId | null>('collaborate');
@@ -187,21 +186,6 @@ export function AboutSection() {
         },
         0.25,
       );
-
-      /* The two cables on the vehicle let go just before it lifts (BeamRocket). */
-      if (rocketTethersRef.current) {
-        gsap.to(rocketTethersRef.current.querySelectorAll('.tether--vehicle'), {
-          opacity: 0,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 18%',
-            end: '+=12%',
-            scrub: 0.2,
-            invalidateOnRefresh: true,
-          },
-        });
-      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -270,7 +254,6 @@ export function AboutSection() {
 
             {/* Cables from each plate to the vehicle or its pad (points: launchTethers.ts) */}
             <svg
-              ref={rocketTethersRef}
               className="rocket-orbit-tethers-svg"
               viewBox="0 0 490 540"
               fill="none"
