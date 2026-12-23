@@ -99,6 +99,12 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
     on: '.page-main .registration-sheet-fields::after',
     text: { label: '#c9e8e0', words: '#e6f6ee', details: '#c4d7d2', note: '#becdc9' },
   },
+  'Submit keys': { on: '.page-main .submit-step-btn', text: { words: '#c6d4ea', lit: '#f3f7ff' } },
+  'Submit lamp': { on: '.page-main .submit-step-btn.is-lit .submit-step-badge', text: { number: '#fff' } },
+  'Submit pass and form': {
+    on: '.page-main .submit-grid .participant-gate',
+    text: { title: '#f4f1ea', words: '#dbe5f3', eyebrow: '#e5c48b', note: '#b9c7d8', label: '#c5d3e8', 'form eyebrow': '#a5c8ff' },
+  },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -138,7 +144,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(5);
+    expect(CARDS.length).toBe(6);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
