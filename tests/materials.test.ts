@@ -107,6 +107,10 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
   },
   'FAQ slate': { on: '.page-main .faq-card', text: { question: '#f4f7fb' } },
   'FAQ open slate': { on: '.page-main .faq-card.is-open', text: { question: '#f4f7fb', answer: '#f7f5ff' } },
+  'Contact card': {
+    on: '.page-main .contact-list::before',
+    text: { ink: '#1a2050', names: '#3c4478', icons: '#4048ad', stamp: '#8f1f42' },
+  },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -146,7 +150,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(7);
+    expect(CARDS.length).toBe(8);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 

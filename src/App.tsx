@@ -22,6 +22,7 @@ import './components/cards/timeline.css';
 import './components/cards/register.css';
 import './components/cards/submit.css';
 import './components/cards/faq.css';
+import './components/cards/contact.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
