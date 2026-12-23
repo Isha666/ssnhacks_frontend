@@ -12,7 +12,8 @@ import { BINDING_HOLES, SHEET_OUTLINE, sheetOpenTop } from '../src/components/ma
 const SRC = join(__dirname, '..', 'src');
 const read = (f: string) => readFileSync(join(SRC, f), 'utf8');
 const bare = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-const css = bare(read('components/materials.css'));
+const CARDS = readdirSync(join(SRC, 'components', 'cards')).map((f) => `components/cards/${f}`);
+const css = bare(['components/materials.css', ...CARDS].map(read).join('\n'));
 const sheets = css + bare(read('styles.css') + read('viewport.css') + read('auth/participant.css'));
 const TILES = join(SRC, 'assets', 'materials');
 
@@ -76,6 +77,8 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
       'finale title, date, edition': '#ecd6fc', facts: '#f0dffd', footer: '#e9def0', link: '#c6f5e8', seal: '#ecdff5',
     },
   },
+  'Brochure cover': { on: '.page-main .folio-cover', text: { words: '#fcdbe9' } },
+  'Brochure page': { on: '.page-main .folio-page', text: { title: '#2c0b1b', 'eyebrow, link': '#9d174d' } },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -96,7 +99,7 @@ describe('card materials', () => {
   }
 
   it('no backdrop-filter anywhere, and no live filter on a material', () => {
-    for (const f of ['styles.css', 'viewport.css', 'auth/participant.css', 'components/PrizeMap.css', 'components/materials.css']) {
+    for (const f of ['styles.css', 'viewport.css', 'auth/participant.css', 'components/PrizeMap.css', 'components/materials.css', ...CARDS]) {
       expect(bare(read(f)), f).not.toMatch(/backdrop-filter\s*:/);
     }
     expect(css).not.toMatch(/[\s;{]filter\s*:(?!\s*none)/);
@@ -112,6 +115,11 @@ describe('card materials', () => {
         expect(part.trim()).toMatch(/^(none|opacity|transform|stroke|color|border-color)\b/);
       }
     }
+  });
+
+  it('every section keeps its own material and is loaded', () => {
+    expect(CARDS.length).toBe(1);
+    for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
   it('all tiles together stay under 150 KB, one tile per material', () => {
