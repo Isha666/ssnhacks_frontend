@@ -1,0 +1,53 @@
+/* Timeline: oxblood enamel over pressed steel, the clock and its event plate. */
+.page-main .alarm-clock {
+  border-color:#e79db2;
+  background:
+    var(--tile-enamel) 0 0 / 288px,
+    linear-gradient(214deg,#80203c 0%,#5f0d26 46%,#3d0a19 100%);
+  background-blend-mode:soft-light,normal;
+  box-shadow:
+    inset 0 2px 1px #ffc4d3a6,inset -2px 0 1px #ffc4d34d,inset 0 -5px 4px #1d020ba6,inset 4px 0 4px #1d020b66,
+    inset 0 0 0 4px #ffb2c60f,-9px 15px 20px #0a0105a6;
+}
+.page-main .alarm-clock .countdown-strip {
+  border:0;
+  background:linear-gradient(180deg,#120308 0%,#230711 60%,#2e0b18 100%);
+  box-shadow:inset -2px 4px 7px #050002,inset 0 0 0 1px #0a0104,0 1px 0 #f7a9bd80,1px 0 0 #f7a9bd33;
+}
+.page-main .alarm-phase-badge {border:0;background:#2b0713;box-shadow:inset -1px 2px 3px #0e0106,0 1px 0 #f7a9bd59;}
+.page-main .alarm-bells i {
+  border:0;
+  background:linear-gradient(214deg,#fff0f4 0%,#f2a9c0 26%,#b5567c 62%,#6d2443 88%,#c8809d);
+  box-shadow:inset 0 -3px 2px #4d132b80,-2px 4px 4px #0a010599;
+}
+.page-main .timeline-grid .milestone-dot {
+  border:0;
+  background:radial-gradient(circle at 64% 28%,#6d2038,#3a0c1c 62%,#27060f);
+  box-shadow:0 0 0 2px #ec8ea5,0 0 0 3px #5e1c31,inset 0 1px 1px #ffc4d380,inset 0 -3px 4px #12020899,-4px 7px 7px #0a010599;
+}
+.page-main .timeline-grid .milestone-btn.is-active .milestone-dot {
+  color:#2c0713;
+  background:radial-gradient(circle at 64% 28%,#ffe6ec,#ff9eb1 55%,#e87a92);
+  box-shadow:0 0 0 2px #fff0f3,0 0 0 6px #ff8fa533,inset 0 1px 1px #fff,inset 0 -3px 4px #a8324f80,-4px 7px 7px #0a010599;
+}
+.page-main .milestone-detail {
+  --screw:radial-gradient(circle at 62% 34%,#ffeef2 0 .8px,#c995a5 2px,#6b3a49 3.6px,#170409 4.5px,transparent 5.2px);
+  border:0;border-radius:9px;
+  background:
+    var(--screw) left 6px top 6px / 11px 11px no-repeat,
+    var(--screw) right 6px top 6px / 11px 11px no-repeat,
+    var(--screw) left 6px bottom 6px / 11px 11px no-repeat,
+    var(--screw) right 6px bottom 6px / 11px 11px no-repeat,
+    var(--tile-enamel) 90px 40px / 288px,
+    linear-gradient(214deg,#6e1b31 0%,#4d1021 48%,#2f0a16 100%);
+  background-blend-mode:normal,normal,normal,normal,soft-light,normal;
+  box-shadow:
+    inset 0 1px 0 #ffc4d3cc,inset -1px 0 0 #ffc4d366,inset 0 -2px 1px #150207,inset 2px 0 2px #150207a6,
+    inset 0 0 0 4px #ffb2c60d,-8px 13px 18px #0a0105a6;
+}
+.page-main .milestone-detail::before {display:none;}
+/* The wire plugs in here. */
+.page-main .milestone-detail::after {border:0;background:radial-gradient(circle,#1a0409 0 30%,#d9909f 34% 58%,#4a1422 64%);box-shadow:none;}
+.page-main .milestone-number::before {color:#ecc4cf;}
+.page-main .alarm-clock .timer-date {color:#f3cad6;}
+.page-main .alarm-clock .ist-clock {color:#f0c4d1;}

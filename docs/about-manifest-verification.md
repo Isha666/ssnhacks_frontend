@@ -34,3 +34,9 @@ The editorial revision passed all seven layout sizes with no content overflow or
 ## Colored ink and curved binding refinement
 
 Teal distinguishes the duration and online stage; lavender distinguishes the on-campus stage and selected factual phrases. All content retains the same typeface. Additional static SVG gradients create brighter upper-left and lower-right highlights around a darker central reading area. Fourteen binding-hole centers follow the sheet's existing quadratic left edge, while CSS pixel dimensions keep the holes circular at different aspect ratios. The refinement adds no WebGL canvas, filter, network asset or animation loop. The seven-size layout and reduced-motion checks, production build and 24 tests were repeated successfully.
+
+## Paper and roll (2026-12-23)
+
+The sheet is now an opaque violet paper surface (`src/components/materials.css`) and its lower edge is one roll on a rod, replacing the SVG cylinder and the separate roller. Unrolling moves two nested boxes in opposite directions, so it uses transforms only. It is complete before the sheet reaches the middle of the screen (`sheetOpenTop` in `src/components/manifestSheet.ts`).
+
+Checked in Chrome at 2330x1410, 1440x900, 768x1024, 390x844 and 360x800: the brochure link is on top, clear of the roll (23 to 50 px) and works by a real click. Whole-page scroll at 1.6 px/ms, WebGL off, p95 frame interval 16 ms before and after, at 1440 px and at 390 px with 4x CPU slowdown. Not measured: real phones, and frame rate with WebGL on. Rules: `tests/materials.test.ts`.
