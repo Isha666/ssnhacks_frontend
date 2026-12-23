@@ -20,6 +20,7 @@ import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
 import oracleStill from './assets/models/oracle.webp?url';
+import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
 import signalStill from './assets/models/signal.webp?url';
 
@@ -543,6 +544,7 @@ export function App() {
               fov={36}
               className="prize-viewport" preload={() => import('./scene/PrizeProp')}
               label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
+              poster={prizeStill}
             >
               <PrizeProp />
             </ViewportProp>

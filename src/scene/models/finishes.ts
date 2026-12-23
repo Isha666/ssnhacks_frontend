@@ -21,6 +21,10 @@ export const FINISHES: Record<string, FinishSpec> = {
   satin: { color: '#b4bac5', metalness: 1, roughness: 0.34, wear: 0.12, envMapIntensity: 1.5 },
   dark: { color: '#20232c', metalness: 0.75, roughness: 0.36, wear: 0.12, clearcoat: 0.25, envMapIntensity: 1.3 },
   brass: { color: '#d9ab58', metalness: 1, roughness: 0.24, wear: 0.12, envMapIntensity: 1.5 },
+  // Real gold: the colour comes from reflections, never from a glow.
+  gold: { color: '#f3c565', metalness: 1, roughness: 0.2, wear: 0.08, envMapIntensity: 1.5 },
+  // Satin, not mirror: fully metallic leaves mirror the dark studio and go black.
+  leaf: { color: '#d8d2e2', metalness: 0.7, roughness: 0.28, wear: 0.08, clearcoat: 0.6, envMapIntensity: 1.3 },
   copper: { color: '#d08a5e', metalness: 1, roughness: 0.22, wear: 0.14, envMapIntensity: 1.5 },
   body: { color: '#0b4537', metalness: 0.2, roughness: 0.38, wear: 0.06, clearcoat: 0.9, envMapIntensity: 1.1 },
   rubber: { color: '#15161a', metalness: 0, roughness: 0.85, wear: 0.08, envMapIntensity: 0.5 },

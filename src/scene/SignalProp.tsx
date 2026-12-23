@@ -3,8 +3,12 @@ import { useFrame } from '@react-three/fiber';
 import type * as T from 'three';
 import modelUrl from '../assets/models/signal.glb?url';
 import { KeyLight } from './models/KeyLight';
+import { preloadModel } from './models/loadModel';
 import { createSignal } from './models/signal';
 import { prefersReducedMotion, useProp } from './models/useProp';
+
+// This module is fetched when the section comes near, so fetch its model too.
+void preloadModel(modelUrl);
 
 /**
  * The signal beacon: an endless signal running round a loop on a turntable,

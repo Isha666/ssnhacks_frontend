@@ -28,10 +28,14 @@ function split(pos, nor, idx, maxLen) { // conforming long-edge split: both tria
 
 for (const name of process.argv.slice(2)) {
   const c = cfg[name], ses = (await S.loadSculta()).createSession();
-  const o = ses.eval(readFileSync('sculta/lib.sculta', 'utf8') + '\n' + readFileSync(`sculta/${name}.sculta`, 'utf8'), { strict: true });
+  const o = ses.eval(readFileSync('sculta/lib.sculta', 'utf8') + '\n' + (cfg[name].include ? readFileSync(`sculta/${cfg[name].include}.sculta`, 'utf8') : '') + '\n' + readFileSync(`sculta/${name}.sculta`, 'utf8'), { strict: true });
   if (o.ok === false) throw new Error(o.text);
   const doc = await io.readBinary(new Uint8Array(ses.exportSceneBytes('glb'))); const root = doc.getRoot(); const buf = root.listBuffers()[0];
   const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked']);
+  // Sculta puts a nested pivot on the innermost group; `hoist` moves the pivot its children share up to the group itself.
+  for (const n of root.listNodes()) if ((c.hoist ?? []).includes(n.getName())) { const k = n.listChildren(), t = k[0].getTranslation();
+    if (k.some(q => q.getTranslation().some((v, i) => Math.abs(v - t[i]) > 1e-4))) throw new Error(n.getName() + ': children do not share one pivot');
+    n.setTranslation([...t]); k.forEach(q => q.setTranslation([0, 0, 0])); }
   for (const n of root.listNodes()) { n.setExtras({}); const m = n.getMesh(); if (!m) continue; m.setName(n.getName());
     for (const p of m.listPrimitives()) { const mat = p.getMaterial()?.getName() ?? '?';
       let pos = [...p.getAttribute('POSITION').getArray()], nor = [...p.getAttribute('NORMAL').getArray()], idx = [...p.getIndices().getArray()];

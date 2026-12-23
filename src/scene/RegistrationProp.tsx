@@ -3,11 +3,15 @@ import { useFrame } from '@react-three/fiber';
 import type * as T from 'three';
 import modelUrl from '../assets/models/printer.glb?url';
 import { KeyLight } from './models/KeyLight';
+import { preloadModel } from './models/loadModel';
 import { createPrinter } from './models/printer';
 import { prefersReducedMotion, useProp } from './models/useProp';
 import { printerCycle } from './PrinterCycle';
 
 const DONE = 4;
+
+// This module is fetched when the section comes near, so fetch its model too.
+void preloadModel(modelUrl);
 
 /**
  * The registration printer. Sending the form presses its button, feeds the

@@ -1,88 +1,61 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
-import { materials } from './builders';
-import { createFloatingCoins, createPrizeMechanism } from './PrizeMechanism';
+import modelUrl from '../assets/models/prize.glb?url';
 import { createPendulums, stepPendulums } from '../motion/pendulums';
+import { Fit } from './Fit';
+import { KeyLight } from './models/KeyLight';
+import { preloadModel } from './models/loadModel';
+import { createPrize } from './models/prize';
+import { prefersReducedMotion, useProp } from './models/useProp';
+
+// This module is fetched when the section comes near, so fetch its model too.
+void preloadModel(modelUrl);
 
 /**
- * Scaled-down real 3D Reward mechanism from the original site:
- * silver/copper chassis, opening pedestal lids, falling ₹70,000 numerals
- * with pendulum collision physics, and orbiting minted rupee coins.
+ * The reward gantry: a winch lowers the ₹70,000 numerals, which swing and
+ * knock into each other, while the pedestal opens to raise a laurel.
  */
 export function PrizeProp() {
   const hostRef = useRef<T.Group>(null);
-  const startTimeRef = useRef<number | null>(null);
-
-  const sceneData = useMemo(() => {
-    const f = materials();
-    const prize = createPrizeMechanism(f);
-    const pendulums = createPendulums(prize.colliders);
-    const coins = createFloatingCoins(18);
-    prize.root.scale.setScalar(0.32);
-    coins.root.scale.setScalar(0.32);
-    return { prize, pendulums, coins };
-  }, []);
+  const prize = useProp(modelUrl, createPrize, hostRef);
+  const pendulums = useMemo(() => (prize ? createPendulums(prize.colliders) : null), [prize]);
+  const elapsed = useRef(0);
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    host.add(sceneData.prize.root, sceneData.coins.root);
-    return () => {
-      host.remove(sceneData.prize.root, sceneData.coins.root);
-    };
-  }, [sceneData]);
+    if (!prize) return;
+    elapsed.current = 0;
+    prize.open(1, prefersReducedMotion());
+    if (!prefersReducedMotion()) return;
+    prize.colliders.forEach((_, i) => prize.setDrop(i, 1));
+    prize.setCoins(1);
+  }, [prize]);
 
-  useFrame((state, frameDelta) => {
-    const delta = Math.min(frameDelta, .05);
-    const t = state.clock.getElapsedTime();
-    if (startTimeRef.current === null) {
-      startTimeRef.current = t;
-    }
-    const elapsed = t - startTimeRef.current;
-    const arrival = T.MathUtils.smoothstep(elapsed, 0.1, 1.35);
-
-    stepPendulums(sceneData.pendulums, delta);
-
-    // Open pedestal lids smoothly on arrival
-    sceneData.prize.lids.forEach((hinge, idx) => {
-      const sign = idx === 0 ? 1 : -1;
-      hinge.rotation.z = sign * arrival * 0.95;
+  useFrame((_, frameDelta) => {
+    if (!prize || !pendulums || prefersReducedMotion()) return;
+    const dt = Math.min(frameDelta, 0.05);
+    elapsed.current += dt;
+    const t = elapsed.current;
+    const arrival = T.MathUtils.smoothstep(t, 0.1, 1.35);
+    stepPendulums(pendulums, dt);
+    pendulums.bodies.forEach((body, i) => {
+      prize.setDrop(i, T.MathUtils.smoothstep(t - i * 0.09, 0.15, 1.05));
+      prize.setSwing(i, body.angle * arrival);
     });
-
-    // Staggered falling numerals + pendulum swing
-    sceneData.prize.letters.forEach((pivot, i) => {
-      const dropDelay = i * 0.09;
-      const dropProgress = T.MathUtils.smoothstep(
-        elapsed - dropDelay,
-        0.15,
-        1.05,
-      );
-      const drop = sceneData.prize.drops[i];
-      if (drop) {
-        drop.payload.position.y = (1 - dropProgress) * 1.45;
-        drop.wire.scale.y = Math.max(0.15, dropProgress);
-      }
-      const body = sceneData.pendulums.bodies[i];
-      if (body) {
-        pivot.rotation.z = body.angle * arrival;
-      }
-    });
-
-    sceneData.coins.update(t, arrival);
-
-    if (hostRef.current) {
-      hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.06;
-    }
+    prize.setCoins(arrival);
+    prize.update(dt);
+    if (hostRef.current) hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.06;
   });
 
   return (
     <>
       <ambientLight intensity={0.25} />
-      <directionalLight position={[4, 6, 6]} intensity={2.2} color="#ffe2a0" />
+      <KeyLight position={[3.5, 5, 6]} intensity={2.4} color="#ffe2a0" />
       <directionalLight position={[-4, 2, 4]} intensity={1.1} color="#e6b35b" />
-      <pointLight position={[0, 1.5, 3]} intensity={2.4} color="#ffd199" />
-      <group ref={hostRef} position={[0, 0, 0]} />
+      <pointLight position={[0, 0.9, 0.9]} intensity={1.6} color="#ffd199" />
+      <Fit width={3.9}>
+        <group ref={hostRef} position={[0, -0.02, 0]} scale={0.33} />
+      </Fit>
     </>
   );
 }

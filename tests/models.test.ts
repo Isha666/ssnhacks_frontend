@@ -6,6 +6,7 @@ import * as T from 'three';
 import { bindNodes, parseModel } from '../src/scene/models/loadModel';
 import { createOracle, ORACLE_PARTS } from '../src/scene/models/oracle';
 import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/models/printer';
+import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
 import { createSignal, SIGNAL_LIMITS, SIGNAL_PARTS } from '../src/scene/models/signal';
 
 const SRC = join(__dirname, '..', 'src');
@@ -32,6 +33,7 @@ describe('model files', () => {
     'oracle.glb': ORACLE_PARTS,
     'signal.glb': SIGNAL_PARTS,
     'printer.glb': PRINTER_PARTS,
+    'prize.glb': PRIZE_PARTS,
   };
 
   it.each(files)('%s has every part its controller drives', async (f) => {
@@ -221,5 +223,81 @@ describe('printer controller', () => {
     expect(n.button.position.distanceTo(rest)).toBeCloseTo(PRINTER_LIMITS.buttonTravel, 4);
     settle(c, 3);
     expect(n.button.position.distanceTo(rest)).toBeLessThan(1e-3);
+  });
+});
+
+describe('prize controller', () => {
+  let c: ReturnType<typeof createPrize>;
+  let n: Record<(typeof PRIZE_PARTS)[number], T.Object3D>;
+  const centre = (o: T.Object3D) => {
+    c.root.updateMatrixWorld(true);
+    return new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+  };
+  beforeAll(async () => {
+    const m = await load('prize');
+    c = createPrize(m, 6);
+    n = bindNodes(m, PRIZE_PARTS);
+  });
+
+  it('starts shut and opens both lids outward to their stops', () => {
+    expect(n.laurel.visible).toBe(false);
+    c.open(4, true);
+    expect(n.lid_right.rotation.z).toBeCloseTo(-PRIZE_LIMITS.lid, 5);
+    expect(n.lid_left.rotation.z).toBeCloseTo(PRIZE_LIMITS.lid, 5);
+    expect(n.laurel.scale.x).toBeCloseTo(1, 5);
+    c.root.updateMatrixWorld(true);
+    const lid = new T.Box3().setFromObject(n.lid_right);
+    expect(lid.max.y - lid.min.y).toBeGreaterThan(1); // stands up, not down through the base
+    expect(lid.max.y).toBeGreaterThan(n.lid_right.getWorldPosition(new T.Vector3()).y + 1);
+  });
+
+  it('lowers one numeral and leaves its neighbours alone', () => {
+    for (let i = 0; i < 7; i++) c.setDrop(i, 1);
+    const [a, b] = [centre(n.numeral_1_body), centre(n.numeral_2_body)];
+    c.setDrop(1, 0);
+    expect(centre(n.numeral_1_body).y).toBeGreaterThan(a.y + 0.3);
+    expect(centre(n.numeral_2_body).y).toBeCloseTo(b.y, 5);
+    c.setDrop(1, 1);
+    expect(centre(n.numeral_1_body).y).toBeCloseTo(a.y, 5);
+  });
+
+  it('a numeral swings from its trolley and stops at the limit', () => {
+    c.setSwing(2, 3);
+    expect(n.numeral_2.rotation.z).toBeCloseTo(PRIZE_LIMITS.swing, 5);
+    c.setSwing(2, 0);
+    expect(n.numeral_1.rotation.z).toBe(0);
+  });
+
+  it('collision shapes come from the drawn numerals and hang apart at rest', () => {
+    expect(c.colliders).toHaveLength(7);
+    for (let i = 1; i < 7; i++) {
+      const [a, b] = [c.colliders[i - 1], c.colliders[i]];
+      expect(b.anchor - a.anchor).toBeGreaterThan((a.width + b.width) / 2 - 0.12);
+      expect(b.length).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('numerals and coins are real gold, and the laurel stays satin', () => {
+    const mat = (o: T.Object3D | undefined) => (o as T.Mesh).material as T.MeshPhysicalMaterial;
+    const coin = mat(c.root.getObjectByName('coins_coin_disc'));
+    expect(mat(n.numeral_0_body)).toBe(coin);
+    expect(coin.metalness).toBe(1);
+    expect(coin.emissive.getHex() * coin.emissiveIntensity).toBe(0);
+    // Fully metallic leaves mirror the dark studio and turn black.
+    expect(mat(c.root.getObjectByName('laurel_leaves')).metalness).toBeLessThan(1);
+  });
+});
+
+describe('model downloads', () => {
+  it('each model is fetched with its own section module, never by the page itself', () => {
+    for (const s of readdirSync(join(SRC, 'scene')).filter((f) => /Prop\.tsx$/.test(f))) {
+      const code = readFileSync(join(SRC, 'scene', s), 'utf8');
+      if (code.includes('.glb?url')) expect(code, s).toContain('void preloadModel(modelUrl)');
+    }
+    for (const f of ['App.tsx', 'Root.tsx', 'main.tsx']) {
+      const code = readFileSync(join(SRC, f), 'utf8');
+      expect(code).not.toMatch(/\.glb|preloadModel/);
+      expect(code).not.toMatch(/^import .*scene\/(?!Viewport)\w+Prop'/m);
+    }
   });
 });
