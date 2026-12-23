@@ -1,0 +1,26 @@
+/* Register: the printer's own green enamel, a milled tray, two brushed steel rails. */
+.page-main .form-card-mint {
+  --mint-rail:linear-gradient(180deg,#5f7470 0%,#f4fbf8 20%,#a9bbb6 38%,#6b7f7a 58%,#273431 84%,#5a6d68 100%);
+}
+.page-main .form-card-mint::before {
+  --plate-edge:linear-gradient(180deg,transparent 4px,#d7ffee8c 4px 5px,transparent 6px calc(100% - 10px),#03110c99 calc(100% - 4px));
+  background:
+    var(--plate-edge),
+    var(--tile-enamel) 0 0 / 288px,
+    linear-gradient(216deg,#2c6b57 0%,#1f5344 36%,#173f35 68%,#102e27 100%);
+  background-blend-mode:normal,soft-light,normal;
+}
+.page-main .form-card-mint .registration-sheet-title {color:#f1fff9;text-shadow:0 1px 1px #06201a;}
+.page-main .registration-sheet-title::before {background:linear-gradient(90deg,#a7e8d0 0 39%,transparent 39% 59%,#a7e8d0 59%);}
+/* Milled into the plate: the near wall is dark, the far lip lit. */
+.page-main .registration-sheet-fields::before {background:linear-gradient(218deg,#030c09 0%,#0b1f19 45%,#6fae97 88%,#b9f2dc 100%);}
+.page-main .registration-sheet-fields::after {
+  inset:1.5px;
+  background:linear-gradient(180deg,#07130f 0,#0f221c 16px,#13291f 100%);
+}
+.page-main .registration-sheet-fields :is(input,select) {
+  border:0;background-color:#081410;color:#f2fff9;
+  box-shadow:inset -1px 2px 4px #010403,inset 0 0 0 1px #2b4d42,0 1px 0 #7cc4aa66;
+}
+.page-main .registration-sheet-fields :is(input,select)::placeholder {color:#97b3a8;opacity:1;}
+.page-main .form-card-mint .mint-status {color:#eafff6;}

@@ -16,6 +16,14 @@ import {
   TRACKS,
 } from './content/event';
 import './components/materials.css';
+import './components/cards/brochure.css';
+import './components/cards/prizes.css';
+import './components/cards/tracks.css';
+import './components/cards/timeline.css';
+import './components/cards/register.css';
+import './components/cards/submit.css';
+import './components/cards/faq.css';
+import './components/cards/contact.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 

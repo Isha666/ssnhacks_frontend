@@ -12,7 +12,8 @@ import { BINDING_HOLES, SHEET_OUTLINE, sheetOpenTop } from '../src/components/ma
 const SRC = join(__dirname, '..', 'src');
 const read = (f: string) => readFileSync(join(SRC, f), 'utf8');
 const bare = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, '');
-const css = bare(read('components/materials.css'));
+const CARDS = readdirSync(join(SRC, 'components', 'cards')).map((f) => `components/cards/${f}`);
+const css = bare(['components/materials.css', ...CARDS].map(read).join('\n'));
 const sheets = css + bare(read('styles.css') + read('viewport.css') + read('auth/participant.css'));
 const TILES = join(SRC, 'assets', 'materials');
 
@@ -76,6 +77,40 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
       'finale title, date, edition': '#ecd6fc', facts: '#f0dffd', footer: '#e9def0', link: '#c6f5e8', seal: '#ecdff5',
     },
   },
+  'Brochure cover': { on: '.page-main .folio-cover', text: { words: '#fcdbe9' } },
+  'Brochure page': { on: '.page-main .folio-page', text: { title: '#2c0b1b', 'eyebrow, link': '#9d174d' } },
+  'Tracks glass': { on: '.page-main .track-card', text: { title: '#f2fdff', words: '#c3d6dc' } },
+  'Timeline clock': {
+    on: '.page-main .alarm-clock',
+    text: { label: '#ffe4eb', date: '#f3cad6', 'local time': '#f0c4d1' },
+  },
+  'Timeline clock wells': { on: '.page-main .alarm-clock .countdown-strip', text: { digits: '#ff9caa', units: '#e2a9ba' } },
+  'Timeline event plate': {
+    on: '.page-main .milestone-detail',
+    text: { title: '#fff4f5', words: '#f7f5ff', number: '#f8c0c5', event: '#ecc4cf', controls: '#f3dce2' },
+  },
+  'Timeline stops': { on: '.page-main .timeline-grid .milestone-dot', text: { number: '#ffe8ef' } },
+  'Timeline chosen stop': {
+    on: '.page-main .timeline-grid .milestone-btn.is-active .milestone-dot',
+    text: { number: '#2c0713' },
+  },
+  'Register enamel': { on: '.page-main .form-card-mint::before', text: { title: '#f1fff9', status: '#eafff6' } },
+  'Register tray': {
+    on: '.page-main .registration-sheet-fields::after',
+    text: { label: '#c9e8e0', words: '#e6f6ee', details: '#c4d7d2', note: '#becdc9' },
+  },
+  'Submit keys': { on: '.page-main .submit-step-btn', text: { words: '#c6d4ea', lit: '#f3f7ff' } },
+  'Submit lamp': { on: '.page-main .submit-step-btn.is-lit .submit-step-badge', text: { number: '#fff' } },
+  'Submit pass and form': {
+    on: '.page-main .submit-grid .participant-gate',
+    text: { title: '#f4f1ea', words: '#dbe5f3', eyebrow: '#e5c48b', note: '#b9c7d8', label: '#c5d3e8', 'form eyebrow': '#a5c8ff' },
+  },
+  'FAQ slate': { on: '.page-main .faq-card', text: { question: '#f4f7fb' } },
+  'FAQ open slate': { on: '.page-main .faq-card.is-open', text: { question: '#f4f7fb', answer: '#f7f5ff' } },
+  'Contact card': {
+    on: '.page-main .contact-list::before',
+    text: { ink: '#1a2050', names: '#3c4478', icons: '#4048ad', stamp: '#8f1f42' },
+  },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -96,7 +131,7 @@ describe('card materials', () => {
   }
 
   it('no backdrop-filter anywhere, and no live filter on a material', () => {
-    for (const f of ['styles.css', 'viewport.css', 'auth/participant.css', 'components/PrizeMap.css', 'components/materials.css']) {
+    for (const f of ['styles.css', 'viewport.css', 'auth/participant.css', 'components/PrizeMap.css', 'components/materials.css', ...CARDS]) {
       expect(bare(read(f)), f).not.toMatch(/backdrop-filter\s*:/);
     }
     expect(css).not.toMatch(/[\s;{]filter\s*:(?!\s*none)/);
@@ -112,6 +147,11 @@ describe('card materials', () => {
         expect(part.trim()).toMatch(/^(none|opacity|transform|stroke|color|border-color)\b/);
       }
     }
+  });
+
+  it('every section keeps its own material and is loaded', () => {
+    expect(CARDS.length).toBe(8);
+    for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
   it('all tiles together stay under 150 KB, one tile per material', () => {

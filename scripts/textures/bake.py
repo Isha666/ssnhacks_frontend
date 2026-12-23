@@ -40,10 +40,10 @@ def tileable(a, edge):
     return a[:n, :n]
 
 
-def save(name, a, contrast, quality, keep=12):
+def save(name, a, contrast, quality, keep=12, limit=3.2):
     a = a - wrap_blur(a, keep)  # no large blotches: they show the repeat
     a = a / (a.std() + 1e-6) * contrast
-    a = np.clip(128 + np.clip(a, -3.2 * contrast, 3.2 * contrast), 0, 255)
+    a = np.clip(128 + np.clip(a, -limit * contrast, limit * contrast), 0, 255)
     path = OUT / f"{name}.webp"
     Image.fromarray(a.astype("uint8")).save(path, quality=quality, method=6)
     print(path.name, path.stat().st_size, a.shape)
@@ -84,5 +84,6 @@ OUT.mkdir(parents=True, exist_ok=True)
 save("paper", paper(), 13, 50, 3)
 save("brushed", brushed(), 17, 40)
 save("hide", tileable(load("fabric_leather_02", (430, 40, 1010, 620), 352), 48), 20, 48, 10)
-save("slate", tileable(load("slate_floor", (605, 447, 755, 597), 232), 40), 15, 52, 9)
-save("enamel", tileable(load("blue_metal_plate", (318, 60, 770, 512), 336), 48), 13, 46, 7)
+# Turned, so the cleft lines run along the tablets.
+save("slate", tileable(load("slate_floor", (605, 447, 755, 597), 296), 40).T, 11, 50, 9, 2.2)
+save("enamel", tileable(load("blue_metal_plate", (318, 60, 770, 512), 336), 48), 8, 50, 6, 1.5)

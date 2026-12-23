@@ -1,12 +1,12 @@
-// node build.mjs <name...> : sculta/<name>.sculta -> Sculta GLB -> split long edges -> baked ambient occlusion (COLOR_0) -> quantized .glb
-import * as S from 'sculta-3d'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// node build.mjs <name...> : <name>.sculta -> Sculta GLB -> split long edges -> baked ambient occlusion (COLOR_0) -> quantized .glb
+import * as S from 'sculta-3d'; import { fileURLToPath } from 'node:url'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { NodeIO, Document } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { quantize, prune, reorder } from '@gltf-transform/functions';
 import { EXTMeshoptCompression } from '@gltf-transform/extensions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import * as T from 'three'; import { MeshBVH } from 'three-mesh-bvh';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-const OUT = process.env.OUT ?? 'C:/projects/ssnhacks-sculta/src/assets/models';
-const cfg = JSON.parse(readFileSync('build.config.json', 'utf8'));
+const HERE = new URL('./', import.meta.url), OUT = process.env.OUT ?? fileURLToPath(new URL('../../src/assets/models', HERE));
+const cfg = JSON.parse(readFileSync(new URL('build.config.json', HERE), 'utf8'));
 await MeshoptEncoder.ready; await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); mkdirSync(OUT, { recursive: true });
 
@@ -30,7 +30,7 @@ function split(pos, nor, idx, maxLen) { // conforming long-edge split: both tria
 
 for (const name of process.argv.slice(2)) {
   const c = cfg[name], ses = (await S.loadSculta()).createSession();
-  const o = ses.eval(readFileSync('sculta/lib.sculta', 'utf8') + '\n' + (cfg[name].include ? readFileSync(`sculta/${cfg[name].include}.sculta`, 'utf8') : '') + '\n' + readFileSync(`sculta/${name}.sculta`, 'utf8'), { strict: true });
+  const o = ses.eval(readFileSync(new URL('lib.sculta', HERE), 'utf8') + '\n' + (cfg[name].include ? readFileSync(new URL(`${cfg[name].include}.sculta`, HERE), 'utf8') : '') + '\n' + readFileSync(new URL(`${name}.sculta`, HERE), 'utf8'), { strict: true });
   if (o.ok === false) throw new Error(o.text);
   const doc = await io.readBinary(new Uint8Array(ses.exportSceneBytes('glb'))); const root = doc.getRoot(); const buf = root.listBuffers()[0];
   const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked', 'heat']);

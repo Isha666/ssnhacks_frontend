@@ -1,0 +1,24 @@
+/* FAQ: the Oracle answers from split slate. Each tablet broke a little differently. */
+.page-main .faq-card {
+  border:0;border-radius:7px 3px 6px 4px / 4px 6px 3px 7px;
+  background:
+    var(--tile-slate) 0 0 / 256px,
+    linear-gradient(216deg,#3a414b 0%,#2b313a 45%,#20252d 100%);
+  background-blend-mode:soft-light,normal;
+  box-shadow:
+    inset 0 1px 0 #c3cedd,inset -1px 0 0 #97a3b373,inset 0 2px 2px #c3cedd40,inset 0 -3px 2px #0b0e13cc,inset 2px 0 2px #0b0e1399,
+    -6px 10px 13px #020306b3;
+}
+.page-main .faq-card:nth-child(2n) {border-radius:4px 6px 3px 8px / 6px 3px 8px 4px;background-position:70px 40px,0 0;}
+.page-main .faq-card:nth-child(3n) {border-radius:6px 4px 8px 3px / 3px 7px 4px 6px;background-position:130px 95px,0 0;}
+.page-main .faq-card.is-open {
+  background:
+    var(--tile-slate) 20px 60px / 256px,
+    linear-gradient(216deg,#485160 0%,#363d49 45%,#282e38 100%);
+  background-blend-mode:soft-light,normal;
+}
+/* Cut letters: shade above, a lit lip below. */
+.page-main .faq-trigger {color:#f4f7fb;text-shadow:0 -1px 0 #0a0d12,0 1px 0 #6b778833;}
+.page-main .faq-trigger:focus-visible {outline:2px solid #dfe8f5;outline-offset:6px;border-radius:2px;}
+.page-main .faq-trigger:hover {color:#fff;}
+.page-main .faq-answer {border-top:1px solid #0d1116;box-shadow:inset 0 1px 0 #7d899a59;padding-top:.7rem;text-shadow:0 1px 2px #0a0d12;}

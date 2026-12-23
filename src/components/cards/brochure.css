@@ -1,0 +1,39 @@
+/* Brochure: a wine leather cover with a foil star, over a small stack of uncoated pages. */
+.page-main .folio-cover,
+.page-main .folio-cover::after {
+  background:
+    var(--tile-hide) 0 0 / 304px,
+    linear-gradient(218deg,#8f1c4c 0%,#74123b 42%,#4d0a27 100%);
+  background-blend-mode:soft-light,normal;
+}
+.page-main .folio-cover {
+  border:0;border-radius:9px 2px 2px 9px;
+  box-shadow:
+    inset 0 1px 0 #f3a9c6b3,inset 2px 0 1px #2a0415,inset 0 -2px 1px #2a0415,
+    inset -16px 0 14px -9px #1d020fcc,-7px 12px 20px #08020699;
+}
+/* Saddle stitch, a thread at a time, pressed into the leather. */
+.page-main .folio-cover::before {
+  content:'';position:absolute;inset:10px 16px 10px 10px;border:1.5px dashed #e79bb8a6;border-radius:4px;
+  box-shadow:0 0 0 1.5px #2f051870,inset 0 0 0 1px #2f051840;pointer-events:none;backface-visibility:hidden;
+}
+.page-main .folio-cover::after {border:1.5px dashed #e79bb8a6;outline:9px solid #5e0f31;border-radius:3px;inset:8px;box-shadow:0 0 0 1.5px #2f051870;}
+.page-main .folio-crest {
+  background:linear-gradient(222deg,#fff3f8,#f5b3cd 38%,#c06a8e 62%,#ffdbe8);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.page-main .folio-cover :is(.folio-tag,.folio-date) {color:#fcdbe9;text-shadow:0 1px 1px #2a0415;}
+.page-main .folio-page {
+  position:relative;border:0;border-radius:2px 4px 4px 2px;
+  background:
+    var(--gutter-edge),
+    var(--tile-paper) 0 0 / 256px,
+    linear-gradient(218deg,#fff6f7 0%,#fbeaef 55%,#efd8e0 100%);
+  background-blend-mode:normal,soft-light,normal;
+  --gutter-edge:linear-gradient(90deg,#4a122b80 0,#6b274233 9px,transparent 26px);
+  /* The other pages, then the back cover, then the desk. */
+  box-shadow:
+    inset 0 1px 0 #fff,1px 1px 0 #cfaebb,2px 2px 0 #f7e6ec,3px 3px 0 #c4a0af,4px 4px 0 #f3dfe6,5px 5px 0 #b88fa0,
+    7px 6px 0 #5e0f31,8px 7px 0 #38061c,-3px 16px 20px #08020699;
+}
+.page-main .folio-page :is(.folio-eyebrow,.folio-download-link) {color:#9d174d;}
