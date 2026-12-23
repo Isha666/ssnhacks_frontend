@@ -1,12 +1,14 @@
 // node build.mjs <name...> : sculta/<name>.sculta -> Sculta GLB -> split long edges -> baked ambient occlusion (COLOR_0) -> quantized .glb
 import * as S from 'sculta-3d'; import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { NodeIO, Document } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
-import { quantize, prune, dedup, weld } from '@gltf-transform/functions';
+import { quantize, prune, reorder } from '@gltf-transform/functions';
+import { EXTMeshoptCompression } from '@gltf-transform/extensions'; import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import * as T from 'three'; import { MeshBVH } from 'three-mesh-bvh';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const OUT = process.env.OUT ?? 'C:/projects/ssnhacks-sculta/src/assets/models';
 const cfg = JSON.parse(readFileSync('build.config.json', 'utf8'));
-const io = new NodeIO().registerExtensions(ALL_EXTENSIONS); mkdirSync(OUT, { recursive: true });
+await MeshoptEncoder.ready; await MeshoptDecoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder, 'meshopt.decoder': MeshoptDecoder }); mkdirSync(OUT, { recursive: true });
 
 function split(pos, nor, idx, maxLen) { // conforming long-edge split: both triangles on an edge decide by the same length test
   for (let pass = 0; pass < 7; pass++) {
@@ -31,7 +33,7 @@ for (const name of process.argv.slice(2)) {
   const o = ses.eval(readFileSync('sculta/lib.sculta', 'utf8') + '\n' + (cfg[name].include ? readFileSync(`sculta/${cfg[name].include}.sculta`, 'utf8') : '') + '\n' + readFileSync(`sculta/${name}.sculta`, 'utf8'), { strict: true });
   if (o.ok === false) throw new Error(o.text);
   const doc = await io.readBinary(new Uint8Array(ses.exportSceneBytes('glb'))); const root = doc.getRoot(); const buf = root.listBuffers()[0];
-  const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked']);
+  const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked', 'heat']);
   // Sculta puts a nested pivot on the innermost group; `hoist` moves the pivot its children share up to the group itself.
   for (const n of root.listNodes()) if ((c.hoist ?? []).includes(n.getName())) { const k = n.listChildren(), t = k[0].getTranslation();
     if (k.some(q => q.getTranslation().some((v, i) => Math.abs(v - t[i]) > 1e-4))) throw new Error(n.getName() + ': children do not share one pivot');
@@ -52,7 +54,7 @@ for (const name of process.argv.slice(2)) {
   const dirs = Array.from({ length: N }, (_, i) => { const u = (i + 0.5) / N, a = i * 2.399963; const r = Math.sqrt(u); return new T.Vector3(r * Math.cos(a), r * Math.sin(a), Math.sqrt(1 - u)); });
   let tris = 0;
   for (const m of meshes) { tris += m.g.index.count / 3; if (skip.has(m.mat)) continue;
-    const bvh = m.moving ? bvhOf(solid.filter(s => s.n.getParentNode?.() === m.n.getParentNode?.() && s.moving)) : stillB; const P = m.g.attributes.position, Nn = m.g.attributes.normal; const col = new Uint8Array(P.count * 4);
+    const bvh = m.moving ? bvhOf(solid.filter(s => s.n.getParentNode?.() === m.n.getParentNode?.() && s.moving && (s === m || !(c.noOcclude ?? []).includes(s.n.getName())))) : stillB; const P = m.g.attributes.position, Nn = m.g.attributes.normal; const col = new Uint8Array(P.count * 4);
     for (let i = 0; i < P.count; i++) { nv.fromBufferAttribute(Nn, i).normalize(); pv.fromBufferAttribute(P, i).addScaledVector(nv, 0.004); q.setFromUnitVectors(up, nv); let occ = 0;
       for (const r of dirs) { d.copy(r).applyQuaternion(q); ray.set(pv, d); const h = bvh.raycastFirst(ray, T.DoubleSide, 0, R); if (h) occ += 1 - (h.distance / R) ** 2 * 0.9; }
       const ao = (c.noAO ?? []).includes(m.n.getName()) ? 255 : Math.round(255 * Math.max(0.12, 1 - occ / N) ** 1.15); col.set([ao, ao, ao, 255], i * 4); }
@@ -63,6 +65,9 @@ for (const name of process.argv.slice(2)) {
     m.p.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(uv).setBuffer(buf)); }
   root.getAsset().generator = 'Sculta 0.4.7 + build.mjs'; root.setExtras({});
   await doc.transform(prune({ keepAttributes: true, keepLeaves: true, keepExtras: false }), quantize({ quantizePosition: 14, quantizeNormal: 12, quantizeTexcoord: 12, quantizeColor: 8, quantizationVolume: 'mesh', pattern: /^(?!TEXCOORD)/ }));
+  // about 3x smaller; the decoder (8 KB) ships with three
+  await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));
+  doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   const bin = await io.writeBinary(doc); writeFileSync(`${OUT}/${name}.glb`, bin);
   if (process.env.V) console.log(meshes.map(m => [m.g.index.count / 3, m.n.getName()]).sort((a, b) => b[0] - a[0]).slice(0, 14).join(' | '));
   console.log(name, 'KB', (bin.length / 1024).toFixed(0), 'tris', tris, 'meshes', meshes.length, root.listNodes().map(n => n.getName()).join(' '));

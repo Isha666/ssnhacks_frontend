@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /**
  * Loads the .glb props that ship inside this site's own bundle.
@@ -24,7 +25,7 @@ export function preloadModel(url: string) {
 }
 
 export async function parseModel(data: ArrayBuffer) {
-  const gltf = await new GLTFLoader().parseAsync(data, '');
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(data, '');
   return gltf.scene as T.Group;
 }
 
