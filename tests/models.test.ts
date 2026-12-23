@@ -11,6 +11,7 @@ import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/priz
 import { createRocket, ROCKET_LIMITS, ROCKET_PARTS } from '../src/scene/models/rocket';
 import { createSignal, SIGNAL_LIMITS, SIGNAL_PARTS } from '../src/scene/models/signal';
 import { TIMELINE_PARTS } from '../src/scene/TimelineEngine';
+import { TRACKS_PARTS } from '../src/scene/Tracks';
 
 const SRC = join(__dirname, '..', 'src');
 const MODELS = join(SRC, 'assets', 'models');
@@ -40,6 +41,7 @@ describe('model files', () => {
     'prize.glb': PRIZE_PARTS,
     'rocket.glb': ROCKET_PARTS,
     'timeline.glb': TIMELINE_PARTS,
+    'tracks.glb': TRACKS_PARTS,
   };
 
   it.each(files)('%s has every part its controller drives', async (f) => {

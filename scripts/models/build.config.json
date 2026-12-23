@@ -319,5 +319,88 @@
    12,
    10
   ]
+ },
+ "tracks": {
+  "maxEdge": 0.5,
+  "aoRadius": 0.5,
+  "moving": [
+   "carousel"
+  ],
+  "noSplit": [
+   "stand_foot",
+   "stand_seam",
+   "stand_neck",
+   "stand_bolts",
+   "table_trim",
+   "table_teeth",
+   "feet_ring",
+   "plates",
+   "plate_rims",
+   "mast",
+   "mast_head",
+   "arms",
+   "bells",
+   "caps",
+   "seals",
+   "ai_foot",
+   "ai_board",
+   "ai_pins",
+   "ai_lid",
+   "ai_die",
+   "ai_cores",
+   "ai_post",
+   "dev_case",
+   "dev_bezel",
+   "dev_glass",
+   "dev_text",
+   "dev_keys",
+   "chain_blocks",
+   "chain_links",
+   "chain_cores",
+   "chain_pin",
+   "wind_mast",
+   "wind_nacelle",
+   "wind_rotor",
+   "sun_frame",
+   "sun_cells",
+   "sun_post",
+   "sun_store",
+   "sun_cell_case",
+   "sun_cell_cap",
+   "xr_shell",
+   "xr_face",
+   "xr_eyes",
+   "xr_pad",
+   "xr_strap",
+   "xr_clips",
+   "xr_post",
+   "xr_foot",
+   "xr_pad_body",
+   "xr_sticks",
+   "xr_keys",
+   "xr_prop",
+   "dev_vents",
+   "ai_chips"
+  ],
+  "edge": {
+   "stand_base": 0.8,
+   "table": 0.55,
+   "feet_deck": 0.5
+  },
+  "noAO": [
+   "wind_mast",
+   "wind_nacelle",
+   "wind_rotor",
+   "ai_foot",
+   "ai_post",
+   "xr_foot",
+   "sun_post",
+   "chain_links"
+  ],
+  "join": true,
+  "bits": [
+   14,
+   10
+  ]
  }
 }

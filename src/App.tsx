@@ -33,6 +33,7 @@ import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
 import signalStill from './assets/models/signal.webp?url';
 import timelineStill from './assets/models/timeline.webp?url';
+import tracksStill from './assets/models/tracks.webp?url';
 
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
@@ -584,6 +585,7 @@ export function App() {
                 fov={38}
                 className="tracks-viewport" preload={() => import('./scene/TracksProp')}
                 label="3D five-capsule laboratory gallery"
+                poster={tracksStill}
               >
                 <TracksProp activeIndex={selectedTrackIndex} />
               </ViewportProp>
