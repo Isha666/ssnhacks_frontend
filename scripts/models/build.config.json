@@ -218,5 +218,73 @@
    "belt",
    "belt_low"
   ]
+ },
+ "timeline": {
+  "maxEdge": 0.5,
+  "aoRadius": 0.6,
+  "moving": [
+   "drum_0",
+   "drum_1",
+   "drum_2",
+   "pinion_0",
+   "pinion_1",
+   "pinion_2"
+  ],
+  "noSplit": [
+   "axle",
+   "base_panel",
+   "base_panel_rim",
+   "base_plate",
+   "base_screws",
+   "base_trim",
+   "cage_corners",
+   "cage_feet",
+   "cage_inner",
+   "cage_outer",
+   "cage_struts",
+   "cheek_rings",
+   "clock_bezel",
+   "clock_case",
+   "clock_coin",
+   "crown",
+   "drum_0_end",
+   "drum_0_gear",
+   "drum_0_rim",
+   "drum_1_end",
+   "drum_1_gear",
+   "drum_1_rim",
+   "drum_2_end",
+   "drum_2_gear",
+   "drum_2_rim",
+   "frame",
+   "frame_arms",
+   "hub_pin",
+   "index_shaft",
+   "knob_cap",
+   "knob_wheel",
+   "markers",
+   "pinion_0_wheel",
+   "pinion_1_wheel",
+   "pinion_2_wheel",
+   "sleds",
+   "cage_bolts"
+  ],
+  "noAO": [
+   "pinion_0_wheel",
+   "pinion_1_wheel",
+   "pinion_2_wheel",
+   "cage_outer",
+   "cage_inner",
+   "cage_struts",
+   "cage_corners"
+  ],
+  "edge": {
+   "base_shell": 1.7,
+   "base_well": 1.5,
+   "clock_case": 0.6,
+   "clock_neck": 0.5,
+   "cheeks": 0.6,
+   "bridge": 0.5
+  }
  }
 }
