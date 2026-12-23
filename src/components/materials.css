@@ -1,0 +1,140 @@
+/*
+ * LOOK: the page's cards as real things on a dark desk
+ * light:    one key, upper right, the side the beam and the 3D props are lit from.
+ *           Top and right edges are lit, shadows fall down and to the left.
+ * surfaces: one material per section (list below), one small grey tile per
+ *           material (src/assets/materials) mixed into the colour once, at true size.
+ * cost:     static paint only. No backdrop-filter, no live blur; only opacity
+ *           and transform move. tests/materials.test.ts holds these rules, and the
+ *           text contrast: a layer named --*-edge is rim shading, never under words.
+ *
+ * About: violet rag paper on a turned rod, enamelled aluminium plates, rubber cables
+ */
+.page-main {
+  --tile-paper: url('../assets/materials/paper.webp');
+  --tile-brushed: url('../assets/materials/brushed.webp');
+  --tile-hide: url('../assets/materials/hide.webp');
+  --tile-slate: url('../assets/materials/slate.webp');
+  --tile-enamel: url('../assets/materials/enamel.webp');
+}
+
+/* ---------- About: the sheet ---------- */
+.manifest-window {overflow:clip;}
+.manifest-paper {
+  --sheet-edge:linear-gradient(180deg,#fff3 0,transparent 5px,transparent calc(100% - 120px),#140b1e59 calc(100% - 58px),#140b1ecc calc(100% - 24px));
+  position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    var(--tile-paper) 0 0 / 256px,
+    var(--sheet-edge),
+    radial-gradient(ellipse 60% 70% at 100% 0,#b495d01e,transparent),
+    radial-gradient(ellipse 34% 30% at 22% 80%,#241733a6,transparent),
+    radial-gradient(ellipse 40% 26% at 66% 58%,#7a5f9a18,transparent),
+    linear-gradient(222deg,#533d70 0%,#4b3666 38%,#3f2d57 70%,#332448 100%);
+  background-blend-mode:soft-light,normal;
+}
+.manifest-sheet path {fill:none;vector-effect:non-scaling-stroke;}
+.sheet-shade {stroke:#170e21;stroke-width:3;}
+.sheet-under {stroke:#24182f;stroke-width:5;stroke-opacity:.55;}
+.sheet-lit {stroke:#d3bfe9;stroke-width:1.7;}
+/* Punched through: the near wall is in shade, the far lower-left lip catches light. */
+.manifest-binding>span {
+  border-radius:50%;
+  background:radial-gradient(circle at 38% 64%,#1a1024,#07040b 62%);
+  box-shadow:inset -1px 2px 2px #000,-1px 1px 0 #b79fcf8c,1px -1px 1px #1d122980;
+}
+.page-main .manifest-seal {color:#ecdff5;border-color:#cdb7dd59;box-shadow:inset 0 0 0 4px #d3b7ef12,0 1px 0 #1b1026;text-shadow:0 1px 0 #1b1026;}
+
+/* The same inks, a shade lighter, so they hold on the brightest corner. */
+.launch-manifest .manifest-heading-accent,.page-main .manifest-format h3 {color:#bdf5e5;}
+.page-main .manifest-format section+section h3,.page-main .manifest-footer strong,.manifest-masthead>p>span {color:#ecd6fc;}
+.page-main .manifest-format strong {color:#f0dffd;}
+.page-main .manifest-footer p {color:#e9def0;}
+.page-main .manifest-link {color:#c6f5e8;}
+
+/* What is left on the roll, on a turned rod. */
+.paper-roll {position:absolute;left:0;right:0;bottom:-7px;height:32px;z-index:3;pointer-events:none;transform-origin:50% 100%;}
+.paper-roll-body {position:absolute;inset:0;}
+.paper-roll-body::before {
+  content:'';position:absolute;inset:7px -9px;border-radius:4px;
+  background:
+    linear-gradient(90deg,#f3ecfb66 0 1px,transparent 1px 7px,#120b1c 7px 8.5px,transparent 8.5px calc(100% - 8.5px),#120b1c calc(100% - 8.5px) calc(100% - 7px),transparent calc(100% - 7px) calc(100% - 1px),#f3ecfb 0),
+    linear-gradient(180deg,#8d80a0,#f6f1fc 24%,#a497b8 42%,#40354f 74%,#776a8a);
+  box-shadow:-4px 8px 9px #05030a99;
+}
+.paper-roll-body::after {
+  content:'';position:absolute;inset:0 1.5% 0 1.6%;border-radius:3px / 45%;
+  background:
+    var(--tile-paper) 40px 0 / 256px,
+    linear-gradient(90deg,#0009,transparent 9px,transparent calc(100% - 4px),#fff6),
+    linear-gradient(90deg,#1b1026a6,transparent 30%,#e4d2f526 88%,transparent),
+    linear-gradient(180deg,#4b3a61 0,#8d76a6 14%,#a18abb 22%,#765f91 40%,#4b395f 62%,#231930 86%,#45355a 100%);
+  background-blend-mode:soft-light,normal;
+  box-shadow:0 -9px 9px -3px #120a1cb0,-5px 11px 12px #05030a8c;
+}
+.manifest-stage.is-open .paper-roll-body {animation:roll-settle .46s ease-out;}
+@keyframes roll-settle {0% {transform:none;} 35% {transform:translateY(4px);} 70% {transform:translateY(-1.5px);} 100% {transform:none;}}
+
+/* ---------- About: cables ---------- */
+.tether path {stroke-linecap:round;}
+.tether-shade {stroke:#0a0612;stroke-width:6;}
+.tether-sheath {stroke:#6f5c96;stroke-width:3.6;transition:stroke .2s ease;}
+.tether-shine {stroke:#d8c9f2;stroke-width:1;stroke-opacity:.75;transform:translate(.6px,-.9px);}
+.tether-socket {fill:#2a2038;stroke:#bcaed2;stroke-width:1.4;}
+.tether-pin {fill:#8d7bb0;}
+.tether.is-lit .tether-sheath {stroke:#a8e6ff;}
+.tether.is-lit .tether-shine {stroke:#fff;stroke-opacity:1;}
+.tether.is-lit .tether-pin {fill:#d9f6ff;}
+
+/* ---------- About: pillar plates ---------- */
+.page-main .about-section .orbit-pillar-plate {clip-path:none;background:none;filter:none;padding:0;isolation:isolate;}
+.page-main .about-section .orbit-pillar-plate::before,
+.page-main .about-section .orbit-pillar-plate::after {
+  content:'';position:absolute;inset:0 calc(var(--plate-slant) / 2);z-index:-1;border-radius:4px;transform:skewX(-12deg);
+}
+.page-main .about-section .orbit-pillar-plate::before {
+  background:
+    radial-gradient(circle at 60% 35%,#f1e9ff 0 .8px,#8f80ae 1.4px,#130b22 2.6px,transparent 3.2px) right 2px top 2px / 8px 8px no-repeat,
+    radial-gradient(circle at 60% 35%,#f1e9ff 0 .8px,#8f80ae 1.4px,#130b22 2.6px,transparent 3.2px) left 2px bottom 2px / 8px 8px no-repeat,
+    var(--tile-brushed) 0 0 / 256px,
+    linear-gradient(200deg,#5a469c 0%,#45338a 38%,#30226a 100%);
+  background-blend-mode:normal,normal,soft-light,normal;
+  box-shadow:
+    inset 0 1px 0 #e6dbff,inset -1px 0 0 #c4b3f0,inset 0 -2px 0 #170d33,inset 1px 0 0 #1f1445,
+    inset 0 2px 5px #b9a4ff40,0 1px 0 #0c0719,-5px 9px 12px #05030b99;
+}
+.page-main .about-section .orbit-pillar-plate::after {
+  background:linear-gradient(200deg,#8d74e080,#5c46b050 60%,#4b38a030);
+  box-shadow:inset 0 0 0 1.5px #a8e6ff;opacity:0;transition:opacity .2s ease;
+}
+.page-main .about-section .orbit-pillar-plate:is(:hover,:focus-visible,.is-active)::after {opacity:1;}
+.page-main .about-section .orbit-pillar-plate:focus-visible {outline:none;}
+.page-main .about-section .orbit-pillar-plate:focus-visible::before {outline:2px solid #fff;outline-offset:4px;}
+.page-main .about-section .orbit-pillar-plate:active {transform:translateY(2px) scale(1);transition-duration:60ms;}
+.page-main .about-section .orbit-plate-fill {clip-path:none;background:none;}
+.page-main .about-section .orbit-plate-icon {clip-path:none;background:none;padding:0;}
+.page-main .about-section .orbit-plate-icon-fill {
+  clip-path:none;border-radius:3px;transform:skewX(-12deg);
+  background:linear-gradient(200deg,#21164a,#2e2160);
+  box-shadow:inset -1px 2px 3px #0a0519,0 1px 0 #a693dc80;
+}
+.page-main .about-section .orbit-plate-svg {transform:skewX(12deg);}
+.page-main .about-section :is(.orbit-plate-name,.orbit-plate-num) {text-shadow:0 1px 1px #150b30;}
+/* The small stage has no room beside the rocket: the plates stand under its pad. */
+@media(min-width:681px) and (max-width:1120px) {
+  .page-main .rocket-orbit-tethers-svg {display:none;}
+  .page-main .rocket-plates-orbit {inset:calc(100% - .4rem) 0 auto;display:grid;justify-items:center;gap:.5rem;}
+  .page-main .about-section .orbit-pillar-plate {position:relative;inset:auto;width:182px;animation:none;}
+  .page-main .about-section .launch-manifest {padding-left:3rem;}
+  .page-main .about-section .rocket-scene-shell {margin-bottom:9.5rem;}
+}
+@media(max-width:680px) {
+  .paper-roll {height:23px;bottom:-5px;}
+  .paper-roll-body::before {inset-block:6px;}
+  .page-main .about-section .orbit-pillar-plate::before,
+  .page-main .about-section .orbit-pillar-plate::after {transform:skewX(-8deg);}
+  .page-main .about-section .orbit-plate-icon-fill {background:none;box-shadow:none;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .manifest-stage.is-open .paper-roll-body {animation:none;}
+  .page-main .about-section .orbit-pillar-plate::after {transition:none;}
+}

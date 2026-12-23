@@ -14,6 +14,7 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
+import './components/materials.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
