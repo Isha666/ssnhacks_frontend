@@ -5,10 +5,13 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { bindNodes, parseModel } from '../src/scene/models/loadModel';
 import { createOracle, ORACLE_PARTS, RING_PUSH, RING_SPEED } from '../src/scene/models/oracle';
+import { HERO_PARTS } from '../src/scene/models/hero';
 import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/models/printer';
 import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
 import { createRocket, ROCKET_LIMITS, ROCKET_PARTS } from '../src/scene/models/rocket';
 import { createSignal, SIGNAL_LIMITS, SIGNAL_PARTS } from '../src/scene/models/signal';
+import { TIMELINE_PARTS } from '../src/scene/TimelineEngine';
+import { TRACKS_PARTS } from '../src/scene/Tracks';
 
 const SRC = join(__dirname, '..', 'src');
 const MODELS = join(SRC, 'assets', 'models');
@@ -31,11 +34,14 @@ const settle = (c: { update(dt: number): void }, seconds = 6) => {
 
 describe('model files', () => {
   const PARTS: Record<string, readonly string[]> = {
+    'hero.glb': HERO_PARTS,
     'oracle.glb': ORACLE_PARTS,
     'signal.glb': SIGNAL_PARTS,
     'printer.glb': PRINTER_PARTS,
     'prize.glb': PRIZE_PARTS,
     'rocket.glb': ROCKET_PARTS,
+    'timeline.glb': TIMELINE_PARTS,
+    'tracks.glb': TRACKS_PARTS,
   };
 
   it.each(files)('%s has every part its controller drives', async (f) => {

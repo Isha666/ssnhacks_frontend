@@ -33,11 +33,16 @@ for (const name of process.argv.slice(2)) {
   const o = ses.eval(readFileSync(new URL('lib.sculta', HERE), 'utf8') + '\n' + (cfg[name].include ? readFileSync(new URL(`${cfg[name].include}.sculta`, HERE), 'utf8') : '') + '\n' + readFileSync(new URL(`${name}.sculta`, HERE), 'utf8'), { strict: true });
   if (o.ok === false) throw new Error(o.text);
   const doc = await io.readBinary(new Uint8Array(ses.exportSceneBytes('glb'))); const root = doc.getRoot(); const buf = root.listBuffers()[0];
-  const meshes = []; const skip = new Set(['glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked', 'heat']);
+  if (c.extras) { const byName = Object.fromEntries(root.listNodes().map(n => [n.getName(), n])), mats = Object.fromEntries(root.listMaterials().map(m => [m.getName(), m]));
+    for (const e of (await import(`./${c.extras}.mjs`)).default()) { const pr = doc.createPrimitive().setMaterial(mats[e.mat] ??= doc.createMaterial(e.mat)).setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(e.pos)).setBuffer(buf)).setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(e.nor)).setBuffer(buf)).setIndices(doc.createAccessor().setType('SCALAR').setArray(new Uint32Array(e.idx)).setBuffer(buf));
+      if (e.uv?.some(v => v)) e.keepUV = pr.setExtras({ uv: e.uv }); const n = doc.createNode(e.name).setMesh(doc.createMesh(e.name).addPrimitive(pr)); if (e.group) (byName[e.group] ?? (() => { throw new Error('no group ' + e.group); })()).addChild(n); else root.listScenes()[0].addChild(n); } }
+  const meshes = []; const skip = new Set(['lamp', 'thread', 'cut', 'glass', 'glow', 'crystal', 'ink', 'paper', 'lens', 'signal', 'bulb', 'led', 'amber', 'smoked', 'heat']);
   // Sculta puts a nested pivot on the innermost group; `hoist` moves the pivot its children share up to the group itself.
   for (const n of root.listNodes()) if ((c.hoist ?? []).includes(n.getName())) { const k = n.listChildren(), t = k[0].getTranslation();
     if (k.some(q => q.getTranslation().some((v, i) => Math.abs(v - t[i]) > 1e-4))) throw new Error(n.getName() + ': children do not share one pivot');
     n.setTranslation([...t]); k.forEach(q => q.setTranslation([0, 0, 0])); }
+  // Sculta stores equal parts once; joining must not add one part's neighbours to its twins.
+  if (c.join) { const own = new Set(); for (const n of root.listNodes()) { const m = n.getMesh(); if (m && own.has(m)) { const k = m.clone(); for (const p of k.listPrimitives()) k.removePrimitive(p).addPrimitive(p.clone()); n.setMesh(k); } else if (m) own.add(m); } }
   for (const n of root.listNodes()) { n.setExtras({}); const m = n.getMesh(); if (!m) continue; m.setName(n.getName());
     for (const p of m.listPrimitives()) { const mat = p.getMaterial()?.getName() ?? '?';
       let pos = [...p.getAttribute('POSITION').getArray()], nor = [...p.getAttribute('NORMAL').getArray()], idx = [...p.getIndices().getArray()];
@@ -63,8 +68,18 @@ for (const name of process.argv.slice(2)) {
     const pts = Array.from({ length: K }, (_, k) => { const a = k / K * 2 * Math.PI, D = 1 + Math.sin(a) ** 2; return [cv.w * Math.cos(a) / D, cv.y + cv.w * Math.sin(a) * Math.cos(a) / D, cv.d * Math.sin(a)]; });
     for (let i = 0; i < P.count; i++) { let b = 1e9, bi = 0; for (let k = 0; k < K; k++) { const e = (P.getX(i) - pts[k][0]) ** 2 + (P.getY(i) - pts[k][1]) ** 2 + (P.getZ(i) - pts[k][2]) ** 2; if (e < b) { b = e; bi = k; } } uv.set([bi / K, 0], i * 2); }
     m.p.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(uv).setBuffer(buf)); }
+  for (const m of meshes) { const uv = m.p.getExtras().uv; m.p.setExtras({}); if (uv) { if (uv.length / 2 !== m.g.attributes.position.count) throw new Error(m.n.getName() + ' was split, its uv no longer fits'); m.p.setAttribute('TEXCOORD_0', doc.createAccessor().setType('VEC2').setArray(new Float32Array(uv)).setBuffer(buf)); } }
+  if (c.join) { // parts with one finish under one parent become one mesh: one draw call each
+    const keep = new Set(c.keep ?? []), sets = new Map(); for (const m of meshes) { const par = m.n.getParentNode?.(), k = keep.has(m.n.getName()) ? m.n.getName() : (par?.getName() ?? 'still') + '_' + m.mat; (sets.get(k) ?? sets.set(k, []).get(k)).push(m); }
+    for (const [k, l] of sets) { const f = l[0], t0 = f.n.getTranslation(), A = {}, idx = []; let base = 0; const sem = f.p.listSemantics(); for (const s of sem) A[s] = [];
+      const turned = l.some(m => m.n.getRotation().some((v, i) => Math.abs(v - (i === 3)) > 1e-5));
+      if (turned) { for (const m of l) { const M = new T.Matrix4().fromArray(m.n.getMatrix()), N = new T.Matrix3().getNormalMatrix(M), v = new T.Vector3(); for (const [s, by] of [['POSITION', M], ['NORMAL', N]]) { const a = m.p.getAttribute(s), o = new Float32Array(a.getArray()); for (let i = 0; i < o.length; i += 3) { v.fromArray(o, i); by === M ? v.applyMatrix4(M) : v.applyMatrix3(N).normalize(); v.toArray(o, i); } a.setArray(o); } } for (const m of l) m.n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); t0.fill(0); }
+      for (const m of l) { if (m.p.listSemantics().join() !== sem.join()) throw new Error(k + ': parts differ in ' + m.n.getName()); const d = m.n.getTranslation().map((v, i) => v - t0[i]);
+        for (const s of sem) { const a = m.p.getAttribute(s).getArray(); for (let i = 0; i < a.length; i++) A[s].push(s === 'POSITION' ? a[i] + d[i % 3] : a[i]); } for (const i of m.p.getIndices().getArray()) idx.push(i + base); base += m.p.getAttribute('POSITION').getCount(); if (m !== f) m.n.dispose(); }
+      for (const s of sem) { const o = f.p.getAttribute(s); f.p.setAttribute(s, doc.createAccessor().setType(o.getType()).setArray(new (o.getArray().constructor)(A[s])).setNormalized(o.getNormalized()).setBuffer(buf)); }
+      f.p.setIndices(doc.createAccessor().setType('SCALAR').setArray(base > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(buf)); f.n.setName(k); f.n.getMesh().setName(k); } }
   root.getAsset().generator = 'Sculta 0.4.7 + build.mjs'; root.setExtras({});
-  await doc.transform(prune({ keepAttributes: true, keepLeaves: true, keepExtras: false }), quantize({ quantizePosition: 14, quantizeNormal: 12, quantizeTexcoord: 12, quantizeColor: 8, quantizationVolume: 'mesh', pattern: /^(?!TEXCOORD)/ }));
+  await doc.transform(prune({ keepAttributes: true, keepLeaves: true, keepExtras: false }), quantize({ quantizePosition: c.bits?.[0] ?? 14, quantizeNormal: c.bits?.[1] ?? 12, quantizeTexcoord: c.bits?.[0] ?? 12, quantizeColor: 8, quantizationVolume: 'mesh', pattern: /^(?!TEXCOORD)/ }));
   // about 3x smaller; the decoder (8 KB) ships with three
   await doc.transform(reorder({ encoder: MeshoptEncoder, target: 'size' }));
   doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });

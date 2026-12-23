@@ -1,42 +1,19 @@
 import * as T from 'three';
 
 /**
- * Pure geometry for a realistic clock head (no DOM): turned case + bezel,
- * domed crystal, tapered hands and proper gear wheels.
+ * Pure geometry for the Timeline clock head (no DOM): domed crystal, tapered
+ * hands, and gear wheels whose teeth really mesh. Its case is in timeline.glb.
  * All clock parts face +Z (dial normal).
  */
-
-/** Lathe a (radius, z) profile around the Z axis so it faces +Z. */
-export function turnedZ(profile: [number, number][], segments = 96) {
-  const g = new T.LatheGeometry(
-    profile.map(([r, z]) => new T.Vector2(r, z)),
-    segments,
-  );
-  g.rotateX(Math.PI / 2);
-  g.computeVertexNormals();
-  return g;
-}
-
-/** Case with rounded back and a stepped, raised bezel around the dial. */
-export function clockCase(dialZ: number) {
-  return turnedZ([
-    [0, -0.45], [1.88, -0.45], [1.98, -0.43], [2.05, -0.38], [2.08, -0.3],
-    [2.08, 0.3], [2.06, 0.38], [2.01, 0.43],
-    // bezel: rises, rounded crown, steps down to the dial
-    [1.99, 0.5], [2.0, 0.58], [1.98, 0.66], [1.94, 0.71], [1.88, 0.73],
-    [1.83, 0.72], [1.8, 0.68], [1.79, 0.63], [1.76, 0.6], [1.75, dialZ],
-    [0, dialZ],
-  ]);
-}
 
 /**
  * Domed glass crystal over the dial: spherical cap of `rim` radius rising
  * `sag` above `baseZ`.
  */
-export function crystalDome(rim: number, sag: number, baseZ: number) {
+export function crystalDome(rim: number, sag: number, baseZ: number, segments = 64) {
   const R = (rim * rim + sag * sag) / (2 * sag);
   const theta = Math.asin(rim / R);
-  const g = new T.SphereGeometry(R, 96, 10, 0, Math.PI * 2, 0, theta);
+  const g = new T.SphereGeometry(R, segments, 6, 0, Math.PI * 2, 0, theta);
   g.rotateX(Math.PI / 2); // cap now points toward +Z
   g.translate(0, 0, baseZ + sag - R);
   return { geometry: g, apexZ: baseZ + sag, radius: R };
@@ -86,56 +63,73 @@ export function taperedHand(
   return g;
 }
 
+const PRESSURE = (20 * Math.PI) / 180;
+const involute = (a: number) => Math.tan(a) - a;
+
+/** Tip radius of a gearWheel cut with this module, so wheels that share it mesh. */
+export const outerRadius = (teeth: number, module: number) => module * (teeth / 2 + 1);
+
 /**
- * Gear wheel with trapezoid teeth, a hub bore and round lightening holes,
- * like a real clock train wheel (not a sawtooth star).
+ * Angle of a driven wheel whose teeth fall into the gaps of its driver.
+ * Tooth 0 of both points along +X at angle 0; `toward` is the direction from
+ * the driver's axle to the driven axle. The ratio follows from the tooth counts.
  */
-export function gearWheel(teeth: number, radius: number, depth: number, holes = 5) {
-  const root = radius * 0.86;
+export function meshAngle(driver: number, driverTeeth: number, teeth: number, toward: number) {
+  return toward + Math.PI + Math.PI / teeth - ((driver - toward) * driverTeeth) / teeth;
+}
+
+/**
+ * Involute gear wheel with a hub bore and crossed-out spokes, like a real
+ * clock train wheel. `radius` is the tip radius; tooth 0 points along +X.
+ */
+export function gearWheel(teeth: number, radius: number, depth: number, spokes = 5) {
+  const m = radius / (teeth / 2 + 1);
+  const pitch = (m * teeth) / 2;
+  const root = pitch - 1.25 * m;
+  const base = pitch * Math.cos(PRESSURE);
+  // Half the tooth's width as an angle, at distance r; a little backlash at the pitch line.
+  const half = (r: number) =>
+    (Math.PI / 2 / teeth) * 0.96 + involute(PRESSURE) - involute(Math.acos(Math.min(1, base / r)));
+  const flank = [Math.max(base, root), radius];
   const s = new T.Shape();
-  const step = (Math.PI * 2) / teeth;
   for (let i = 0; i < teeth; i++) {
-    const a = i * step;
+    const a = (i / teeth) * Math.PI * 2;
     const pts: [number, number][] = [
-      [a, root],
-      [a + step * 0.18, root],
-      [a + step * 0.3, radius],
-      [a + step * 0.62, radius],
-      [a + step * 0.74, root],
+      [root, -half(flank[0]) * 1.1],
+      ...flank.map((r): [number, number] => [r, -half(r)]),
+      ...[...flank].reverse().map((r): [number, number] => [r, half(r)]),
+      [root, half(flank[0]) * 1.1],
     ];
-    pts.forEach(([ang, r], k) => {
-      const x = Math.cos(ang) * r;
-      const y = Math.sin(ang) * r;
+    pts.forEach(([r, t], k) => {
+      const [x, y] = [Math.cos(a + t) * r, Math.sin(a + t) * r];
       if (i === 0 && k === 0) s.moveTo(x, y);
       else s.lineTo(x, y);
     });
   }
   s.closePath();
   const bore = new T.Path();
-  bore.absarc(0, 0, radius * 0.12, 0, Math.PI * 2, true);
+  bore.absarc(0, 0, radius * 0.09, 0, Math.PI * 2, true);
   s.holes.push(bore);
-  for (let h = 0; h < holes; h++) {
-    const a = (h / holes) * Math.PI * 2;
-    const hole = new T.Path();
-    hole.absarc(
-      Math.cos(a) * root * 0.55,
-      Math.sin(a) * root * 0.55,
-      root * 0.2,
-      0,
-      Math.PI * 2,
-      true,
-    );
-    s.holes.push(hole);
+  const [inner, outer, arm] = [root * 0.34, root * 0.8, root * 0.055];
+  for (let h = 0; h < spokes; h++) {
+    const [from, to] = [(h / spokes) * Math.PI * 2, ((h + 1) / spokes) * Math.PI * 2];
+    const window = new T.Path();
+    window.absarc(0, 0, outer, from + arm / outer, to - arm / outer, false);
+    window.absarc(0, 0, inner, to - arm / inner, from + arm / inner, true);
+    window.closePath();
+    s.holes.push(window);
   }
+  const bevel = Math.min(0.012, depth * 0.15, m * 0.3);
   const g = new T.ExtrudeGeometry(s, {
-    depth,
+    depth: depth - bevel * 2,
     bevelEnabled: true,
-    bevelSegments: 2,
-    bevelSize: Math.min(0.02, depth * 0.15),
-    bevelThickness: Math.min(0.02, depth * 0.15),
-    curveSegments: 12,
+    bevelSegments: 1,
+    bevelSize: bevel,
+    bevelOffset: -bevel,
+    bevelThickness: bevel,
+    curveSegments: 5,
   });
-  g.translate(0, 0, -depth / 2);
+  g.translate(0, 0, bevel - depth / 2);
   g.computeVertexNormals();
   return g;
 }

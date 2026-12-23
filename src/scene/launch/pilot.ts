@@ -141,7 +141,8 @@ export function createPilot() {
     }
     leg = spot.leg;
     last = { x: spot.x, y: spot.y, unit: spot.unit };
-    const w = 6.5;
+    // Quick enough to be off the words it crosses within half a second.
+    const w = 10;
     for (const [p, v] of [['x', 'vx'], ['y', 'vy']] as const) {
       const a = off[v] + w * off[p];
       const e = Math.exp(-w * dt);

@@ -28,10 +28,13 @@ import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
+import heroStill from './assets/models/hero.webp?url';
 import oracleStill from './assets/models/oracle.webp?url';
 import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
 import signalStill from './assets/models/signal.webp?url';
+import timelineStill from './assets/models/timeline.webp?url';
+import tracksStill from './assets/models/tracks.webp?url';
 
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
@@ -459,7 +462,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill}>
                 <HeroProp />
               </ViewportProp>
             </div>
@@ -583,6 +586,7 @@ export function App() {
                 fov={38}
                 className="tracks-viewport" preload={() => import('./scene/TracksProp')}
                 label="3D five-capsule laboratory gallery"
+                poster={tracksStill}
               >
                 <TracksProp activeIndex={selectedTrackIndex} />
               </ViewportProp>
@@ -758,6 +762,7 @@ export function App() {
                 detailDpr={Math.min(window.devicePixelRatio || 1, 1.5)}
                 className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
+                poster={timelineStill}
               >
                 <TimelineProp activeMilestone={activeMilestone} />
               </ViewportProp>

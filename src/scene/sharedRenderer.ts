@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import * as T from 'three';
 import { createSurfaceRoom } from './surfaceRoom';
-import { untilReady } from './untilReady';
+import { untilReady, whileCompiling } from './untilReady';
 
 /**
  * One WebGL renderer draws every prop and the rocket. A context per prop had to
@@ -81,13 +81,16 @@ export class Surface {
    * the main thread, then each material's meshes are drawn once, unseen, one
    * material per frame, which uploads them. False if the prop left meanwhile.
    */
-  async compileAsync(scene: T.Scene, camera: T.Camera, gone: () => boolean = () => false) {
+  compileAsync(scene: T.Scene, camera: T.Camera, gone: () => boolean = () => false) {
+    return whileCompiling(scene, this.prepare(scene, camera, gone));
+  }
+  private async prepare(scene: T.Scene, camera: T.Camera, gone: () => boolean) {
     const renderer = sharedRenderer();
     const program = (m: T.Material) =>
       (renderer.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
     const turn = () => new Promise((next) => setTimeout(next, 10));
     const materials = renderer.compile(scene, camera) as unknown as Set<T.Material>;
-    if (!(await untilReady(materials, (m) => program(m)?.isReady() ?? true, gone, turn))) return false;
+    await untilReady(materials, (m) => program(m)?.isReady() ?? true, turn);
     const batches = new Map<unknown, T.Object3D[]>();
     scene.traverse((o) => {
       const { material } = o as T.Mesh;

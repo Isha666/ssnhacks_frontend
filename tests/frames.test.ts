@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createGovernor, LEVELS } from '../src/scene/frameLoop';
 import { createPropClock, EASE_IN } from '../src/scene/propClock';
 import { drawReadingMask } from '../src/scene/readingMask';
-import { untilReady } from '../src/scene/untilReady';
+import { freeLater, untilReady, whileCompiling } from '../src/scene/untilReady';
 import { createSurfaceRoom } from '../src/scene/surfaceRoom';
 
 const SRC = join(__dirname, '..', 'src');
@@ -97,32 +97,35 @@ describe('a prop appears without a jump', () => {
 describe('getting a prop ready', () => {
   const material = () => ({});
   it('waits until every shader is ready', async () => {
-    const m = [material(), material()];
     let asked = 0;
-    const done = await untilReady(new Set(m), () => ++asked > 5, () => false, () => Promise.resolve());
-    expect(done).toBe(true);
+    await untilReady(new Set([material(), material()]), () => ++asked > 5, () => Promise.resolve());
     expect(asked).toBeGreaterThan(5);
   });
-  it('stops at once when the prop leaves, and never asks about its shaders again', async () => {
-    let gone = false;
-    let asked = 0;
-    let turns = 0;
-    const done = await untilReady(
-      new Set([material()]),
-      () => { asked++; return false; },
-      () => gone,
-      () => { if (++turns === 3) gone = true; return Promise.resolve(); },
-    );
-    expect(done).toBe(false);
-    expect(asked).toBe(3);
+  it('a prop that leaves while compiling is freed only when the driver is done', async () => {
+    const scene = {};
+    const log: string[] = [];
+    let finish = () => {};
+    whileCompiling(scene, new Promise<void>((done) => { finish = done; }).then(() => log.push('compiled')));
+    freeLater(scene, () => log.push('freed'));
+    await Promise.resolve();
+    expect(log).toEqual([]);
+    finish();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(log).toEqual(['compiled', 'freed']);
+    freeLater({}, () => log.push('at once'));
+    expect(log.at(-1)).toBe('at once');
   });
-  it('a prop that has left is neither compiled, drawn nor shown', () => {
+  it('a prop that has left is neither drawn nor shown', () => {
     const scene = read('scene/SceneRealism.tsx');
     expect(scene).toMatch(/compileAsync\(scene, camera, \(\) => gone\.current\)/);
     expect(scene).toMatch(/gone\.current = true/);
     const surface = read('scene/sharedRenderer.ts');
     expect(surface).not.toContain('renderer.compileAsync(');
     expect(surface).toMatch(/if \(gone\(\)\) return false;/);
+    for (const f of ['scene/CanvasHost.tsx', 'scene/models/useProp.ts']) {
+      const code = read(f).replace(/freeLater\(scene, \(\) => [^;]*;/g, '');
+      expect(code, f).not.toMatch(/disposeTree\(scene\)|\.dispose\(\)/);
+    }
   });
 });
 

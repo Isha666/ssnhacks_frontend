@@ -10,6 +10,20 @@ import {
   sceneLightColors,
 } from './realism';
 
+let shadowParts: { geometry: T.PlaneGeometry; material: T.MeshBasicMaterial } | null = null;
+function contactShadow() {
+  if (shadowParts) return shadowParts;
+  const material = new T.MeshBasicMaterial({
+    map: contactShadowTexture(),
+    transparent: true,
+    opacity: 0.6,
+    depthWrite: false,
+    toneMapped: false,
+  });
+  material.userData.realismApplied = true;
+  return (shadowParts = { geometry: new T.PlaneGeometry(1, 1), material });
+}
+
 /** How strongly the studio lights reflections across the whole scene. */
 export const STUDIO_ENV_INTENSITY = 0.85;
 
@@ -120,16 +134,10 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
       rotation={[-Math.PI / 2, 0, 0]}
       renderOrder={-1}
       userData={{ realismSkip: true }}
-    >
-      <planeGeometry args={[1, 1]} />
-      <meshBasicMaterial
-        map={contactShadowTexture()}
-        transparent
-        opacity={0.6}
-        depthWrite={false}
-        toneMapped={false}
-        userData={{ realismApplied: true }}
-      />
-    </mesh>
+      geometry={contactShadow().geometry}
+      material={contactShadow().material}
+      // Shared by every prop, so it stays when one leaves.
+      dispose={null}
+    />
   );
 }

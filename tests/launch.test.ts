@@ -142,7 +142,7 @@ describe.each(pages)('the trip at $size', (page) => {
       const [a, b] = [poses[i - 1].pose, poses[i].pose];
       if (a.at !== 'air' || b.at !== 'air') continue;
       expect(Math.abs(b.heading - a.heading), `turn at ${poses[i].scroll}`).toBeLessThan(0.3);
-      expect(Math.hypot(b.x - a.x, b.y - a.y), `move at ${poses[i].scroll}`).toBeLessThan(vh * 0.16);
+      expect(Math.hypot(b.x - a.x, b.y - a.y), `move at ${poses[i].scroll}`).toBeLessThan(Math.max(80, vh * 0.17));
     }
   });
 

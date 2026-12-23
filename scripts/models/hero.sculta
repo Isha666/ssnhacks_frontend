@@ -1,0 +1,38 @@
+# Hero chandelier: silver canopy hung with cut crystal, a blown globe with a glass city, a crystal finial.
+# The three woven strands and the city come from hero.mjs (they need turned frames and UVs).
+def lathe(p,n=44) = revolve(p,segs=n)
+loop = chrome(torus(0.10,0.026,segs=28,rings=10) | rot(90,0,0) | move(0,0,4.27))
+stem_top = satin(lathe([(0,3.86),(0.075,3.86),(0.05,3.93),(0.05,4.06),(0.085,4.09),(0.085,4.13),(0.045,4.17),(0,4.19)],28))
+crown = chrome(lathe([(0,3.10),(0.94,3.10),(0.985,3.115),(1.0,3.15),(0.985,3.185),(0.93,3.20),(0.90,3.225),(0.86,3.30),(0.74,3.40),(0.66,3.44),(0.66,3.475),(0.60,3.50),(0.52,3.56),(0.42,3.66),(0.36,3.70),(0.36,3.735),(0.31,3.75),(0.2,3.79),(0.12,3.87),(0,3.89)]))
+crown_ring = brass(lathe([(0.655,3.445),(0.69,3.445),(0.70,3.457),(0.69,3.47),(0.655,3.47),(0.655,3.445)]))
+crown_light = mat(lathe([(0.60,3.075),(0.80,3.075),(0.80,3.11),(0.60,3.11),(0.60,3.075)]) | smooth(50),"lamp",color=(1,1,1))
+crown_tray = satin(lathe([(0,3.0),(0.44,3.0),(0.50,3.02),(0.52,3.06),(0.52,3.11),(0,3.11)]))
+# strand clamps at the crown and the finial
+def clampc(t,r,z,w,h) = box(0.13,w,h) | bevel(all,0.03) | rot(0,0,t) | move(r*cos(t*pi/180),r*sin(t*pi/180),z)
+crown_clamps = satin(union([clampc(0-(0.08*360+120*i)+35,0.95,3.10,0.30,0.16) for i in range(3)]))
+
+# centre stem and spider carry the globe
+stem = satin(lathe([(0,1.42),(0.055,1.42),(0.055,1.9),(0.10,1.93),(0.115,1.98),(0.10,2.03),(0.055,2.06),(0.05,2.55),(0.09,2.60),(0.05,2.66),(0.05,3.02),(0,3.02)],28))
+globe_neck = chrome(lathe([(0,1.30),(0.50,1.30),(0.535,1.315),(0.545,1.345),(0.535,1.375),(0.50,1.39),(0.36,1.40),(0.31,1.42),(0.20,1.47),(0.10,1.52),(0,1.53)]))
+globe_foot = chrome(lathe([(0,0-1.92),(0.10,0-1.92),(0.22,0-1.86),(0.42,0-1.80),(0.60,0-1.72),(0.665,0-1.665),(0.68,0-1.62),(0.665,0-1.585),(0.61,0-1.57),(0,0-1.57)]))
+# thick blown globe: outer wall down, rolled lip, inner wall up
+_c = 0-0.15
+_ro = 1.50
+_ri = 1.455
+def g(r,a) = (r*cos(a),_c+r*sin(a))
+globe = lathe([g(_ro,0-1.13+2.33*i/13) for i in range(14)] + [g(_ri,1.20-2.33*i/13) for i in range(14)] + [g(_ro,0-1.13)],44) | smooth(60) | mat("glass",color=(0.9,0.86,1),roughness=0.03,alpha=0.1)
+
+# city base: three turned terraces on a bell, turning together
+_t = 0-0.93
+terrace = satin(lathe([(0,0-1.54),(0.34,0-1.54),(0.36,0-1.46),(0.30,0-1.38),(0.34,0-1.27),(0.55,0-1.15),(0.90,0-1.06),(1.09,0-1.02),(1.115,0-1.0),(1.12,0-0.965),(1.105,0-0.94),(1.08,_t),(0.68,_t),(0.68,0-0.76),(0.665,0-0.74),(0.41,0-0.74),(0.41,0-0.58),(0.395,0-0.56),(0,0-0.56)])) | group("city", pivot=(0,0,0))
+terrace_light = mat(union([lathe([(1.085,0-0.945),(1.128,0-0.985),(1.128,0-0.965),(1.095,0-0.93),(1.085,0-0.945)])]) | smooth(50),"lamp",color=(1,1,1)) | group("city")
+
+# finial: strands gather in a turned cup, a crystal ball below
+finial = chrome(lathe([(0,0-3.42),(0.07,0-3.42),(0.09,0-3.36),(0.17,0-3.31),(0.33,0-3.26),(0.45,0-3.19),(0.485,0-3.13),(0.48,0-3.08),(0.44,0-3.05),(0.30,0-3.03),(0.17,0-2.96),(0.10,0-2.84),(0.07,0-2.6),(0.05,0-2.3),(0.05,0-1.9),(0,0-1.9)],48))
+finial_clamps = satin(union([clampc(35-120*i,0.47,0-3.0,0.24,0.13) for i in range(3)]))
+
+# cut crystal: bead and almond drops, hung in odd rows
+def almond(n,s=1) = union([revolve([(0,0),(0.034*s,0-0.034*s),(0,0-0.068*s)],segs=6), revolve([(0,0-0.075*s),(0.062*s,0-0.21*s),(0.05*s,0-0.27*s),(0,0-0.34*s)],segs=n)]) | flat()
+def row(k,r,z,s,o=0) = [almond(8,s) | rot(0,0,i*47) | move(r*cos(2*pi*(i+o)/k),r*sin(2*pi*(i+o)/k),z) for i in range(k)]
+drops = union(row(21,0.88,3.09,1.15) + row(13,0.45,3.0,1.35,0.5) + row(11,0.40,0-3.16,0.95)) | flat() | mat("cut",color=(1,1,1))
+ball = union([icosphere(0.27,1) | move(0,0,0-3.69), revolve([(0,0-3.98),(0.05,0-4.07),(0,0-4.2)],segs=8)]) | flat() | mat("cut",color=(1,1,1))

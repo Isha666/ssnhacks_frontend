@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import type * as T from 'three';
 import { loadModel } from './loadModel';
 import { PropStatus } from '../PropStatus';
+import { freeLater } from '../untilReady';
 
 interface Controller {
   root: T.Object3D;
@@ -54,10 +55,11 @@ export function useProp<C extends Controller>(
       });
     return () => {
       live = false;
-      built?.dispose();
+      const old = built;
+      if (old) freeLater(scene, () => old.dispose());
       setController(null);
     };
-  }, [url, host, report]);
+  }, [url, host, report, scene]);
 
   return controller;
 }

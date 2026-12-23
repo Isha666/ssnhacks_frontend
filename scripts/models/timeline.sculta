@@ -1,0 +1,104 @@
+# Timeline clock machine: three calendar drums on one axle, a geared index shaft, a clock head, a tesseract frame.
+# LOOK
+#  genre:      glass and mechanism macro (a machine you could pick up, not a diagram)
+#  references: Enigma rotor stack (ring gears between the drums), Osborne 1 / instrument panels (framed reading window), SSN HACKS printer.glb (enamel + chrome trim family)
+#  time/light: product studio, warm white key front right, crimson rim left
+#  palette:    crimson enamel, chrome, satin steel, brass (gears only), ivory print, red glow (pointer, seconds, frame lights)
+#  surfaces:   procedural wear per finish (finishes.ts); drum print and dial drawn in code; photo textures would not show at 550 px
+#  lens/move:  36 degree lens, fixed, one slow 2 degree sway
+#  motion:     drums roll and settle on a detent, pinions follow at 60:12, train at 40:20:30, seconds sweep
+#  must not:   gears that miss, print washed out by highlights, frame bars crossing the numerals
+_ax = 2.02
+_cx = 3.35
+
+# --- base: enamelled housing, chrome trim, four feet
+def slab(cx,cy,w,d,z0,z1,r) = extrude2d(rro(cx,cy,w,d,r,6),z0,z1)
+def body(m) = m | smooth(40) | mat("body",color=(0.35,0.05,0.10),metallic=0.3,roughness=0.4)
+_bx = 0.38
+base_shell = body(loft([(0.20,rro(_bx,0,9.3,2.5,0.30,6)),(0.50,rro(_bx,0,9.3,2.5,0.30,6)),(0.555,rro(_bx,0,9.27,2.47,0.285,6)),(0.59,rro(_bx,0,9.19,2.39,0.245,6)),(0.60,rro(_bx,0,9.08,2.28,0.19,6))]) | cut(slab(-1.55,-0.35,4.5,1.15,0.44,0.8,0.12)))
+base_well = dark(slab(-1.55,-0.35,4.54,1.19,0.42,0.45,0.12))
+base_trim = chrome(loft([(0.145,rro(_bx,0,9.34,2.54,0.31,6)),(0.155,rro(_bx,0,9.40,2.60,0.34,6)),(0.205,rro(_bx,0,9.40,2.60,0.34,6)),(0.215,rro(_bx,0,9.34,2.54,0.31,6))]))
+base_plate = dark(slab(_bx,0,9.1,2.3,0.08,0.16,0.25))
+base_panel = dark(extrude2d(rro(_bx,0.385,3.1,0.20,0.07,5),0,0.012) | rot(90,0,0) | move(0,-1.247,0))
+base_panel_rim = chrome(extrude2d(rro(_bx,0.385,3.17,0.27,0.10,5),0,0.02,holes=[rro(_bx,0.385,3.1,0.20,0.07,5)]) | rot(90,0,0) | move(0,-1.245,0))
+base_screws = chrome(union([cyl(0.06,0.09,segs=14) | move(x,-0.98,0.595) for x in [-4.0,1.05,4.75]]))
+
+# --- drums: chrome flange, ring gear (60 teeth, module 0.042) and hub, on the axle; print is added by the site
+_p0 = -3.0
+_p1 = -1.55
+_p2 = -0.10
+def xdisc(R,l,b,n=96) = disc(R,0-l/2,l/2,b,segs=n) | rot(0,90,0)
+def drumrim(x) = chrome(revolve([(1.12,-0.03),(1.29,-0.03),(1.31,-0.012),(1.31,0.012),(1.29,0.03),(1.12,0.03),(1.12,-0.03)],segs=72) | rot(0,90,0) | move(x+0.655,0,_ax))
+def drumend(x) = dark(cyl(1.14,0.03,segs=48) | rot(0,90,0) | move(x+0.645,0,_ax))
+def drumgear(x) = brass(gear(60,module=0.042,h=0.07) | rot(0,90,0) | move(x-0.66,0,_ax))
+drum_0_rim = drumrim(_p0) | group("drum_0", pivot=(_p0,0,_ax))
+drum_0_end = drumend(_p0) | group("drum_0")
+drum_0_gear = drumgear(_p0) | group("drum_0")
+drum_1_rim = drumrim(_p1) | group("drum_1", pivot=(_p1,0,_ax))
+drum_1_end = drumend(_p1) | group("drum_1")
+drum_1_gear = drumgear(_p1) | group("drum_1")
+drum_2_rim = drumrim(_p2) | group("drum_2", pivot=(_p2,0,_ax))
+drum_2_end = drumend(_p2) | group("drum_2")
+drum_2_gear = drumgear(_p2) | group("drum_2")
+
+# index shaft under the drums: one 12 tooth pinion per ring gear, centre distance 0.042*(60+12)/2 = 1.512
+_ang = 57*pi/180
+_sy = 0-1.512*cos(_ang)
+_sz = _ax-1.512*sin(_ang)
+def pinion(x) = brass(gear(12,module=0.042,h=0.12) | rot(0,90,0) | add(cyl(0.13,0.24,segs=16) | rot(0,90,0)) | move(x-0.66,_sy,_sz))
+pinion_0_wheel = pinion(_p0) | group("pinion_0", pivot=(_p0-0.66,_sy,_sz))
+pinion_1_wheel = pinion(_p1) | group("pinion_1", pivot=(_p1-0.66,_sy,_sz))
+pinion_2_wheel = pinion(_p2) | group("pinion_2", pivot=(_p2-0.66,_sy,_sz))
+index_shaft = satin(xdisc(0.055,4.45,0.01,20) | move(-1.55,_sy,_sz))
+index_blocks = satin(union([slab(x,_sy,0.12,0.30,0.44,_sz+0.13,0.05) for x in [-3.80,0.70]]))
+
+# --- pillow blocks carrying the axle
+def cheek(x) = extrude2d([(-0.62,0.56),(0.62,0.56)] + [(0.40*cos(a*pi/12),_ax+0.40*sin(a*pi/12)) for a in range(13)],-0.09,0.09) | bevel(sharp,0.02,segs=1) | rot(90,0,0) | rot(0,0,90) | move(x,0,0)
+cheeks = satin(union([cheek(-3.98), cheek(0.90)]))
+cheek_rings = chrome(union([washer(0.25,0,0.10,0.24,0.02,1,26) | rot(0,90,0) | move(x,0,_ax) for x in [-3.98,0.90]]))
+axle = chrome(xdisc(0.15,6.3,0.03,32) | move(-1.2,0,_ax))
+
+# hand wheel on the left end, turning with the first drum
+knob_wheel = dark(gear(26,module=0.038,h=0.26) | rot(0,90,0) | move(-4.34,0,_ax)) | group("drum_0")
+knob_cap = chrome(revolve([(0,0),(0.44,0),(0.46,0.02),(0.46,0.05),(0.43,0.075),(0.30,0.085),(0.28,0.07),(0.12,0.07),(0.10,0.11),(0,0.12)],segs=36) | rot(0,-90,0) | move(-4.465,0,_ax)) | group("drum_0")
+
+# --- reading window: slim chrome frame over the active row, held by two arms from the cheeks
+_fy = 0-1.40
+frame = chrome(extrude2d(rro(-1.55,_ax,4.56,1.36,0.12,5),0,0.06,holes=[rro(-1.55,_ax,4.42,1.22,0.07,5)]) | bevel(sharp,0.014,segs=2) | rot(90,0,0) | move(0,_fy+0.06,0))
+frame_arms = satin(union([box(0.07,1.42,0.10) | move(x,-0.70,_ax) for x in [-3.87,0.77]]))
+pointers = glow(union([extrude2d([(0,0.10),(0,-0.10),(0.15,0)],0,0.05) | rot(90,0,0) | move(-3.73,_fy,_ax), extrude2d([(0,0.10),(-0.15,0),(0,-0.10)],0,0.05) | rot(90,0,0) | move(0.63,_fy,_ax)]))
+
+# --- clock head: turned case, coin-edge bezel, crown, pedestal, bridge plate for the train
+def facing(m) = m | rot(90,0,0)
+_case = revolve([(0,-0.42),(1.30,-0.42),(1.42,-0.40),(1.50,-0.33),(1.53,-0.22),(1.53,0.16),(1.51,0.22),(0,0.22)],segs=64)
+clock_case = satin(facing(_case) | move(_cx,0,_ax))
+clock_coin = dark(facing(gear(64,module=0.0502,h=0.13) | cut(cyl(1.45,0.4,segs=48)) | move(0,0,0.20)) | move(_cx,0,_ax))
+clock_bezel = chrome(facing(revolve([(1.33,0.20),(1.55,0.20),(1.585,0.29),(1.59,0.32),(1.575,0.37),(1.545,0.405),(1.52,0.415),(1.51,0.36),(1.485,0.36),(1.475,0.43),(1.42,0.425),(1.39,0.39),(1.375,0.33),(1.33,0.28),(1.33,0.20)],segs=84)) | move(_cx,0,_ax))
+clock_neck = satin(loft([(0.55,rro(_cx,0,1.25,0.62,0.14,6)),(0.62,rro(_cx,0,1.22,0.60,0.14,6)),(0.70,rro(_cx,0.06,0.90,0.40,0.12,6)),(1.0,rro(_cx,0.10,0.80,0.30,0.10,6))]))
+crown = chrome(gear(18,module=0.017,h=0.17) | rot(0,90,0) | move(_cx+1.66,0,_ax) | add(xdisc(0.08,0.24,0.01,20) | move(_cx+1.55,0,_ax)))
+markers = chrome(union([box(0.085-0.03*min(i%3,1),0.045,0.27-0.07*min(i%3,1)) | bevel(sharp,0.01) | move(0,0,1.10+0.035*min(i%3,1)) | rot(0,30*i,0) | move(_cx,-0.285,_ax) for i in [1,2,4,5,7,8,10,11]]))
+hub_pin = chrome(facing(disc(0.075,0.22,0.415,0.02,segs=28)) | move(_cx,0,_ax))
+# posts of the visible train (40:20:30 teeth, see TimelineEngine.ts)
+bridge = dark(extrude2d(rro(1.62,_ax,0.62,2.5,0.24,6),0,0.07) | rot(90,0,0) | move(0,0.72,0))
+bridge_foot = dark(box(0.5,0.30,0.5) | move(1.62,0.70,0.75))
+
+# --- tesseract frame: outer and inner cubes joined corner to corner, light strips in the outer rails
+_ix = 4.95
+_iy = 1.62
+_i0 = 0.06
+_i1 = 3.84
+_ox = 5.40
+_oy = 2.05
+_o0 = -0.30
+_o1 = 4.20
+def rail(w,ax,l,x,y,z) = box(w+(l-w)*(1-min(abs(ax),1)),w+(l-w)*(1-min(abs(ax-1),1)),w+(l-w)*(1-min(abs(ax-2),1))) | bevel(sharp,w*0.18) | move(x,y,z)
+_mx = 0.38
+cage_outer = satin(union([rail(0.085,0,2*_ox-0.2,_mx,(1-2*((q//1)%2))*_oy,(_o0+(_o1-_o0)*((q//2)%2))) for q in range(4)]) | add(union([rail(0.085,1,2*_oy-0.2,_mx+(1-2*((q//1)%2))*_ox,0,(_o0+(_o1-_o0)*((q//2)%2))) for q in range(4)])) | add(union([rail(0.085,2,_o1-_o0-0.2,_mx+(1-2*((q//1)%2))*_ox,(1-2*((q//2)%2))*_oy,(_o0+_o1)/2) for q in range(4)])))
+cage_corners = dark(union([box(0.24,0.24,0.24) | bevel(sharp,0.045,segs=2) | move(_mx+(1-2*((q//1)%2))*_ox,(1-2*((q//2)%2))*_oy,(_o0+(_o1-_o0)*((q//4)%2))) for q in range(8)]))
+cage_inner = chrome(union([cyl(0.028,2*_ix,segs=10,axis=x) | move(_mx,(1-2*((q//1)%2))*_iy,(_i0+(_i1-_i0)*((q//2)%2))) for q in range(4)] + [cyl(0.028,2*_iy,segs=10,axis=y) | move(_mx+(1-2*((q//1)%2))*_ix,0,(_i0+(_i1-_i0)*((q//2)%2))) for q in range(4)] + [cyl(0.028,_i1-_i0,segs=10) | move(_mx+(1-2*((q//1)%2))*_ix,(1-2*((q//2)%2))*_iy,(_i0+_i1)/2) for q in range(4)]))
+cage_bolts = chrome(union([cyl(0.062,0.03,segs=12) | rot(90,0,0) | move(_mx+(1-2*(q%2))*_ox,0-_oy-0.118,_o0+(_o1-_o0)*(q//2)) for q in range(4)]))
+cage_struts = chrome(union([sweep(circ(0.022,8),[(_mx+(1-2*((q//1)%2))*_ix,(1-2*((q//2)%2))*_iy,_i0+(_i1-_i0)*((q//4)%2)),(_mx+(1-2*((q//1)%2))*_ox,(1-2*((q//2)%2))*_oy,_o0+(_o1-_o0)*((q//4)%2))]) for q in range(8)] + [icosphere(0.055,1) | move(_mx+(1-2*((q//1)%2))*_ix,(1-2*((q//2)%2))*_iy,(_i0+(_i1-_i0)*((q//4)%2))) for q in range(8)]))
+cage_lights = mat(union([box(2*_ox-0.34,0.03,0.052) | move(_mx,0-_oy-0.045,z) for z in [_o0,_o1]] + [box(0.052,0.03,_o1-_o0-0.34) | move(_mx+s*_ox,0-_oy-0.045,(_o0+_o1)/2) for s in [-1,1]] + [box(0.03,2*_oy-0.34,0.052) | move(_mx+(1-2*((q//1)%2))*(_ox-0.045),0,(_o0+(_o1-_o0)*((q//2)%2))) for q in range(4)] + [box(2*_ox-0.34,0.03,0.052) | move(_mx,_oy-0.045,z) for z in [_o0,_o1]] + [box(0.052,0.03,_o1-_o0-0.34) | move(_mx+s*_ox,_oy-0.045,(_o0+_o1)/2) for s in [-1,1]]),"signal",color=(1,1,1))
+# the base stands on two sleds carried by the lower inner rails
+sleds = satin(union([box(0.16,2*_iy+0.1,0.09) | bevel(sharp,0.015) | move(x,0,0.075) for x in [-3.4,_mx,4.2]]))
+cage_feet = rubber(union([cyl(0.16,0.13,segs=20,z0=_o0-0.24) | move(_mx+(1-2*((q//1)%2))*_ox,(1-2*((q//2)%2))*_oy,0) for q in range(4)]))

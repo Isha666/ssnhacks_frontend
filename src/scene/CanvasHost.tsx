@@ -4,6 +4,7 @@ import { advance, Canvas, useThree } from '@react-three/fiber';
 import { LEVELS, onFrame } from './frameLoop';
 import { disposeTree } from './models/loadModel';
 import { Surface } from './sharedRenderer';
+import { freeLater } from './untilReady';
 import { SceneRealism } from './SceneRealism';
 
 interface CanvasHostProps {
@@ -37,7 +38,7 @@ function PageClock({ active }: { active: boolean }) {
 /** The renderer outlives the prop, so give back what this scene uploaded. */
 function CleanUp() {
   const scene = useThree((state) => state.scene);
-  useEffect(() => () => disposeTree(scene), [scene]);
+  useEffect(() => () => freeLater(scene, () => disposeTree(scene)), [scene]);
   return null;
 }
 

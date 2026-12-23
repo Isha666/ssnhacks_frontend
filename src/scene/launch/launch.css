@@ -26,7 +26,12 @@
   background: radial-gradient(closest-side, rgb(4 3 12 / .88), rgb(4 3 12 / .6) 45%, transparent);
 }
 .moon-dock .rocket-still { position: relative; }
-.site-footer { z-index: 2; border-top: 0; gap: .4rem 2rem; flex-wrap: wrap; }
+/* The foot of the moon lies in the dark, so the last line of the page is easy to read. */
+.moon::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -7.5rem; height: 13.5rem;
+  background: linear-gradient(transparent, rgb(9 8 20 / .72) 42%, rgb(9 8 20 / .94) 75%);
+}
+.site-footer { z-index: 2; border-top: 0; color: #e4e0f4; gap: .4rem 2rem; flex-wrap: wrap; }
 @media (max-width: 680px) {
   .moon { --dock: 128px; height: 270px; }
   .site-footer { flex-direction: column; align-items: center; text-align: center; }
