@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { bindNodes, parseModel } from '../src/scene/models/loadModel';
+import { HERO_PARTS } from '../src/scene/models/hero';
 import { createOracle, ORACLE_PARTS } from '../src/scene/models/oracle';
 import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/models/printer';
 import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
@@ -32,6 +33,7 @@ const settle = (c: { update(dt: number): void }, seconds = 6) => {
 
 describe('model files', () => {
   const PARTS: Record<string, readonly string[]> = {
+    'hero.glb': HERO_PARTS,
     'oracle.glb': ORACLE_PARTS,
     'signal.glb': SIGNAL_PARTS,
     'printer.glb': PRINTER_PARTS,
