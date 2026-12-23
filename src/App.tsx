@@ -19,6 +19,7 @@ import './components/cards/brochure.css';
 import './components/cards/prizes.css';
 import './components/cards/tracks.css';
 import './components/cards/timeline.css';
+import './components/cards/register.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 

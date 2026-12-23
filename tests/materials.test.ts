@@ -94,6 +94,11 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
     on: '.page-main .timeline-grid .milestone-btn.is-active .milestone-dot',
     text: { number: '#2c0713' },
   },
+  'Register enamel': { on: '.page-main .form-card-mint::before', text: { title: '#f1fff9', status: '#eafff6' } },
+  'Register tray': {
+    on: '.page-main .registration-sheet-fields::after',
+    text: { label: '#c9e8e0', words: '#e6f6ee', details: '#c4d7d2', note: '#becdc9' },
+  },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -133,7 +138,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(4);
+    expect(CARDS.length).toBe(5);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
