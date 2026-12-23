@@ -10,6 +10,7 @@ import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/model
 import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
 import { createRocket, ROCKET_LIMITS, ROCKET_PARTS } from '../src/scene/models/rocket';
 import { createSignal, SIGNAL_LIMITS, SIGNAL_PARTS } from '../src/scene/models/signal';
+import { UPLINK_PARTS } from '../src/scene/models/uplink';
 import { TIMELINE_PARTS } from '../src/scene/TimelineEngine';
 
 const SRC = join(__dirname, '..', 'src');
@@ -38,6 +39,7 @@ describe('model files', () => {
     'signal.glb': SIGNAL_PARTS,
     'printer.glb': PRINTER_PARTS,
     'prize.glb': PRIZE_PARTS,
+    'uplink.glb': UPLINK_PARTS,
     'rocket.glb': ROCKET_PARTS,
     'timeline.glb': TIMELINE_PARTS,
   };

@@ -32,6 +32,7 @@ import oracleStill from './assets/models/oracle.webp?url';
 import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
 import signalStill from './assets/models/signal.webp?url';
+import uplinkStill from './assets/models/uplink.webp?url';
 import timelineStill from './assets/models/timeline.webp?url';
 
 const PrizeProp = lazy(() =>
@@ -964,6 +965,7 @@ export function App() {
                 fov={36}
                 className="submit-viewport" preload={() => import('./scene/UplinkProp')}
                 label="3D blue uplink forge capsule with orbital gyroscope rings"
+                poster={uplinkStill}
               >
                 <UplinkProp step={submissionStep} />
               </ViewportProp>
