@@ -1,6 +1,7 @@
 import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createBeamRoute, createPageMesh, PAD_BEND } from '../scene/beamPath';
+import { LEVELS, onFrame, type Frame } from '../scene/frameLoop';
 import { measurePad } from '../scene/launch/measure';
 import { publishBeam } from '../scene/beamJourney';
 
@@ -335,6 +336,8 @@ export function FluidBackdrop() {
     const uHeroInfoBounds = gl.getUniformLocation(program, 'uHeroInfoBounds');
 
     let viewH = window.innerHeight;
+    let viewW = window.innerWidth;
+    let level = 0;
     let maxScroll = 1;
     let centers: number[] = [];
     let route = createBeamRoute([], window.innerWidth, viewH);
@@ -371,14 +374,18 @@ export function FluidBackdrop() {
       geometryDirty = true;
     };
 
-    const resize = () => {
+    const sizeCanvas = () => {
       const lowPower =
         (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
         window.innerWidth < 768;
-      const scale = lowPower ? 0.42 : 0.56;
+      viewW = window.innerWidth;
+      const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
       canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
       canvas.height = Math.max(220, Math.floor(window.innerHeight * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+    const resize = () => {
+      sizeCanvas();
       measureLayout();
     };
     resize();
@@ -394,13 +401,14 @@ export function FluidBackdrop() {
     let lastDraw = -Infinity;
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
 
-    const render = (now: number) => {
-      if (lowPower && now - lastDraw < 31 && !geometryDirty && lastScrollY === window.scrollY) {
-        raf = requestAnimationFrame(render);
-        return;
-      }
+    const render = ({ now, scrollY, level: wanted }: Frame) => {
+      // Standing still, the light only drifts: 60 frames a second are plenty.
+      if (now - lastDraw < (lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
       lastDraw = now;
-      const scrollY = window.scrollY;
+      if (wanted !== level) {
+        level = wanted;
+        sizeCanvas();
+      }
       if (geometryDirty) {
         gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
         geometryDirty = false;
@@ -431,14 +439,14 @@ export function FluidBackdrop() {
       const base = lerp3(p0.base, p1.base, mixT);
 
       gl.uniform2f(uPad, route.pad.doc, route.pad.shift);
-      gl.uniform1f(uPhone, window.innerWidth <= 680 ? 1 : 0);
-      gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
-      gl.uniform4f(uHeroTitleBounds, titleBounds[0] / window.innerWidth,
-        (titleBounds[1] - window.scrollY) / viewH, titleBounds[2] / window.innerWidth,
-        (titleBounds[3] - window.scrollY) / viewH);
-      gl.uniform4f(uHeroInfoBounds, infoBounds[0] / window.innerWidth,
-        (infoBounds[1] - window.scrollY) / viewH, infoBounds[2] / window.innerWidth,
-        (infoBounds[3] - window.scrollY) / viewH);
+      gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
+      gl.uniform1f(uDesktopHero, viewW >= 901 ? 1 : 0);
+      gl.uniform4f(uHeroTitleBounds, titleBounds[0] / viewW,
+        (titleBounds[1] - scrollY) / viewH, titleBounds[2] / viewW,
+        (titleBounds[3] - scrollY) / viewH);
+      gl.uniform4f(uHeroInfoBounds, infoBounds[0] / viewW,
+        (infoBounds[1] - scrollY) / viewH, infoBounds[2] / viewW,
+        (infoBounds[3] - scrollY) / viewH);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
@@ -455,39 +463,30 @@ export function FluidBackdrop() {
 
       // The rocket rides the same curve this shader draws.
       publishBeam({ now, scrollY, time: reducedMotion ? 1.5 : (now - start) * .001, route });
-
-      if (!reducedMotion && !document.hidden) {
-        raf = requestAnimationFrame(render);
-      }
     };
-
-    raf = requestAnimationFrame(render);
+    const still = () => {
+      raf = 0;
+      render({ now: performance.now(), scrollY: window.scrollY, scrolling: false, level: 0 });
+    };
+    const stop = reducedMotion ? () => {} : onFrame(render, 1);
+    if (reducedMotion) raf = requestAnimationFrame(still);
 
     const refreshStatic = () => {
       if (!reducedMotion) return;
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(render);
+      if (!raf) raf = requestAnimationFrame(still);
     };
     window.addEventListener('scroll', refreshStatic, { passive: true });
     window.addEventListener('resize', refreshStatic);
-    const onVisibility = () => {
-      if (!document.hidden && !reducedMotion) {
-        geometryDirty = true;
-        cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(render);
-      }
-    };
-    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       cancelAnimationFrame(raf);
+      stop();
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
       ro.disconnect();
       window.removeEventListener('scroll', refreshStatic);
       window.removeEventListener('resize', refreshStatic);
       window.removeEventListener('resize', resize);
-      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 

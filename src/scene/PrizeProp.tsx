@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import * as T from 'three';
 import modelUrl from '../assets/models/prize.glb?url';
 import { createPendulums, stepPendulums } from '../motion/pendulums';
@@ -8,41 +7,35 @@ import { KeyLight } from './models/KeyLight';
 import { preloadModel } from './models/loadModel';
 import { createPrize } from './models/prize';
 import { prefersReducedMotion, useProp } from './models/useProp';
+import { usePropFrame } from './propClock';
 
 // This module is fetched when the section comes near, so fetch its model too.
 void preloadModel(modelUrl);
 
 /**
- * The reward gantry: a winch lowers the ₹70,000 numerals, which swing and
- * knock into each other, while the pedestal opens to raise a laurel.
+ * The reward gantry: the ₹70,000 numerals hang from winch trolleys, swing and
+ * knock into each other over the open pedestal and its laurel.
  */
 export function PrizeProp() {
   const hostRef = useRef<T.Group>(null);
   const prize = useProp(modelUrl, createPrize, hostRef);
   const pendulums = useMemo(() => (prize ? createPendulums(prize.colliders) : null), [prize]);
-  const elapsed = useRef(0);
 
   useEffect(() => {
     if (!prize) return;
-    elapsed.current = 0;
-    prize.open(1, prefersReducedMotion());
-    if (!prefersReducedMotion()) return;
+    // Everything is already in place, as in the still image; then the numerals start to swing.
+    prize.open(1, true);
     prize.colliders.forEach((_, i) => prize.setDrop(i, 1));
     prize.setCoins(1);
   }, [prize]);
 
-  useFrame((_, frameDelta) => {
+  usePropFrame((dt, t) => {
     if (!prize || !pendulums || prefersReducedMotion()) return;
-    const dt = Math.min(frameDelta, 0.05);
-    elapsed.current += dt;
-    const t = elapsed.current;
-    const arrival = T.MathUtils.smoothstep(t, 0.1, 1.35);
+    const swing = T.MathUtils.smoothstep(t, 0, 1.6);
     stepPendulums(pendulums, dt);
     pendulums.bodies.forEach((body, i) => {
-      prize.setDrop(i, T.MathUtils.smoothstep(t - i * 0.09, 0.15, 1.05));
-      prize.setSwing(i, body.angle * arrival);
+      prize.setSwing(i, body.angle * swing);
     });
-    prize.setCoins(arrival);
     prize.update(dt);
     if (hostRef.current) hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.06;
   });

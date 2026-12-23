@@ -54,21 +54,40 @@ export function BeamRocket() {
       stage = made;
       unsubscribe = subscribeBeam((frame) => {
         if (route !== frame.route) plan(frame);
-        stage?.frame(frame.now, frame.scrollY, frame.time);
+        const drawn = stage?.frame(frame.now, frame.scrollY, frame.time);
         // Fade the still out over the first drawn frame, which shows the same pose.
-        if (route && !about.classList.contains('launch-live')) about.classList.add('launch-live');
+        if (drawn && !about.classList.contains('launch-live')) about.classList.add('launch-live');
       });
     };
     const begin = () => {
       start().catch((error: unknown) => console.error('The 3D launch could not start', error));
     };
-    // Nothing is fetched for a visitor who never leaves the first screen.
-    if (window.scrollY > 0) begin();
-    else window.addEventListener('scroll', begin, { passive: true, once: true });
+    // On a computer, get it ready while the first screen is idle, so nothing is built during the
+    // first scroll. A phone fetches nothing for a visitor who never leaves the first screen.
+    let idle = 0;
+    let begun = false;
+    const once = () => {
+      if (begun) return;
+      begun = true;
+      begin();
+    };
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const computer = window.matchMedia('(pointer: fine)').matches && !saving;
+    const later = () => {
+      idle = window.setTimeout(once, 1500);
+    };
+    if (window.scrollY > 0) once();
+    else {
+      window.addEventListener('scroll', once, { passive: true, once: true });
+      if (computer && document.readyState === 'complete') later();
+      else if (computer) window.addEventListener('load', later, { once: true });
+    }
 
     return () => {
       live = false;
-      window.removeEventListener('scroll', begin);
+      window.removeEventListener('scroll', once);
+      window.removeEventListener('load', later);
+      window.clearTimeout(idle);
       unsubscribe();
       stage?.dispose();
       about.classList.remove('launch-live');

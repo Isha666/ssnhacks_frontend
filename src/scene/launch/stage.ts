@@ -3,6 +3,7 @@ import modelUrl from '../../assets/models/rocket.glb?url';
 import { loadModel } from '../models/loadModel';
 import { createRocket } from '../models/rocket';
 import { buildStudioScene } from '../realism';
+import { sharedPmrem, Surface } from '../sharedRenderer';
 import { createFlame, createGlow, createSmoke } from './exhaust';
 import { TILT, VEHICLE, type Flight } from './flight';
 
@@ -40,20 +41,36 @@ export function catchUp(rest: number, target: number, t: number) {
   return rest + (target - rest) * p * p * p * (p * (p * 6 - 15) + 10);
 }
 
+/**
+ * The part of the window worth drawing: the pad with its smoke and the climb
+ * above it, or just the vehicle in flight. Screen pixels, y down.
+ */
+export function window3d(
+  l: { viewWidth: number; viewHeight: number; padX: number; unit: number },
+  pad: boolean,
+  deck: number,
+  x: number,
+  y: number,
+  unit: number,
+) {
+  const wide = pad ? 10.4 * l.unit : 7.4 * unit;
+  const left = Math.max(0, Math.floor((pad ? l.padX : x) - wide / 2));
+  const right = Math.min(l.viewWidth, Math.ceil((pad ? l.padX : x) + wide / 2));
+  const top = Math.max(0, Math.floor(pad ? Math.min(deck - 7 * l.unit, y - 2.4 * unit) : y - wide / 2));
+  const bottom = Math.min(l.viewHeight, Math.ceil(pad ? deck + 2 * l.unit : y + wide / 2));
+  return { x: left, y: top, width: Math.max(1, right - left), height: Math.max(1, bottom - top) };
+}
+
 export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Quality) {
   const model = await loadModel(modelUrl);
-  const gl = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'default' });
+  const gl = new Surface(canvas);
   gl.setPixelRatio(quality.pixelRatio);
-  gl.toneMapping = T.ACESFilmicToneMapping;
-  gl.setClearColor(0, 0);
 
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
-  const pmrem = new T.PMREMGenerator(gl);
   const { studio, dispose: disposeStudio } = buildStudioScene(new T.Color('#e9e2ff'), new T.Color('#9b7cf0'), true);
-  const env = pmrem.fromScene(studio, 0.02, 0.1, 100, { size: quality.lite ? 64 : 128 });
+  const env = sharedPmrem().fromScene(studio, 0.02, 0.1, 100, { size: quality.lite ? 64 : 128 });
   disposeStudio();
-  pmrem.dispose();
   scene.environment = env.texture;
   scene.environmentIntensity = 0.9;
   const key = new T.DirectionalLight('#f3ecff', 1.9);
@@ -103,13 +120,10 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
   ring.position.y = 1.85;
   padSpace.add(ring);
 
-  // Shaders and buffers are ready before the first frame anyone sees.
-  await gl.compileAsync(scene, camera);
-
   let flight: Flight | null = null;
   let smoke: ReturnType<typeof createSmoke> | null = null;
-  let width = 1;
-  let height = 1;
+  /** Shaders are compiled off the main thread; nothing is drawn before they are ready. */
+  let compiled = false;
   let shown = NaN;
   let since = NaN;
   let lastDraw = -Infinity;
@@ -140,17 +154,17 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
       );
       if (thinned) smoke.thin(0.55);
       padSpace.add(smoke.mesh);
-      width = canvas.clientWidth || l.viewWidth;
-      height = canvas.clientHeight || l.viewHeight;
-      gl.setSize(width, height, false);
-      camera.right = width;
-      camera.bottom = -height;
-      camera.updateProjectionMatrix();
+      if (!compiled) {
+        const go = () => {
+          compiled = true;
+        };
+        gl.compileAsync(scene, camera).then(go, go);
+      }
       lastDraw = -Infinity;
     },
-    /** Draw for this page scroll. Called from the page's one animation loop. */
+    /** Draw for this page scroll. Called from the page's one animation loop. False until it can draw. */
     frame(now: number, scroll: number, time: number) {
-      if (!flight) return;
+      if (!flight || !compiled) return false;
       const l = flight.layout;
       const dt = Math.min(0.1, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
@@ -167,21 +181,21 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
       const u = pose.unit;
       const deck = l.deckY - scroll;
       const y = pose.y - scroll;
-      const padSeen = deck > -3.4 * l.unit && deck < height + 4.5 * l.unit;
-      const craftSeen = u > 0.5 && pose.presence > 0.01 && y > -4.6 * u && y < height + 4.6 * u;
+      const padSeen = deck > -3.4 * l.unit && deck < l.viewHeight + 4.5 * l.unit;
+      const craftSeen = u > 0.5 && pose.presence > 0.01 && y > -4.6 * u && y < l.viewHeight + 4.6 * u;
       canvas.dataset.phase = pose.phase;
       canvas.dataset.heading = String(Math.round((pose.heading * 180) / Math.PI));
       canvas.dataset.presence = pose.presence.toFixed(2);
       if (!padSeen && !craftSeen) {
         if (!blank) gl.clear();
         blank = true;
-        return;
+        return true;
       }
 
       // Nothing here needs 60 frames a second while the page is still.
       const moving = shown !== scroll || pose.shake > 0;
       const rest = pose.phase === 'ready' ? 90 : quality.lite ? 48 : 30;
-      if (!moving && now - lastDraw < rest) return;
+      if (!moving && now - lastDraw < rest) return true;
       if (moving && quality.lite && !thinned) {
         // A phone that cannot keep up gets a simpler cloud and fewer pixels.
         const gap = now - lastDraw;
@@ -190,7 +204,6 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
           thinned = true;
           smoke?.thin(0.55);
           gl.setPixelRatio(Math.min(1, quality.pixelRatio));
-          gl.setSize(width, height, false);
         }
       }
       lastDraw = now;
@@ -253,8 +266,17 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
         smoke.uniforms.uLift.value = pose.lift;
       }
       canvas.style.opacity = pose.presence.toFixed(3);
+      const box = window3d(l, padSeen && pose.phase !== 'beam', deck, pose.x, y, u);
+      gl.setSize(box.width, box.height);
+      camera.left = box.x;
+      camera.right = box.x + box.width;
+      camera.top = -box.y;
+      camera.bottom = -box.y - box.height;
+      camera.updateProjectionMatrix();
+      canvas.style.transform = `translate(${box.x}px,${box.y}px)`;
       gl.render(scene, camera);
       blank = false;
+      return true;
     },
     dispose() {
       smoke?.dispose();
@@ -264,7 +286,6 @@ export async function createLaunchStage(canvas: HTMLCanvasElement, quality: Qual
         m.material.dispose();
       }
       env.dispose();
-      gl.dispose();
     },
   };
 }

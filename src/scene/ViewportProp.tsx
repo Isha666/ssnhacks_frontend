@@ -8,6 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import './viewport-prop.css';
 import { PropStatus, type PropState } from './PropStatus';
 
 const LazyCanvasHost = lazy(() => import('./CanvasHost'));
@@ -186,6 +187,7 @@ export function ViewportProp({
   const [inView, setInView] = useState(false);
   const [state, setState] = useState<PropState | 'loading'>('loading');
   const report = useCallback((next: PropState) => setState(next), []);
+  const shown = useCallback(() => setState((s) => (s === 'failed' ? s : 'ready')), []);
 
   useEffect(() => {
     const el = hostRef.current;
@@ -212,7 +214,7 @@ export function ViewportProp({
       className={`prop-viewport ${className}`}
       role="img"
       aria-label={label}
-      data-prop-state={poster ? state : undefined}
+      data-prop-state={state}
     >
       {poster && (
         <img className="prop-poster" src={poster} alt="" loading="lazy" decoding="async" />
@@ -225,6 +227,7 @@ export function ViewportProp({
               fov={fov}
               inView={inView}
               detailDpr={detailDpr}
+              onShown={shown}
             >
               <PropStatus.Provider value={report}>{children}</PropStatus.Provider>
             </LazyCanvasHost>

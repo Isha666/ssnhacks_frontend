@@ -14,7 +14,7 @@ const propFiles = sceneFiles.filter((f) => /Prop\.tsx$/.test(f) && f !== 'Viewpo
 
 describe('scene realism lints', () => {
   it('every canvas mounts the realism pass', () => {
-    expect(read('CanvasHost.tsx')).toMatch(/<SceneRealism\s*\/>/);
+    expect(read('CanvasHost.tsx')).toMatch(/<SceneRealism onShown=\{onShown\} \/>/);
   });
 
   it('no prop floods its scene with flat ambient light (max 0.4)', () => {

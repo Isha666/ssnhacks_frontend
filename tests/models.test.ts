@@ -110,11 +110,11 @@ describe('rocket', () => {
     expect(src('components/AboutSection.tsx')).toContain('assets/models/rocket.webp?url');
   });
 
-  it('the launch scene and its model load only after the visitor scrolls', () => {
+  it('the launch scene and its model load after the first screen: on scroll, or once the page is idle on a computer', () => {
     const code = src('components/BeamRocket.tsx');
     expect(code).toMatch(/import type \{ LaunchStage \}/);
     expect(code).toContain("await import('../scene/launch/stage')");
-    expect(code).toMatch(/addEventListener\('scroll', begin/);
+    expect(code).toMatch(/addEventListener\('scroll', once/);
     for (const f of ['flight', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
   });
 
