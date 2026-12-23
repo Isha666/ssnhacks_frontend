@@ -463,7 +463,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill}>
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
                 <HeroProp />
               </ViewportProp>
             </div>

@@ -40,6 +40,8 @@ interface ViewportPropProps {
   detailDpr?: number;
   /** Still image of the prop: shown while the model loads, and if it cannot. */
   poster?: string;
+  /** On the first screen: its picture must not wait. */
+  first?: boolean;
 }
 
 interface Slot {
@@ -181,6 +183,7 @@ export function ViewportProp({
   preload,
   detailDpr,
   poster,
+  first = false,
 }: ViewportPropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
@@ -217,7 +220,7 @@ export function ViewportProp({
       data-prop-state={state}
     >
       {poster && (
-        <img className="prop-poster" src={poster} alt="" loading="lazy" decoding="async" />
+        <img className="prop-poster" src={poster} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
       )}
       {shouldMount ? (
         <SceneBoundary onError={() => setState('failed')}>
