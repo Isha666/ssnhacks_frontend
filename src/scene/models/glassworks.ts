@@ -52,8 +52,9 @@ export function woven<M extends T.Material>(m: M, weave: Weave): M {
 /**
  * Cut crystal with no transmission pass. Every facet bends the view ray, once
  * per colour, and looks up the studio there: that is what splits the light.
+ * `heart` is a light held inside the stone.
  */
-export function cutGlass(tint: T.ColorRepresentation) {
+export function cutGlass(tint: T.ColorRepresentation, heart: T.ColorRepresentation = '#000000') {
   const light = { value: 1 };
   const m = new T.MeshPhysicalMaterial({
     name: 'cut',
@@ -65,10 +66,11 @@ export function cutGlass(tint: T.ColorRepresentation) {
   });
   m.userData[REALISM_FLAG] = true;
   const uTint = { value: new T.Color(tint) };
+  const uHeart = { value: new T.Color(heart) };
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, { uCutTint: uTint, uCutLight: light });
+    Object.assign(shader.uniforms, { uCutTint: uTint, uCutLight: light, uCutHeart: uHeart });
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `uniform vec3 uCutTint;\nuniform float uCutLight;
+      .replace('void main() {', `uniform vec3 uCutTint, uCutHeart;\nuniform float uCutLight;
         vec3 bentLast(vec3 v, vec3 n) { return reflect(refract(-v, n, .62), normalize(vec3(-n.y, n.x, n.z))); }
         void main() {`)
       .replace(
@@ -85,6 +87,8 @@ export function cutGlass(tint: T.ColorRepresentation) {
         // Real cut glass is mostly dark with a few facets that catch a lamp.
         vec3 cutLit = pow(cutSpread, vec3(1.5)) * 1.8;
         float cutFlash = pow(max(0., dot(bentLast(geometryViewDir, normal), normalize(vec3(-.35, .8, .5)))), 24.);
+        float cutFace = dot(normal, geometryViewDir);
+        totalEmissiveRadiance += uCutHeart * (.25 + .9 * cutFace * cutFace) * (.6 + cutSpread.g);
         totalEmissiveRadiance += uCutTint * (cutLit + cutFlash * 2.2) * uCutLight;
         #endif`,
       );

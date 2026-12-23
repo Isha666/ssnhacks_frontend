@@ -1,8 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthProvider';
 import './auth/participant.css';
+import heroStill from './assets/models/hero.webp?url';
 const Website = lazy(() => {
   if (!location.hash || location.hash === '#hero') {
+    // The first picture on the page: ask for it before the 3D code.
+    new Image().src = heroStill;
     void import('./scene/CanvasHost').catch(() => {});
     void import('./scene/HeroProp').catch(() => {});
   }

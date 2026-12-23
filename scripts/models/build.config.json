@@ -402,5 +402,45 @@
    14,
    10
   ]
+ },
+ "uplink": {
+  "extras": "extras/uplink",
+  "join": true,
+  "maxEdge": 0.6,
+  "moving": [
+   "ring_a",
+   "ring_b",
+   "ring_c",
+   "core",
+   "liquid"
+  ],
+  "noSplit": [
+   "bolts",
+   "conduits",
+   "conduit_clips",
+   "blocks",
+   "posts",
+   "base_screws",
+   "fins",
+   "horn",
+   "ring_a_band",
+   "ring_b_band",
+   "ring_c_band",
+   "pilot_bezels",
+   "gaskets",
+   "arm_roots",
+   "emitter_cage",
+   "horn_ring"
+  ],
+  "noAO": [
+   "ring_a_band",
+   "ring_b_band",
+   "ring_c_band"
+  ],
+  "aoRadius": 0.6,
+  "bits": [
+   13,
+   10
+  ]
  }
 }
