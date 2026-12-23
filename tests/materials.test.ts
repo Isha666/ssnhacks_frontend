@@ -79,6 +79,7 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
   },
   'Brochure cover': { on: '.page-main .folio-cover', text: { words: '#fcdbe9' } },
   'Brochure page': { on: '.page-main .folio-page', text: { title: '#2c0b1b', 'eyebrow, link': '#9d174d' } },
+  'Tracks glass': { on: '.page-main .track-card', text: { title: '#f2fdff', words: '#c3d6dc' } },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -118,7 +119,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(2);
+    expect(CARDS.length).toBe(3);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
