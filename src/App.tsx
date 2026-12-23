@@ -23,6 +23,7 @@ import oracleStill from './assets/models/oracle.webp?url';
 import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
 import signalStill from './assets/models/signal.webp?url';
+import timelineStill from './assets/models/timeline.webp?url';
 
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
@@ -750,6 +751,7 @@ export function App() {
                 detailDpr={Math.min(window.devicePixelRatio || 1, 1.5)}
                 className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
+                poster={timelineStill}
               >
                 <TimelineProp activeMilestone={activeMilestone} />
               </ViewportProp>
