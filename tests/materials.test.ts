@@ -80,6 +80,20 @@ const WORDS: Record<string, { on: string; text: Record<string, string> }> = {
   'Brochure cover': { on: '.page-main .folio-cover', text: { words: '#fcdbe9' } },
   'Brochure page': { on: '.page-main .folio-page', text: { title: '#2c0b1b', 'eyebrow, link': '#9d174d' } },
   'Tracks glass': { on: '.page-main .track-card', text: { title: '#f2fdff', words: '#c3d6dc' } },
+  'Timeline clock': {
+    on: '.page-main .alarm-clock',
+    text: { label: '#ffe4eb', date: '#f3cad6', 'local time': '#f0c4d1' },
+  },
+  'Timeline clock wells': { on: '.page-main .alarm-clock .countdown-strip', text: { digits: '#ff9caa', units: '#e2a9ba' } },
+  'Timeline event plate': {
+    on: '.page-main .milestone-detail',
+    text: { title: '#fff4f5', words: '#f7f5ff', number: '#f8c0c5', event: '#ecc4cf', controls: '#f3dce2' },
+  },
+  'Timeline stops': { on: '.page-main .timeline-grid .milestone-dot', text: { number: '#ffe8ef' } },
+  'Timeline chosen stop': {
+    on: '.page-main .timeline-grid .milestone-btn.is-active .milestone-dot',
+    text: { number: '#2c0713' },
+  },
   'About plates': {
     on: '.page-main .about-section .orbit-pillar-plate::before',
     text: { name: '#ffffff', number: '#b7eaff' },
@@ -119,7 +133,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(3);
+    expect(CARDS.length).toBe(4);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 
