@@ -4,7 +4,6 @@ import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { BeamRocket } from './components/BeamRocket';
-import { LightStream } from './components/LightStream';
 import { AboutSection } from './components/AboutSection';
 import { PrizesSection } from './components/PrizesSection';
 import {
@@ -15,6 +14,7 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
+import './components/materials.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
@@ -396,7 +396,6 @@ export function App() {
       <Navbar />
 
       <main className="page-main">
-        <LightStream />
         <BeamRocket />
 
         {/* 01 — Hero: The Impossible Factory */}
