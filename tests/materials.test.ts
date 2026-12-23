@@ -118,7 +118,7 @@ describe('card materials', () => {
   });
 
   it('every section keeps its own material and is loaded', () => {
-    expect(CARDS.length).toBe(1);
+    expect(CARDS.length).toBe(2);
     for (const f of CARDS) expect(read('App.tsx'), f).toContain(`import './${f}';`);
   });
 

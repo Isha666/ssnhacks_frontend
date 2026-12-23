@@ -16,6 +16,7 @@ import {
 } from './content/event';
 import './components/materials.css';
 import './components/cards/brochure.css';
+import './components/cards/prizes.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
