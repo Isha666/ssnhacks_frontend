@@ -10,7 +10,7 @@ import { createSurfaceRoom } from './surfaceRoom';
  */
 let shared: T.WebGLRenderer | null = null;
 let pmrem: T.PMREMGenerator | null = null;
-const room = createSurfaceRoom();
+let room = createSurfaceRoom();
 
 export function sharedRenderer() {
   if (shared) return shared;
@@ -24,6 +24,12 @@ export function sharedRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.setClearColor(0, 0);
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  room = createSurfaceRoom(
+    Math.ceil(Math.min(window.innerWidth, 900) * ratio),
+    Math.ceil(Math.min(window.innerHeight, 1000) * ratio),
+  );
+  renderer.setSize(room.size.width, room.size.height, false);
   renderer.setScissorTest(true);
   // Asking for shader logs makes the page wait for the driver.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;

@@ -12,8 +12,8 @@ import { usePropFrame } from './propClock';
 void preloadModel(modelUrl);
 
 /**
- * The Oracle: a cut crystal in three gimbal rings. Opening a question swings
- * the rings to a new bearing and lights the stone.
+ * The Oracle: a cut crystal in three gimbal rings that never stop turning.
+ * A question opened or closed gives them a push and lights the stone.
  */
 export function OracleProp({ activeFaq }: { activeFaq: number }) {
   const hostRef = useRef<T.Group>(null);
@@ -22,21 +22,13 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
 
   useEffect(() => {
     if (!oracle) return;
-    const step = Math.max(0, activeFaq);
-    const still = prefersReducedMotion();
-    oracle.setPose(
-      { outer: -0.38 + step * 0.9, mid: 0.65 - step * 0.7, inner: -0.5 + step * 1.1 },
-      still,
-    );
-    oracle.setSpin(still ? 0 : 0.35);
-    if (seenFaq.current !== activeFaq && !still) oracle.pulse(1);
+    if (seenFaq.current !== activeFaq && !prefersReducedMotion()) oracle.pulse(1);
     seenFaq.current = activeFaq;
   }, [oracle, activeFaq]);
 
-  usePropFrame((dt, time) => {
+  usePropFrame((dt) => {
     if (!oracle || prefersReducedMotion()) return;
     oracle.update(dt);
-    if (hostRef.current) hostRef.current.rotation.y = Math.sin(time * 0.25) * 0.16;
   });
 
   return (
@@ -45,7 +37,7 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
       <KeyLight position={[3.5, 5.5, 4.5]} intensity={2.4} color="#edf1f6" />
       <directionalLight position={[-4, 2, 4]} intensity={1.0} color="#9ba5b3" />
       <Fit width={2.5}>
-        <group ref={hostRef} position={[0, -1.33, 0]} scale={0.55} />
+        <group ref={hostRef} position={[0, -1.2, 0]} scale={0.55} />
       </Fit>
     </>
   );

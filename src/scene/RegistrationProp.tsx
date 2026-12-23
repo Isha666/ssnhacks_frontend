@@ -37,7 +37,7 @@ export function RegistrationProp({ printed, printSequence }: { printed: boolean;
     printer.setProgress(printed ? progress : 0);
   }, [printer, printed, printSequence]);
 
-  usePropFrame((dt, time) => {
+  usePropFrame((dt) => {
     if (!printer || prefersReducedMotion()) return;
     if (cycle.current.elapsed < DONE) {
       cycle.current.elapsed = Math.min(DONE, cycle.current.elapsed + dt);
@@ -47,7 +47,6 @@ export function RegistrationProp({ printed, printSequence }: { printed: boolean;
       printer.setProgress(printed ? progress : 0);
     }
     printer.update(dt);
-    if (hostRef.current) hostRef.current.rotation.y = Math.sin(time * 0.32) * 0.13 + 0.2;
   });
 
   return (

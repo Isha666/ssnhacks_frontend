@@ -26,9 +26,8 @@ export function SignalProp({ sent = 0 }: { sent?: number }) {
     seen.current = sent;
   }, [beacon, sent]);
 
-  usePropFrame((dt, time) => {
+  usePropFrame((dt) => {
     if (!beacon || prefersReducedMotion()) return;
-    beacon.setPose({ yaw: Math.sin(time * 0.35) * 0.32 });
     beacon.update(dt);
   });
 

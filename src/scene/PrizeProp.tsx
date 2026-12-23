@@ -37,7 +37,6 @@ export function PrizeProp() {
       prize.setSwing(i, body.angle * swing);
     });
     prize.update(dt);
-    if (hostRef.current) hostRef.current.rotation.y = Math.sin(t * 0.3) * 0.06;
   });
 
   return (
