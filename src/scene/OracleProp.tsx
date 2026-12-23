@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import type * as T from 'three';
 import modelUrl from '../assets/models/oracle.glb?url';
 import { preloadModel } from './models/loadModel';
@@ -7,6 +6,7 @@ import { createOracle } from './models/oracle';
 import { Fit } from './Fit';
 import { KeyLight } from './models/KeyLight';
 import { prefersReducedMotion, useProp } from './models/useProp';
+import { usePropFrame } from './propClock';
 
 // This module is fetched when the section comes near, so fetch its model too.
 void preloadModel(modelUrl);
@@ -19,7 +19,6 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
   const hostRef = useRef<T.Group>(null);
   const oracle = useProp(modelUrl, createOracle, hostRef);
   const seenFaq = useRef(activeFaq);
-  const time = useRef(0);
 
   useEffect(() => {
     if (!oracle) return;
@@ -34,12 +33,10 @@ export function OracleProp({ activeFaq }: { activeFaq: number }) {
     seenFaq.current = activeFaq;
   }, [oracle, activeFaq]);
 
-  useFrame((_, delta) => {
+  usePropFrame((dt, time) => {
     if (!oracle || prefersReducedMotion()) return;
-    const dt = Math.min(delta, 0.05);
-    time.current += dt;
     oracle.update(dt);
-    if (hostRef.current) hostRef.current.rotation.y = Math.sin(time.current * 0.25) * 0.16;
+    if (hostRef.current) hostRef.current.rotation.y = Math.sin(time * 0.25) * 0.16;
   });
 
   return (

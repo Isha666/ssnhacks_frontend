@@ -1103,20 +1103,6 @@ body {
   border-radius: 20px;
 }
 
-.prop-viewport[data-prop-state] { overflow: clip; }
-/* Sized by height, like the camera, so the still and the 3D line up. */
-.prop-poster {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  width: auto;
-  max-width: none;
-  transform: translateX(-50%);
-  pointer-events: none;
-  transition: opacity 0.35s ease;
-}
-.prop-viewport[data-prop-state='ready'] .prop-poster { opacity: 0; }
 
 /* Footer & Modal */
 .site-footer {
@@ -3936,7 +3922,7 @@ body {
 }
 
 /* The launch and the journey: one canvas behind every section's words, labels and props. */
-.launch-canvas {position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+.launch-canvas {position:fixed;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;}
 @media(prefers-reduced-motion:reduce) {.launch-canvas {display:none;}}
 /* This section is not a .section, so it needs the same layer as the others. */
 .about-section {position:relative;z-index:2;}

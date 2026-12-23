@@ -1,5 +1,9 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react';
-import { Canvas, useThree } from '@react-three/fiber';
+import type { WebGLRenderer } from 'three';
+import { advance, Canvas, useThree } from '@react-three/fiber';
+import { LEVELS, onFrame } from './frameLoop';
+import { disposeTree } from './models/loadModel';
+import { Surface } from './sharedRenderer';
 import { SceneRealism } from './SceneRealism';
 
 interface CanvasHostProps {
@@ -8,33 +12,32 @@ interface CanvasHostProps {
   fov: number;
   inView: boolean;
   detailDpr?: number;
+  /** The prop is drawn and ready to replace its still image. */
+  onShown: () => void;
 }
 
-function ContinuousFrames({ active, lowPower }: { active: boolean; lowPower: boolean }) {
-  const invalidate = useThree(state => state.invalidate);
+/** Draws on the page's shared clock, only while the prop is on screen. */
+function PageClock({ active }: { active: boolean }) {
+  const get = useThree((state) => state.get);
   useEffect(() => {
     if (!active) return;
-    let frame = 0;
     let previous = -Infinity;
-    const render = (time: number) => {
-      if (document.hidden) return;
-      if (time - previous >= (lowPower ? 40 : 32)) {
-        previous = time;
-        invalidate();
-      }
-      frame = requestAnimationFrame(render);
-    };
-    const resume = () => {
-      cancelAnimationFrame(frame);
-      if (!document.hidden) frame = requestAnimationFrame(render);
-    };
-    document.addEventListener('visibilitychange', resume);
-    resume();
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener('visibilitychange', resume);
-    };
-  }, [active, lowPower, invalidate]);
+    return onFrame(({ now, level }) => {
+      const { propGap, prop } = LEVELS[level];
+      if (now - previous < propGap - 1) return;
+      previous = now;
+      const state = get();
+      (state.gl as unknown as Surface).scale = prop;
+      advance(now, false, state);
+    }, 3);
+  }, [active, get]);
+  return null;
+}
+
+/** The renderer outlives the prop, so give back what this scene uploaded. */
+function CleanUp() {
+  const scene = useThree((state) => state.scene);
+  useEffect(() => () => disposeTree(scene), [scene]);
   return null;
 }
 
@@ -44,6 +47,7 @@ export default function CanvasHost({
   fov,
   inView,
   detailDpr,
+  onShown,
 }: CanvasHostProps) {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -63,11 +67,12 @@ export default function CanvasHost({
       dpr={detailDpr ?? (lowPower ? 1 : [1, 1.1])}
       frameloop="demand"
       camera={{ position: cameraPosition, fov }}
-      gl={{ alpha: true, antialias: true, powerPreference: 'default' }}
+      gl={({ canvas }) => new Surface(canvas as HTMLCanvasElement) as unknown as WebGLRenderer}
     >
       <Suspense fallback={null}>
-        <ContinuousFrames active={inView && !reducedMotion} lowPower={lowPower} />
-        <SceneRealism />
+        <CleanUp />
+        <PageClock active={inView && !reducedMotion} />
+        <SceneRealism onShown={onShown} />
         {children}
       </Suspense>
     </Canvas>

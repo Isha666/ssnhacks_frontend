@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
+import { sharedPmrem } from './sharedRenderer';
 import {
   applyRealism,
   buildStudioScene,
@@ -16,13 +17,18 @@ export const STUDIO_ENV_INTENSITY = 0.85;
  * Mounted once inside every CanvasHost. Gives each prop:
  * - a dark studio environment (generated in code, tinted from the prop's own
  *   lights) so metal and glass have something real to reflect,
- * - the material realism pass (see realism.ts), re-run as props add parts,
+ * - the material realism pass (see realism.ts), 
  * - a soft contact shadow under the object's lowest point.
+ *
+ * All of it is done, compiled and drawn once behind the still image. Only then is
+ * the prop shown and its clock started, so nothing freezes, jumps or changes after.
  */
-export function SceneRealism() {
+export function SceneRealism({ onShown }: { onShown: () => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const shadowRef = useRef<T.Mesh>(null);
+  const invalidate = useThree((s) => s.invalidate);
+  const stage = useRef<'waiting' | 'compiling' | 'compiled' | 'shown'>('waiting');
   const frame = useRef(0);
   const envRef = useRef<{ tex: T.Texture; sig: string } | null>(null);
   const box = useMemo(() => new T.Box3(), []);
@@ -35,12 +41,10 @@ export function SceneRealism() {
     const product = Boolean(scene.getObjectByProperty('name', PRODUCT_STUDIO));
     const sig = key.getHexString() + fill.getHexString() + product;
     if (envRef.current?.sig === sig) return;
-    const pmrem = new T.PMREMGenerator(gl);
     const { studio, dispose } = buildStudioScene(key, fill, product);
     const constrained = window.innerWidth <= 680 || navigator.hardwareConcurrency <= 4;
-    const tex = pmrem.fromScene(studio, 0.02, 0.1, 100, { size: constrained ? 64 : 128 }).texture;
+    const tex = sharedPmrem().fromScene(studio, 0.02, 0.1, 100, { size: constrained ? 64 : 128 }).texture;
     dispose();
-    pmrem.dispose();
     envRef.current?.tex.dispose();
     envRef.current = { tex, sig };
     scene.environment = tex;
@@ -57,24 +61,9 @@ export function SceneRealism() {
     };
   }, [scene]);
 
-  useFrame(() => {
-    // A model that finished downloading restarts the settling schedule below.
-    if (scene.userData.modelArrived) {
-      scene.userData.modelArrived = false;
-      frame.current = 0;
-    }
-    frame.current++;
-    const f = frame.current;
-    // Props attach their parts in effects (some lazily), so re-scan for new
-    // lights/materials for the first few seconds, then rarely.
-    if (f === 2 || f === 60) {
-      rebuildEnvIfLightsChanged();
-      applyRealism(scene);
-    }
-
-    // Settle the contact shadow under the object once its entrance is done.
+  const settleShadow = () => {
     const shadow = shadowRef.current;
-    if (!shadow || (f !== 5 && f !== 65)) return;
+    if (!shadow) return;
     shadow.visible = false;
     box.makeEmpty();
     for (const object of scene.children) {
@@ -88,7 +77,37 @@ export function SceneRealism() {
     const width = Math.max(size.x, size.z) * 1.25;
     shadow.position.set(center.x, box.min.y - 0.01, center.z);
     shadow.scale.set(width, width * 0.42, 1);
-  });
+  };
+
+  // Priority 1: this decides when the scene is drawn. Props pose themselves first.
+  useFrame(({ camera }) => {
+    if (stage.current === 'waiting') {
+      if (scene.userData.modelPending) return; // useProp asks for a frame when it arrives
+      // Props attach their parts in effects; let those run.
+      if (++frame.current < 3) return invalidate();
+      rebuildEnvIfLightsChanged();
+      applyRealism(scene);
+      settleShadow();
+      stage.current = 'compiling';
+      const go = () => {
+        stage.current = 'compiled';
+        invalidate();
+      };
+      gl.compileAsync(scene, camera).then(go, go);
+    }
+    if (stage.current === 'compiling') return;
+    gl.render(scene, camera);
+    if (stage.current !== 'compiled') return;
+    stage.current = 'shown';
+    // The first draw uploads everything. Wait until that frame is on the canvas.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        scene.userData.shown = true;
+        onShown();
+        invalidate();
+      }),
+    );
+  }, 1);
 
   return (
     <mesh

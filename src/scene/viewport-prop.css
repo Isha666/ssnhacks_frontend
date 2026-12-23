@@ -1,0 +1,14 @@
+.prop-viewport { overflow: clip; }
+/* Cut to the prop's width, so it scales exactly like the 3D view (see Fit.tsx). */
+.prop-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+/* The live view fades in over the still, which shows the same frame, then the still goes. */
+.prop-viewport canvas { opacity: 0; transition: opacity 0.24s linear; }
+.prop-viewport[data-prop-state='ready'] canvas { opacity: 1; }
+.prop-viewport[data-prop-state='ready'] .prop-poster { opacity: 0; transition: opacity 0s 0.24s; }

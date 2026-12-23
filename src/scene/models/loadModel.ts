@@ -9,6 +9,9 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
  * recolour, move and dispose its parts without touching another instance
  * (ViewportProp unmounts distant canvases and mounts them again later).
  */
+// Unpack models off the main thread, so a section arriving does not hold up scrolling.
+if (typeof Worker !== 'undefined') MeshoptDecoder.useWorkers(1);
+
 const bytes = new Map<string, Promise<ArrayBuffer>>();
 
 export function preloadModel(url: string) {

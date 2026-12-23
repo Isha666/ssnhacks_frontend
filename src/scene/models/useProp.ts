@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, useState, type RefObject } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useThree } from '@react-three/fiber';
 import type * as T from 'three';
 import { loadModel } from './loadModel';
@@ -28,6 +28,16 @@ export function useProp<C extends Controller>(
   // so a new answer, step or receipt has to.
   useEffect(() => invalidate());
 
+  // Hold the first draw until the model is in the scene and posed.
+  useLayoutEffect(() => {
+    scene.userData.modelPending = true;
+  }, [scene]);
+  useEffect(() => {
+    if (!controller) return;
+    scene.userData.modelPending = false;
+    invalidate();
+  }, [controller, scene, invalidate]);
+
   useEffect(() => {
     let live = true;
     let built: C | null = null;
@@ -37,11 +47,6 @@ export function useProp<C extends Controller>(
         built = make.current(model);
         host.current?.add(built.root);
         setController(built);
-        // Reflections and the contact shadow settle on frames 2 and 5. Frames are
-        // drawn on demand, so ask for them: reduced motion never draws its own.
-        scene.userData.modelArrived = true;
-        invalidate(12);
-        report('ready');
       })
       .catch((error: unknown) => {
         console.error(`3D prop failed to load (${url})`, error);
@@ -52,7 +57,7 @@ export function useProp<C extends Controller>(
       built?.dispose();
       setController(null);
     };
-  }, [url, host, report, invalidate, scene]);
+  }, [url, host, report]);
 
   return controller;
 }
