@@ -41,6 +41,8 @@ for (const name of process.argv.slice(2)) {
   for (const n of root.listNodes()) if ((c.hoist ?? []).includes(n.getName())) { const k = n.listChildren(), t = k[0].getTranslation();
     if (k.some(q => q.getTranslation().some((v, i) => Math.abs(v - t[i]) > 1e-4))) throw new Error(n.getName() + ': children do not share one pivot');
     n.setTranslation([...t]); k.forEach(q => q.setTranslation([0, 0, 0])); }
+  // Sculta stores equal parts once; joining must not add one part's neighbours to its twins.
+  if (c.join) { const own = new Set(); for (const n of root.listNodes()) { const m = n.getMesh(); if (m && own.has(m)) { const k = m.clone(); for (const p of k.listPrimitives()) k.removePrimitive(p).addPrimitive(p.clone()); n.setMesh(k); } else if (m) own.add(m); } }
   for (const n of root.listNodes()) { n.setExtras({}); const m = n.getMesh(); if (!m) continue; m.setName(n.getName());
     for (const p of m.listPrimitives()) { const mat = p.getMaterial()?.getName() ?? '?';
       let pos = [...p.getAttribute('POSITION').getArray()], nor = [...p.getAttribute('NORMAL').getArray()], idx = [...p.getIndices().getArray()];
@@ -70,7 +72,9 @@ for (const name of process.argv.slice(2)) {
   if (c.join) { // parts with one finish under one parent become one mesh: one draw call each
     const keep = new Set(c.keep ?? []), sets = new Map(); for (const m of meshes) { const par = m.n.getParentNode?.(), k = keep.has(m.n.getName()) ? m.n.getName() : (par?.getName() ?? 'still') + '_' + m.mat; (sets.get(k) ?? sets.set(k, []).get(k)).push(m); }
     for (const [k, l] of sets) { const f = l[0], t0 = f.n.getTranslation(), A = {}, idx = []; let base = 0; const sem = f.p.listSemantics(); for (const s of sem) A[s] = [];
-      for (const m of l) { if (m.p.listSemantics().join() !== sem.join()) throw new Error(k + ': parts differ in ' + m.n.getName()); if (m.n.getRotation().some((v, i) => Math.abs(v - (i === 3)) > 1e-5)) throw new Error(m.n.getName() + ' is turned'); const d = m.n.getTranslation().map((v, i) => v - t0[i]);
+      const turned = l.some(m => m.n.getRotation().some((v, i) => Math.abs(v - (i === 3)) > 1e-5));
+      if (turned) { for (const m of l) { const M = new T.Matrix4().fromArray(m.n.getMatrix()), N = new T.Matrix3().getNormalMatrix(M), v = new T.Vector3(); for (const [s, by] of [['POSITION', M], ['NORMAL', N]]) { const a = m.p.getAttribute(s), o = new Float32Array(a.getArray()); for (let i = 0; i < o.length; i += 3) { v.fromArray(o, i); by === M ? v.applyMatrix4(M) : v.applyMatrix3(N).normalize(); v.toArray(o, i); } a.setArray(o); } } for (const m of l) m.n.setMatrix([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); t0.fill(0); }
+      for (const m of l) { if (m.p.listSemantics().join() !== sem.join()) throw new Error(k + ': parts differ in ' + m.n.getName()); const d = m.n.getTranslation().map((v, i) => v - t0[i]);
         for (const s of sem) { const a = m.p.getAttribute(s).getArray(); for (let i = 0; i < a.length; i++) A[s].push(s === 'POSITION' ? a[i] + d[i % 3] : a[i]); } for (const i of m.p.getIndices().getArray()) idx.push(i + base); base += m.p.getAttribute('POSITION').getCount(); if (m !== f) m.n.dispose(); }
       for (const s of sem) { const o = f.p.getAttribute(s); f.p.setAttribute(s, doc.createAccessor().setType(o.getType()).setArray(new (o.getArray().constructor)(A[s])).setNormalized(o.getNormalized()).setBuffer(buf)); }
       f.p.setIndices(doc.createAccessor().setType('SCALAR').setArray(base > 65535 ? new Uint32Array(idx) : new Uint16Array(idx)).setBuffer(buf)); f.n.setName(k); f.n.getMesh().setName(k); } }

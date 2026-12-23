@@ -285,8 +285,13 @@
    "clock_neck": 0.5,
    "cheeks": 0.6,
    "bridge": 0.5
-  }
   },
+  "join": true,
+  "bits": [
+   14,
+   10
+  ]
+ },
  "hero": {
   "extras": "extras/hero",
   "join": true,
