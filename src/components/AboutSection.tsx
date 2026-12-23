@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ABOUT_PILLARS, EVENT_META } from '../content/event';
 import rocketStill from '../assets/models/rocket.webp?url';
+import { BINDING_HOLES, LIT_EDGE, SHADE_EDGE, SHEET_OUTLINE, sheetOpenTop } from './manifestSheet';
+import { TETHERS } from './launchTethers';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -78,6 +80,8 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const rollerRef = useRef<HTMLDivElement>(null);
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
@@ -116,8 +120,11 @@ export function AboutSection() {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
+    const stage = stageRef.current;
+    const view = windowRef.current;
     const frame = frameRef.current;
-    if (!section || !frame) return;
+    const roller = rollerRef.current;
+    if (!section || !stage || !view || !frame || !roller) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
@@ -127,44 +134,34 @@ export function AboutSection() {
         (el): el is HTMLButtonElement => Boolean(el),
       );
 
-      gsap.set(frame, {
-        clipPath: 'inset(0% 0% 96% 0%)',
-        y: -14,
-        opacity: 0.85,
-        transformOrigin: 'top center',
-      });
-      if (rollerRef.current) gsap.set(rollerRef.current, { top: '4%', y: -14 });
+      /* The window slides down while the sheet inside slides up by the same
+         amount, so the sheet stands still and only its lower edge moves. Both
+         are transforms: nothing is laid out or painted while scrolling. */
+      const rolledUp = 96;
+      gsap.set(view, { yPercent: -rolledUp });
+      gsap.set(frame, { yPercent: rolledUp });
+      gsap.set(roller, { y: () => (-rolledUp / 100) * stage.offsetHeight, scaleY: 1.45 });
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      /* Unroll the whole sheet over roughly a viewport of travel, rather than
-         finishing while the section is still entering the screen. Taller sheets
-         get a proportionate range so phone layouts remain visibly scroll-driven. */
+      /* Unroll over the way in. The sheet is open, with its last line and the
+         brochure link in view, before it reaches the middle of the screen. */
       const enterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: frame,
+          trigger: stage,
           start: 'top 90%',
-          end: () => window.innerWidth <= 680
-            ? `top ${Math.max(76, Math.min(window.innerHeight * .35, window.innerHeight - frame.offsetHeight - 12))}px`
-            : `+=${Math.max(window.innerHeight * 0.95, frame.offsetHeight * 0.9)}`,
-          scrub: 0.55,
+          end: () => `top ${sheetOpenTop(window.innerHeight, stage.offsetHeight)}px`,
+          scrub: 0.4,
           invalidateOnRefresh: true,
+          onUpdate: (self) => stage.classList.toggle('is-open', self.progress > 0.995),
         },
       });
 
-      enterTl.to(frame, {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        ease: 'none',
-      });
-
-      if (rollerRef.current) {
-        enterTl.to(rollerRef.current, { top: '96%', y: 0, duration: 1, ease: 'none' }, 0);
-      }
+      enterTl.to(view, { yPercent: 0, duration: 1, ease: 'none' }, 0);
+      enterTl.to(frame, { yPercent: 0, duration: 1, ease: 'none' }, 0);
+      enterTl.to(roller, { y: 0, scaleY: 1, duration: 1, ease: 'none' }, 0);
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -191,30 +188,21 @@ export function AboutSection() {
         0.25,
       );
 
-      /* Phase 2: the rocket launches (BeamRocket); its tethers and ring let go. */
-      const launchTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 18%',
-          end: 'bottom 22%',
-          scrub: 0.35,
-          invalidateOnRefresh: true,
-        },
-      });
-
+      /* The two cables on the vehicle let go just before it lifts (BeamRocket). */
       if (rocketTethersRef.current) {
-        launchTl.to(
-          rocketTethersRef.current,
-          {
-            opacity: 0.18,
-            duration: 0.45,
-            ease: 'none',
+        gsap.to(rocketTethersRef.current.querySelectorAll('.tether--vehicle'), {
+          opacity: 0,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 18%',
+            end: '+=12%',
+            scrub: 0.2,
+            invalidateOnRefresh: true,
           },
-          0.08,
-        );
+        });
       }
-
-}, sectionRef);
+    }, sectionRef);
 
     return () => ctx.revert();
   }, []);
@@ -234,55 +222,19 @@ export function AboutSection() {
     >
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
-          <div className="manifest-stage">
+          <div ref={stageRef} className="manifest-stage">
+            <div ref={windowRef} className="manifest-window">
             <article ref={frameRef} className="launch-manifest" aria-label="SSN HACKS event introduction">
+              <div className="manifest-paper" style={{ clipPath: SHEET_OUTLINE }} aria-hidden="true" />
               <svg className="manifest-sheet" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="manifest-lavender" x1="0" y1="0" x2="1" y2=".85">
-                    <stop stopColor="#d3b4f2" stopOpacity=".65" />
-                    <stop offset=".25" stopColor="#a07cbd" stopOpacity=".38" />
-                    <stop offset=".55" stopColor="#281633" stopOpacity=".72" />
-                    <stop offset=".82" stopColor="#a575cb" stopOpacity=".45" />
-                    <stop offset="1" stopColor="#e1baff" stopOpacity=".55" />
-                  </linearGradient>
-                  <linearGradient id="manifest-roll" x1="0" y1="0" x2="0" y2="1">
-                    <stop stopColor="#be9ed7" stopOpacity=".12" />
-                    <stop offset=".26" stopColor="#dec5f1" stopOpacity=".57" />
-                    <stop offset=".46" stopColor="#9c7eb7" />
-                    <stop offset=".78" stopColor="#543964" />
-                    <stop offset="1" stopColor="#201529" />
-                  </linearGradient>
-                  <linearGradient id="manifest-roll-cap">
-                    <stop stopColor="#241a2e" /><stop offset=".4" stopColor="#d0b7de" /><stop offset="1" stopColor="#48334f" />
-                  </linearGradient>
-                  <radialGradient id="manifest-edge-light" cx=".98" cy=".78" r=".7">
-                    <stop stopColor="#e7c6ff" stopOpacity=".32" />
-                    <stop offset=".38" stopColor="#b583dc" stopOpacity=".14" />
-                    <stop offset=".85" stopColor="#8651a8" stopOpacity="0" />
-                  </radialGradient>
-                  <radialGradient id="manifest-sheen" cx=".12" cy=".1" r="1">
-                    <stop stopColor="#f3e0ff" stopOpacity=".27" />
-                    <stop offset=".65" stopColor="#c8a8ea" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="#21172f" fillOpacity=".86" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-lavender)" stroke="#d8c6ed" strokeOpacity=".43" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-sheen)" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-edge-light)" />
-                <path d="M24 48 Q4 390 20 738" fill="none" stroke="#e9cfff" strokeOpacity=".4" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-                <path d="M22 736 Q490 760 979 738 L980 783 Q492 804 22 784Z" fill="url(#manifest-roll)" />
-                <path d="M24 747 Q492 775 977 749" fill="none" stroke="#e6ccf5" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-                <ellipse cx="23" cy="769" rx="10" ry="25" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <ellipse cx="979" cy="769" rx="9" ry="24" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <path className="sheet-shade" d={SHADE_EDGE} />
+                <path className="sheet-under" d={LIT_EDGE} />
+                <path className="sheet-lit" d={LIT_EDGE} />
               </svg>
               <div className="manifest-binding" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, index) => {
-                  // Follow the sheet's quadratic left edge; holes stay circular in CSS pixels.
-                  const t = .97 - index * .90 / 13;
-                  const x = 20 * (1 - t) ** 2 + 8 * t * (1 - t) + 24 * t ** 2 + 16;
-                  const y = 738 * (1 - t) ** 2 + 780 * t * (1 - t) + 48 * t ** 2;
-                  return <span key={index} style={{ left: `${x / 10}%`, top: `${y / 8}%` }} />;
-                })}
+                {BINDING_HOLES.map(({ x, y }) => (
+                  <span key={y} style={{ left: `${x}%`, top: `${y}%` }} />
+                ))}
               </div>
               <header className="manifest-masthead">
                 <p>SSN HACKS <span>1.0</span></p>
@@ -305,13 +257,10 @@ export function AboutSection() {
                 <p>{EVENT_META.venue}</p>
               </footer>
               <a href="#brochure" className="manifest-link">Read the event brochure <span aria-hidden="true">↗</span></a>
-
             </article>
-            <div ref={rollerRef} className="about-paper-roller manifest-unroll-roller" aria-hidden="true">
-              <span className="paper-roller-shadow" />
-              <span className="paper-roller-cap" />
-              <span className="paper-roller-drum" />
-              <span className="paper-roller-cap" />
+            </div>
+            <div ref={rollerRef} className="paper-roll" aria-hidden="true">
+              <span className="paper-roll-body" />
             </div>
           </div>
         </div>
@@ -319,7 +268,7 @@ export function AboutSection() {
         <div className="section-visual about-rocket-stage">
           <div className="rocket-scene-shell">
 
-            {/* Orbital Tether Anchors Connecting All 3 Plates Directly Onto the Ring Around Rocket */}
+            {/* Cables from each plate to the vehicle or its pad (points: launchTethers.ts) */}
             <svg
               ref={rocketTethersRef}
               className="rocket-orbit-tethers-svg"
@@ -327,24 +276,18 @@ export function AboutSection() {
               fill="none"
               aria-hidden="true"
             >
-              {/* Collaborate upper-left orbital arc -> rocket waist */}
-              <path
-                d="M 102 128 Q 148 168 190 212"
-                className={`rocket-tether-line ${activeStage === 'collaborate' ? 'is-lit' : ''}`}
-              />
-              {/* Build lower-left orbital arc -> launchpad core */}
-              <path
-                d="M 96 384 Q 144 416 196 436"
-                className={`rocket-tether-line ${activeStage === 'build' ? 'is-lit' : ''}`}
-              />
-              {/* Compete upper-right orbital arc -> rocket upper wing */}
-              <path
-                d="M 388 188 Q 344 218 294 238"
-                className={`rocket-tether-line ${activeStage === 'compete' ? 'is-lit' : ''}`}
-              />
-              <circle cx="102" cy="128" r="4.5" className={`tether-dot ${activeStage === 'collaborate' ? 'is-lit' : ''}`} />
-              <circle cx="96" cy="384" r="4.5" className={`tether-dot ${activeStage === 'build' ? 'is-lit' : ''}`} />
-              <circle cx="388" cy="188" r="4.5" className={`tether-dot ${activeStage === 'compete' ? 'is-lit' : ''}`} />
+              {TETHERS.map(({ id, vehicle, d, plug }) => (
+                <g
+                  key={id}
+                  className={`tether ${vehicle ? 'tether--vehicle' : ''} ${activeStage === id ? 'is-lit' : ''}`}
+                >
+                  <path className="tether-shade" d={d} />
+                  <path className="tether-sheath" d={d} />
+                  <path className="tether-shine" d={d} />
+                  <circle className="tether-socket" cx={plug.x} cy={plug.y} r="5" />
+                  <circle className="tether-pin" cx={plug.x} cy={plug.y} r="2.2" />
+                </g>
+              ))}
             </svg>
 
             <div className="rocket-svg-rig" ref={rocketWrapRef}>
