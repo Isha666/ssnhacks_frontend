@@ -19,6 +19,7 @@ import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
+import heroStill from './assets/models/hero.webp?url';
 import oracleStill from './assets/models/oracle.webp?url';
 import prizeStill from './assets/models/prize.webp?url';
 import printerStill from './assets/models/printer.webp?url';
@@ -451,7 +452,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill}>
                 <HeroProp />
               </ViewportProp>
             </div>

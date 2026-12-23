@@ -218,5 +218,33 @@
    "belt",
    "belt_low"
   ]
+ },
+ "hero": {
+  "extras": "extras/hero",
+  "join": true,
+  "maxEdge": 0.5,
+  "edge": {
+   "terrace": 0.3,
+   "crown": 0.4
+  },
+  "noSplit": [
+   "crown_ring",
+   "knurls",
+   "loop",
+   "roofs",
+   "stem",
+   "stem_top",
+   "strands",
+   "towers",
+   "trees"
+  ],
+  "noAO": [
+   "knurls"
+  ],
+  "aoRadius": 0.55,
+  "bits": [
+   12,
+   10
+  ]
  }
 }
