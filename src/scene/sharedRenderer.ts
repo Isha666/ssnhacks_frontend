@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import * as T from 'three';
 import { createSurfaceRoom } from './surfaceRoom';
+import { untilReady } from './untilReady';
 
 /**
  * One WebGL renderer draws every prop and the rocket. A context per prop had to
@@ -10,7 +11,7 @@ import { createSurfaceRoom } from './surfaceRoom';
  */
 let shared: T.WebGLRenderer | null = null;
 let pmrem: T.PMREMGenerator | null = null;
-const room = createSurfaceRoom();
+let room = createSurfaceRoom();
 
 export function sharedRenderer() {
   if (shared) return shared;
@@ -24,6 +25,12 @@ export function sharedRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.setClearColor(0, 0);
+  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  room = createSurfaceRoom(
+    Math.ceil(Math.min(window.innerWidth, 900) * ratio),
+    Math.ceil(Math.min(window.innerHeight, 1000) * ratio),
+  );
+  renderer.setSize(room.size.width, room.size.height, false);
   renderer.setScissorTest(true);
   // Asking for shader logs makes the page wait for the driver.
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
@@ -72,11 +79,15 @@ export class Surface {
   /**
    * Gets a scene ready to draw without holding up the page: shaders are compiled off
    * the main thread, then each material's meshes are drawn once, unseen, one
-   * material per frame, which uploads them.
+   * material per frame, which uploads them. False if the prop left meanwhile.
    */
-  async compileAsync(scene: T.Scene, camera: T.Camera) {
+  async compileAsync(scene: T.Scene, camera: T.Camera, gone: () => boolean = () => false) {
     const renderer = sharedRenderer();
-    await renderer.compileAsync(scene, camera);
+    const program = (m: T.Material) =>
+      (renderer.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
+    const turn = () => new Promise((next) => setTimeout(next, 10));
+    const materials = renderer.compile(scene, camera) as unknown as Set<T.Material>;
+    if (!(await untilReady(materials, (m) => program(m)?.isReady() ?? true, gone, turn))) return false;
     const batches = new Map<unknown, T.Object3D[]>();
     scene.traverse((o) => {
       const { material } = o as T.Mesh;
@@ -87,6 +98,7 @@ export class Surface {
     const all = [...batches.values()].flat();
     for (const batch of batches.values()) {
       await new Promise(requestAnimationFrame);
+      if (gone()) return false;
       const masks = all.map((o) => o.layers.mask);
       const culled = all.map((o) => o.frustumCulled);
       for (const o of all) {
@@ -102,6 +114,7 @@ export class Surface {
         o.frustumCulled = culled[i];
       });
     }
+    return true;
   }
   render(scene: T.Scene, camera: T.Camera) {
     const canvas = this.domElement;

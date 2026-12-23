@@ -1,44 +1,47 @@
 import { useEffect, useRef } from 'react';
 import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
-import { measureObstacles, measurePad } from '../scene/launch/measure';
+import '../scene/launch/launch.css';
+import { measureDock, measureObstacles, measurePad } from '../scene/launch/measure';
 import { planFlight } from '../scene/launch/plan';
 import type { LaunchStage } from '../scene/launch/stage';
 
 /**
- * The launch and the journey: lifts off the About pad, then rides the beam to
- * the infinity sign in Contact. One canvas behind the page's words, driven by
- * the backdrop's own loop. Until it is ready, if it cannot start, and with
- * reduced motion, the still picture on the pad stays.
+ * The rocket's trip: off the launch pad in About, down the page above the cards, and
+ * on to the dock on the moon; scrolling back flies it home. Driven by the backdrop's
+ * own loop. Until it is ready, if it cannot start, and with reduced motion, the
+ * still pictures stay on both pads.
  */
 export function BeamRocket() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const groundRef = useRef<HTMLCanvasElement>(null);
+  const skyRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
+    const ground = groundRef.current;
+    const sky = skyRef.current;
     const about = document.getElementById('about');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!canvas || !about || motion.matches) return;
+    if (!ground || !sky || !about || motion.matches) return;
+    const root = document.documentElement;
     let live = true;
+    let away = false;
     let stage: LaunchStage | null = null;
     let route: BeamFrame['route'] | null = null;
     let unsubscribe = () => {};
 
     const plan = (frame: BeamFrame) => {
       const pad = measurePad();
-      if (!pad || !stage) return;
-      const nav = document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64;
-      const box = document.querySelector('.signal-viewport')?.getBoundingClientRect();
+      const dock = measureDock();
+      if (!pad || !dock || !stage) return;
       stage.setFlight(
         planFlight(
           {
-            viewWidth: window.innerWidth,
+            viewWidth: document.documentElement.clientWidth,
             viewHeight: window.innerHeight,
-            nav,
+            nav: document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64,
             aboutTop: about.getBoundingClientRect().top + window.scrollY,
+            end: document.documentElement.scrollHeight - window.innerHeight,
             pad,
-            sign: box
-              ? { left: box.left, top: box.top + window.scrollY, width: box.width, height: box.height }
-              : null,
+            dock,
             obstacles: measureObstacles(),
           },
           frame.route,
@@ -49,14 +52,20 @@ export function BeamRocket() {
 
     const start = async () => {
       const { createLaunchStage, pickQuality } = await import('../scene/launch/stage');
-      const made = await createLaunchStage(canvas, pickQuality());
+      const made = await createLaunchStage(ground, sky, pickQuality());
       if (!live) return made.dispose();
       stage = made;
       unsubscribe = subscribeBeam((frame) => {
         if (route !== frame.route) plan(frame);
-        const drawn = stage?.frame(frame.now, frame.scrollY, frame.time);
+        const drawn = stage?.frame(frame.now, frame.scrollY);
         // Fade the still out over the first drawn frame, which shows the same pose.
-        if (drawn && !about.classList.contains('launch-live')) about.classList.add('launch-live');
+        if (drawn && !root.classList.contains('launch-live')) root.classList.add('launch-live');
+        const gone = stage?.away() ?? false;
+        if (gone !== away) {
+          away = gone;
+          // The cables plugged into the hull let go (About section).
+          root.classList.toggle('launch-away', away);
+        }
       });
     };
     const begin = () => {
@@ -90,9 +99,14 @@ export function BeamRocket() {
       window.clearTimeout(idle);
       unsubscribe();
       stage?.dispose();
-      about.classList.remove('launch-live');
+      root.classList.remove('launch-live', 'launch-away');
     };
   }, []);
 
-  return <canvas ref={canvasRef} className="launch-canvas" aria-hidden="true" />;
+  return (
+    <>
+      <canvas ref={groundRef} className="launch-canvas launch-ground" aria-hidden="true" />
+      <canvas ref={skyRef} className="launch-canvas launch-sky" aria-hidden="true" />
+    </>
+  );
 }

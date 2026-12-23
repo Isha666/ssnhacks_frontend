@@ -90,6 +90,16 @@ export interface OraclePose {
   inner: number;
 }
 
+const RINGS = ['outer', 'mid', 'inner'] as const;
+/**
+ * Calm speed of each ring, radians per second. Neighbours turn opposite ways, and
+ * the three rates share no small ratio, so the rings seldom line up.
+ */
+export const RING_SPEED = { outer: 0.21, mid: -0.34, inner: 0.55 } as const;
+/** How many times faster a push makes a ring, at its strongest. */
+export const RING_PUSH = 4;
+const TURN = Math.PI * 2;
+
 /** Every control of the Oracle instrument. Angles in radians. */
 export function createOracle(model: T.Object3D) {
   const root = new T.Group();
@@ -100,10 +110,11 @@ export function createOracle(model: T.Object3D) {
   const light = makeGlow('#dfe6f0', 0.95);
   applyFinishes(model, { crystal: stone.material, glow: light });
 
-  const target: OraclePose = { outer: -0.38, mid: 0.65, inner: -0.5 };
-  const pose = { ...target };
-  let spin = 0.35;
+  const pose: OraclePose = { outer: -0.38, mid: 0.65, inner: -0.5 };
+  let speed = 1;
+  /** Extra speed still to play out, and the one the rings feel, which follows it smoothly. */
   let kick = 0;
+  let push = 0;
   let pulse = 0;
   let accent = new T.Color('#dfe6f0');
 
@@ -119,23 +130,20 @@ export function createOracle(model: T.Object3D) {
 
   return {
     root,
-    /** Aim the three gimbal rings; they swing there on their bearings. */
-    setPose(next: Partial<OraclePose>, snap = false) {
-      Object.assign(target, next);
-      if (snap) {
-        Object.assign(pose, target);
-        apply();
-      }
+    /** Put the rings at exact angles. */
+    setPose(next: Partial<OraclePose>) {
+      Object.assign(pose, next);
+      apply();
     },
     getPose: () => ({ ...pose }),
-    /** Resting speed of the crystal, radians per second. */
-    setSpin(speed: number) {
-      spin = speed;
+    /** Speed of rings and stone: 1 is calm, 0 stops them. They only ever turn their own way. */
+    setSpin(factor: number) {
+      speed = Math.max(0, factor);
     },
-    /** Answer flash: 0 = calm, 1 = full. Fades by itself in update(). */
+    /** Answer: a flash and a push along each ring's own way. Both fade in update(). */
     pulse(strength = 1) {
       pulse = T.MathUtils.clamp(strength, 0, 1);
-      kick = pulse * 5;
+      kick = pulse * RING_PUSH;
       apply();
     },
     setColor(color: T.ColorRepresentation) {
@@ -144,11 +152,11 @@ export function createOracle(model: T.Object3D) {
       apply();
     },
     update(dt: number) {
-      for (const k of ['outer', 'mid', 'inner'] as const) {
-        pose[k] = approach(pose[k], target[k], k === 'outer' ? 1.6 : k === 'mid' ? 2.1 : 2.7, dt);
-      }
-      n.crystal_pivot.rotation.y += (spin + kick) * dt;
-      kick = approach(kick, 0, 1.7, dt);
+      push = approach(push, kick, 5, dt);
+      kick = approach(kick, 0, 1.3, dt);
+      const turn = speed * (1 + push) * dt;
+      for (const ring of RINGS) pose[ring] = (pose[ring] + RING_SPEED[ring] * turn) % TURN;
+      n.crystal_pivot.rotation.y = (n.crystal_pivot.rotation.y + 0.35 * turn) % TURN;
       pulse = approach(pulse, 0, 1.9, dt);
       stone.uniforms.uTime.value += dt;
       apply();

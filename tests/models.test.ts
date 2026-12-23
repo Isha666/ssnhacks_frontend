@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import * as T from 'three';
 import { bindNodes, parseModel } from '../src/scene/models/loadModel';
 import { HERO_PARTS } from '../src/scene/models/hero';
-import { createOracle, ORACLE_PARTS } from '../src/scene/models/oracle';
+import { createOracle, ORACLE_PARTS, RING_PUSH, RING_SPEED } from '../src/scene/models/oracle';
 import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/models/printer';
 import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
 import { createRocket, ROCKET_LIMITS, ROCKET_PARTS } from '../src/scene/models/rocket';
@@ -123,13 +123,7 @@ describe('rocket', () => {
     expect(code).toMatch(/import type \{ LaunchStage \}/);
     expect(code).toContain("await import('../scene/launch/stage')");
     expect(code).toMatch(/addEventListener\('scroll', once/);
-    for (const f of ['flight', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
-  });
-
-  it('the canvas is under the words, cards and props of every section, About included', () => {
-    const css = src('styles.css');
-    expect(css).toMatch(/\.launch-canvas \{[^}]*z-index:1;/);
-    expect(css).toMatch(/\.about-section \{position:relative;z-index:2;\}/);
+    for (const f of ['flight', 'route', 'pilot', 'vehicle', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
   });
 
   it('clamps swing outward, the engine stays within its gimbal, and the pad never flies', async () => {
@@ -162,7 +156,7 @@ describe('oracle controller', () => {
   });
 
   it('each ring turns only on the axis its bearings allow', () => {
-    c.setPose({ outer: 0.7, mid: -0.4, inner: 1.1 }, true);
+    c.setPose({ outer: 0.7, mid: -0.4, inner: 1.1 });
     expect(n.gimbal_outer.rotation.toArray().slice(0, 3)).toEqual([0.7, 0, 0]);
     expect(n.gimbal_mid.rotation.toArray().slice(0, 3)).toEqual([0, -0.4, 0]);
     expect(n.gimbal_inner.rotation.toArray().slice(0, 3)).toEqual([1.1, 0, 0]);
@@ -189,14 +183,65 @@ describe('oracle controller', () => {
     expect(reach('mid_ring').max).toBeLessThan(reach('outer_ring').min);
   });
 
-  it('swings to a new pose and a pulse fades out', () => {
-    c.setPose({ outer: 0 }, true);
-    c.setPose({ outer: 1 });
-    c.pulse(1);
-    c.update(1 / 60);
-    expect(c.getPose().outer).toBeLessThan(0.2);
-    settle(c);
-    expect(c.getPose().outer).toBeCloseTo(1, 2);
+  it('no part of the stand is within reach of the turning rings', () => {
+    c.root.updateWorldMatrix(true, true);
+    const centre = n.gimbal_outer.getWorldPosition(new T.Vector3());
+    const v = new T.Vector3();
+    let ring = 0;
+    let stand = Infinity;
+    c.root.traverse((o) => {
+      const g = (o as T.Mesh).geometry;
+      if (!g) return;
+      let moving = false;
+      for (let p: T.Object3D | null = o; p; p = p.parent) moving ||= p === n.gimbal_outer;
+      if (/pins|bearing/.test(o.name)) return; // the axles themselves
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld).sub(centre);
+        if (moving) ring = Math.max(ring, v.length());
+        // Close to the axle the bosses hold it, as they should.
+        else if (Math.hypot(v.y, v.z) > 0.12) stand = Math.min(stand, v.length());
+      }
+    });
+    expect(ring).toBeGreaterThan(0.5);
+    expect(stand).toBeGreaterThan(ring);
+  });
+
+  it('rings never stop or turn back, whatever questions are opened', async () => {
+    const o = createOracle(await load('oracle'));
+    let seed = 7;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let last = o.getPose();
+    for (let i = 0; i < 60 * 60; i++) {
+      if (random() < 0.02) o.pulse(1);
+      o.update(1 / 60);
+      const now = o.getPose();
+      for (const ring of ['outer', 'mid', 'inner'] as const) {
+        const turn = Math.PI * 2;
+        const step = ((((now[ring] - last[ring] + Math.PI) % turn) + turn) % turn) - Math.PI;
+        const calm = RING_SPEED[ring] / 60;
+        expect(step / calm).toBeGreaterThan(0.999);
+        expect(step / calm).toBeLessThan(1 + RING_PUSH);
+        expect(Math.abs(now[ring])).toBeLessThan(turn);
+      }
+      last = now;
+    }
+  });
+
+  it('a push eases back to the calm speed', async () => {
+    const o = createOracle(await load('oracle'));
+    o.pulse(1);
+    settle(o, 8);
+    const a = o.getPose().outer;
+    o.update(1 / 60);
+    expect((o.getPose().outer - a) * 60).toBeCloseTo(RING_SPEED.outer, 2);
+  });
+});
+
+describe('bases stand still', () => {
+  it.each(['Oracle', 'Signal', 'Registration', 'Prize'])('%s does not sway its stand', (name) => {
+    const code = readFileSync(join(SRC, 'scene', `${name}Prop.tsx`), 'utf8');
+    expect(code).not.toMatch(/hostRef\.current\.rotation|Math\.sin/);
   });
 });
 

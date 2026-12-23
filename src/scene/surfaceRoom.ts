@@ -1,6 +1,7 @@
-/** Size of the shared drawing buffer. It grows to the largest picture asked for and stays there. */
-export function createSurfaceRoom() {
-  const size = { width: 0, height: 0 };
+/** Size of the shared drawing buffer. It starts large enough for
+ * the usual pictures, grows to the largest one asked for, and stays there: enlarging stops the page. */
+export function createSurfaceRoom(width = 0, height = 0) {
+  const size = { width, height };
   return {
     size,
     /** True when the buffer has to be enlarged to hold this picture. */

@@ -1,0 +1,33 @@
+/* Layers inside the page, back to front: ground canvas, sections, the rocket in flight.
+   The navigation bar, the menu and dialogs are outside .page-main and stay above. */
+.launch-canvas { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.launch-ground { z-index: 1; }
+.launch-sky { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .launch-canvas { display: none; } }
+/* This section is not a .section, so it needs the same layer as the others. */
+.about-section { position: relative; z-index: 2; }
+.rocket-still { display: block; width: 100%; height: 100%; object-fit: contain; transition: opacity 240ms ease; }
+.launch-live .rocket-still { opacity: 0; }
+
+/* The cables plugged into the hull let go at lift-off and are plugged in again after the landing. */
+.tether--vehicle { transition: opacity 260ms ease; }
+.launch-away .tether--vehicle { opacity: 0; }
+
+/* The end of the trip: a small moon rising behind the footer, with the landing dock on it. */
+.moon { --dock: clamp(130px, 25vh, 230px); position: relative; overflow-x: clip; height: clamp(300px, 44vh, 460px); margin-top: -2rem; pointer-events: none; }
+.moon-surface {
+  position: absolute; left: 50%; bottom: -7.5rem; width: max(100%, 900px); height: auto; max-width: none;
+  transform: translateX(-50%); user-select: none;
+}
+.moon-dock { position: absolute; left: 50%; bottom: 20%; width: var(--dock); aspect-ratio: 460 / 540; margin-left: calc(var(--dock) / -2); }
+/* Contact shadow: the dock stands on the ground. */
+.moon-dock::before {
+  content: ''; position: absolute; left: -32%; right: -12%; bottom: 7%; height: 21%;
+  background: radial-gradient(closest-side, rgb(4 3 12 / .88), rgb(4 3 12 / .6) 45%, transparent);
+}
+.moon-dock .rocket-still { position: relative; }
+.site-footer { z-index: 2; border-top: 0; gap: .4rem 2rem; flex-wrap: wrap; }
+@media (max-width: 680px) {
+  .moon { --dock: 128px; height: 270px; }
+  .site-footer { flex-direction: column; align-items: center; text-align: center; }
+}

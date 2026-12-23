@@ -26,9 +26,8 @@ export function SignalProp({ sent = 0 }: { sent?: number }) {
     seen.current = sent;
   }, [beacon, sent]);
 
-  usePropFrame((dt, time) => {
+  usePropFrame((dt) => {
     if (!beacon || prefersReducedMotion()) return;
-    beacon.setPose({ yaw: Math.sin(time * 0.35) * 0.32 });
     beacon.update(dt);
   });
 
@@ -37,7 +36,7 @@ export function SignalProp({ sent = 0 }: { sent?: number }) {
       <ambientLight intensity={0.25} />
       <KeyLight position={[3.5, 5.5, 4.5]} intensity={2.2} color="#c7d0ff" />
       <directionalLight position={[-4, 2, 4]} intensity={1.2} color="#6366f1" />
-      <Fit width={3.1}>
+      <Fit width={3.8}>
         <group ref={hostRef} position={[0, -1.5, 0]} rotation-y={-0.12} scale={0.6} />
       </Fit>
     </>
