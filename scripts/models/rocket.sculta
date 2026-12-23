@@ -1,0 +1,80 @@
+# SSN HACKS launch vehicle and pad. Original design. 1 unit = 100 units of the page's old rocket drawing.
+# Origin = middle of the pad deck. The vehicle stands over a flame trench on four hold-down clamps.
+def hull(m) = m | smooth(40) | mat("hull",color=(0.80,0.76,0.95),metallic=0.15,roughness=0.32)
+def violet(m) = m | smooth(40) | mat("violet",color=(0.36,0.24,0.72),metallic=0.3,roughness=0.32)
+def seamglow(m) = m | smooth(40) | mat("glow",color=(0.8,0.7,1.0))
+def heat(m) = m | smooth(50) | mat("heat",color=(1,1,1))
+
+# ---- vehicle (group "vehicle", pivot at the nozzle exit plane) ----
+_v = (0,0,0.34)
+body = hull(revolve([(0,0.98),(0.445,0.98),(0.455,0.99),(0.468,1.30),(0.475,1.75),(0.468,2.15),(0.448,2.45),(0.438,2.47),(0,2.47)],segs=72)) | group("vehicle", pivot=_v)
+body_lower = violet(revolve([(0,0.70),(0.405,0.70),(0.415,0.71),(0.440,0.955),(0.436,0.965),(0,0.965)],segs=72)) | group("vehicle")
+nose = violet(revolve([(0,2.49),(0.436,2.49),(0.442,2.50),(0.418,2.66),(0.378,2.84),(0.322,3.02),(0.252,3.20),(0.170,3.37),(0.090,3.50),(0.052,3.545),(0,3.55)],segs=72)) | group("vehicle")
+nose_ring = chrome(washer(0.436,2.48,0.030,0.036,0.010,2,72)) | group("vehicle")
+nose_tip = chrome(revolve([(0,3.54),(0.056,3.54),(0.060,3.555),(0.040,3.60),(0.016,3.66),(0.011,3.84),(0,3.85)],segs=28)) | group("vehicle")
+mid_ring = chrome(washer(0.443,0.973,0.030,0.030,0.008,2,72)) | group("vehicle")
+belt = dark(washer(0.462,2.18,0.022,0.060,0.006,1,72)) | group("vehicle")
+belt_low = dark(washer(0.462,1.16,0.022,0.040,0.006,1,72)) | group("vehicle")
+belt_light = seamglow(washer(0.4745,2.18,0.006,0.018,0.002,1,72)) | group("vehicle")
+stringers = hull(union([box(0.014,0.012,0.80) | move(0,-0.474,1.66) | rot(0,0,45+90*i) for i in range(4)])) | group("vehicle")
+rivets = chrome(union([sphere(0.0085,segs=6) | move(0,-0.459,1.06) | rot(0,0,15*i) for i in range(24)])) | group("vehicle")
+
+# code badge on the front: a hexagon plate that follows the curve of the hull
+def hexa(r) = [(r*0.86*sin(pi*i/3),r*cos(pi*i/3)) for i in range(6)]
+def onhull(o,ri,ro) = extrude2d(o,0,0.7) | rot(90,0,0) | move(0,0,1.70) | intersect(cyl(ro,1.6,segs=72) | move(0,0,1.70)) | cut(cyl(ri,1.7,segs=72) | move(0,0,1.70))
+badge_rim = chrome(onhull(hexa(0.36),0.44,0.500)) | group("vehicle")
+badge = dark(onhull(hexa(0.315),0.45,0.507)) | group("vehicle")
+def bar(x0,y0,x1,y1,w) = [(x0-w*(y1-y0)/hypot(x1-x0,y1-y0),y0+w*(x1-x0)/hypot(x1-x0,y1-y0)),(x0+w*(y1-y0)/hypot(x1-x0,y1-y0),y0-w*(x1-x0)/hypot(x1-x0,y1-y0)),(x1+w*(y1-y0)/hypot(x1-x0,y1-y0),y1-w*(x1-x0)/hypot(x1-x0,y1-y0)),(x1-w*(y1-y0)/hypot(x1-x0,y1-y0),y1+w*(x1-x0)/hypot(x1-x0,y1-y0))]
+badge_code = seamglow(union([onhull(p,0.46,0.514) for p in [[(-0.095,0.105),(-0.190,0.0),(-0.095,-0.105),(-0.066,-0.079),(-0.137,0.0),(-0.066,0.079)],[(0.095,-0.105),(0.190,0.0),(0.095,0.105),(0.066,0.079),(0.137,0.0),(0.066,-0.079)],[(-0.050,-0.125),(-0.014,-0.125),(0.050,0.125),(0.014,0.125)]]])) | group("vehicle")
+
+# side portholes
+ports = chrome(union([washer(0.062,0,0.024,0.024,0.006,2,28) | rot(90,0,0) | move(0,-0.472,z) | rot(0,0,a) for (a,z) in [(62,1.95),(-62,1.95),(62,1.62),(-62,1.62)]])) | group("vehicle")
+port_glass = seamglow(union([disc(0.052,-0.006,0.006,0.003,segs=24) | rot(90,0,0) | move(0,-0.470,z) | rot(0,0,a) for (a,z) in [(62,1.95),(-62,1.95),(62,1.62),(-62,1.62)]])) | group("vehicle")
+
+# four swept fins, thick at the root, with a metal leading edge
+def finp(k) = [(0.38,0.74),(0.42,1.42),(0.60,1.22),(0.95,0.62),(0.985,0.36),(0.90,0.30),(0.66,0.62)]
+_fin = extrude2d(finp(0),-0.030,0.030) | bevel(top_rim,0.016,segs=2) | bevel(bottom_rim,0.016,segs=2) | rot(90,0,0)
+fins = violet(union([_fin | rot(0,0,45+90*i) for i in range(4)])) | group("vehicle")
+_edge = tube([(0.43,0,1.43),(0.61,0,1.23),(0.96,0,0.62),(0.99,0,0.36)],r=0.020)
+fin_edges = chrome(union([_edge | rot(0,0,45+90*i) for i in range(4)])) | group("vehicle")
+fin_marks = seamglow(union([box(0.16,0.066,0.018) | move(0.70,0,0.80) | rot(0,0,45+90*i) for i in range(4)])) | group("vehicle")
+
+# engine: a hollow bell with a hot throat, on a gimbal; four small motors round it
+skirt = dark(revolve([(0,0.60),(0.30,0.60),(0.36,0.62),(0.395,0.66),(0.400,0.70),(0,0.70)],segs=72)) | group("vehicle")
+bell = satin(revolve([(0.262,0.34),(0.274,0.34),(0.276,0.352),(0.250,0.43),(0.205,0.52),(0.150,0.585),(0.120,0.62),(0,0.62),(0,0.600),(0.108,0.600),(0.136,0.572),(0.190,0.510),(0.236,0.424),(0.262,0.34)],segs=64)) | group("vehicle/engine", pivot=(0,0,0.62))
+bell_bands = copper(union([washer(0.262,0.400,0.016,0.012,0.004,1,64),washer(0.236,0.462,0.016,0.012,0.004,1,64),washer(0.200,0.525,0.016,0.012,0.004,1,64)])) | group("vehicle/engine")
+throat = heat(disc(0.150,0.560,0.572,0.004,segs=40)) | group("vehicle/engine")
+motors = satin(union([revolve([(0.052,0.52),(0.060,0.52),(0.052,0.56),(0.034,0.62),(0,0.62),(0,0.60),(0.028,0.60),(0.046,0.55),(0.052,0.52)],segs=20) | move(0.30,0,0) | rot(0,0,90*i) for i in range(4)])) | group("vehicle")
+
+# ---- pad ----
+pad_base = dark(revolve([(0.60,-0.50),(1.34,-0.50),(1.37,-0.48),(1.37,-0.42),(1.33,-0.38),(1.27,-0.36),(0.60,-0.36),(0.60,-0.50)],segs=96))
+pad_wall = satin(revolve([(0.62,-0.37),(1.24,-0.37),(1.21,-0.30),(1.19,-0.14),(1.21,-0.07),(1.20,-0.06),(0.62,-0.06),(0.62,-0.37)],segs=96))
+pad_wall_light = seamglow(washer(1.196,-0.22,0.012,0.022,0.004,1,96))
+pad_deck = dark(revolve([(0.50,-0.07),(1.205,-0.07),(1.225,-0.055),(1.225,-0.015),(1.205,0.0),(0.52,0.0),(0.50,-0.015),(0.50,-0.07)],segs=96))
+pad_rim = chrome(washer(1.215,-0.030,0.030,0.050,0.012,2,96))
+pad_plates = satin(union([box(0.30,0.012,0.010) | move(0.88,0,0.004) | rot(0,0,30*i) for i in range(12)]))
+trench_lip = chrome(washer(0.505,-0.005,0.045,0.040,0.012,2,80))
+trench_wall = dark(revolve([(0.455,-0.44),(0.505,-0.44),(0.505,-0.02),(0.480,-0.02),(0.455,-0.42),(0.455,-0.44)],segs=64))
+trench_floor = heat(disc(0.46,-0.45,-0.43,0.005,segs=48))
+hazard = violet(union([box(0.10,0.030,0.008) | rot(0,0,35) | move(0.62,0,0.004) | rot(0,0,15*i) for i in range(24)]))
+deck_lights = seamglow(union([disc(0.020,0.0,0.014,0.004,segs=12) | move(1.10,0,0) | rot(0,0,15+30*i) for i in range(12)]))
+feet = satin(union([box(0.22,0.20,0.16) | bevel(all,0.02,segs=2) | move(1.24,0,-0.42) | rot(0,0,45+90*i) for i in range(4)]))
+
+# hold-down clamps: each swings outward from its own hinge at the deck edge of the trench
+def holddown() = union([box(0.075,0.09,0.06) | bevel(all,0.012,segs=2) | move(0.62,0,0.04), tube([(0.62,0,0.05),(0.60,0,0.24),(0.50,0,0.44),(0.445,0,0.66)],r=0.026), box(0.06,0.075,0.05) | bevel(all,0.010,segs=2) | move(0.440,0,0.675)])
+clamp_0_arm = satin(holddown() | rot(0,0,45)) | group("clamp_0", pivot=(0.438,0.438,0.04))
+clamp_1_arm = satin(holddown() | rot(0,0,135)) | group("clamp_1", pivot=(-0.438,0.438,0.04))
+clamp_2_arm = satin(holddown() | rot(0,0,225)) | group("clamp_2", pivot=(-0.438,-0.438,0.04))
+clamp_3_arm = satin(holddown() | rot(0,0,315)) | group("clamp_3", pivot=(0.438,-0.438,0.04))
+
+# two service masts behind and beside the vehicle; they lean away before lift-off
+def post(s,q,w) = tube([(s*q,w,0.0),(s*(q-0.02),w,2.02)],r=0.018)
+def lattice(s,w) = [tube([(s*0.86,w,0.20+0.26*k),(s*1.00,w,0.33+0.26*k),(s*0.86,w,0.46+0.26*k)],r=0.010) for k in range(6)]
+def mast(s) = union([post(s,0.86,0.16),post(s,0.86,0.30),post(s,1.00,0.16),post(s,1.00,0.30)] + lattice(s,0.16) + lattice(s,0.30) + [box(0.20,0.20,0.03) | bevel(all,0.006,segs=1) | move(s*0.92,0.23,z) for z in [0.02,1.06,2.03]])
+def reach(s,z) = union([tube([(s*0.88,0.22,z),(s*0.62,0.10,z+0.03),(s*0.485,0.02,z+0.02)],r=0.020), box(0.05,0.10,0.09) | bevel(all,0.010,segs=2) | move(s*0.492,0.02,z+0.02)])
+mast_left_frame = satin(mast(-1)) | group("mast_left", pivot=(-1.00,0.23,0.0))
+mast_left_arms = copper(union([reach(-1,1.06),reach(-1,1.88)])) | group("mast_left")
+mast_left_lamp = seamglow(sphere(0.032,segs=14) | move(-0.92,0.23,2.09)) | group("mast_left")
+mast_right_frame = satin(mast(1)) | group("mast_right", pivot=(1.00,0.23,0.0))
+mast_right_arms = copper(union([reach(1,1.06),reach(1,1.88)])) | group("mast_right")
+mast_right_lamp = seamglow(sphere(0.032,segs=14) | move(0.92,0.23,2.09)) | group("mast_right")

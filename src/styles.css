@@ -2536,52 +2536,6 @@ body {
   overflow: visible;
 }
 
-.rocket-launch-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.launchpad-circuit-traces {
-  stroke: #b5e6ff;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.85;
-}
-
-.rocket-vessel-float {
-  animation: rocketHoverFloat 3.6s ease-in-out infinite;
-  transform-origin: 230px 210px;
-}
-
-@keyframes rocketHoverFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-9px);
-  }
-}
-
-.rocket-thruster-plume {
-  animation: plumePulse 1.35s ease-in-out infinite alternate;
-  transform-origin: 230px 314px;
-}
-
-@keyframes plumePulse {
-  0% {
-    opacity: 0.84;
-    transform: scaleY(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: scaleY(1.06);
-  }
-}
-
 /* Three Synchronized Orbiting Pillar Plates Anchored Around the Rocket Ring */
 .rocket-plates-orbit {
   position: absolute;
@@ -2717,8 +2671,6 @@ body {
 
 .about-section.is-paused .conduit-forward-pulse,
 .about-section.is-paused .rocket-orbit-sweep,
-.about-section.is-paused .rocket-vessel-float,
-.about-section.is-paused .rocket-thruster-plume,
 .about-section.is-paused .orbit-pillar-plate {
   animation-play-state: paused;
 }
@@ -2726,8 +2678,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .about-section .conduit-forward-pulse,
   .about-section .rocket-orbit-sweep,
-  .about-section .rocket-vessel-float,
-  .about-section .rocket-thruster-plume,
   .about-section .orbit-pillar-plate {
     animation: none !important;
   }
@@ -3985,12 +3935,13 @@ body {
  }
 }
 
-/* The traveller reuses the launchpad vessel without another canvas or render loop. */
-.beam-rocket {position:fixed;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform;}
-.beam-rocket .journey-rocket-svg {position:absolute;left:-115px;top:-85px;width:230px;height:270px;overflow:visible;}
-.beam-rocket .rocket-vessel-float {animation:none;}
-.beam-rocket .rocket-thruster-plume {animation:none;opacity:.85;transform:scaleY(.65);transform-origin:230px 314px;}
-@media(prefers-reduced-motion:reduce) {.beam-rocket {display:none;}}
+/* The launch and the journey: one canvas behind every section's words, labels and props. */
+.launch-canvas {position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+@media(prefers-reduced-motion:reduce) {.launch-canvas {display:none;}}
+/* This section is not a .section, so it needs the same layer as the others. */
+.about-section {position:relative;z-index:2;}
+.rocket-still {display:block;width:100%;height:100%;object-fit:contain;transition:opacity 240ms ease;}
+.launch-live .rocket-still {opacity:0;}
 
 /* One continuous lavender document, including its rolled lower edge. */
 .about-section .about-grid {grid-template-columns:minmax(0,1.5fr) minmax(310px,.8fr);gap:1.5rem;align-items:center;}

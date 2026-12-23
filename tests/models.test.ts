@@ -7,6 +7,7 @@ import { bindNodes, parseModel } from '../src/scene/models/loadModel';
 import { createOracle, ORACLE_PARTS } from '../src/scene/models/oracle';
 import { createPrinter, PRINTER_LIMITS, PRINTER_PARTS } from '../src/scene/models/printer';
 import { createPrize, PRIZE_LIMITS, PRIZE_PARTS } from '../src/scene/models/prize';
+import { createRocket, ROCKET_LIMITS, ROCKET_PARTS } from '../src/scene/models/rocket';
 import { createSignal, SIGNAL_LIMITS, SIGNAL_PARTS } from '../src/scene/models/signal';
 
 const SRC = join(__dirname, '..', 'src');
@@ -34,6 +35,7 @@ describe('model files', () => {
     'signal.glb': SIGNAL_PARTS,
     'printer.glb': PRINTER_PARTS,
     'prize.glb': PRIZE_PARTS,
+    'rocket.glb': ROCKET_PARTS,
   };
 
   it.each(files)('%s has every part its controller drives', async (f) => {
@@ -77,7 +79,10 @@ describe('every model is used by the page', () => {
     expect(unused).toEqual([]);
   });
 
-  it.each(files)('%s is drawn by a component that App.tsx renders', (f) => {
+  /** The rocket is drawn by the page-wide launch canvas, not in a section's viewport. */
+  const props = files.filter((f) => f !== 'rocket.glb');
+
+  it.each(props)('%s is drawn by a component that App.tsx renders', (f) => {
     const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
     const owners = readdirSync(join(SRC, 'scene')).filter(
       (s) => /Prop\.tsx$/.test(s) && readFileSync(join(SRC, 'scene', s), 'utf8').includes(`assets/models/${f}?url`),
@@ -88,11 +93,54 @@ describe('every model is used by the page', () => {
 
   it('every modelled prop has a still image to show while loading or on failure', () => {
     const app = readFileSync(join(SRC, 'App.tsx'), 'utf8');
-    for (const f of files) {
+    for (const f of props) {
       const still = f.replace('.glb', '.webp');
       expect(readdirSync(MODELS)).toContain(still);
       expect(app).toContain(`assets/models/${still}?url`);
     }
+  });
+});
+
+describe('rocket', () => {
+  const src = (f: string) => readFileSync(join(SRC, f), 'utf8');
+
+  it('the launch is on the page, with a still on the pad until it runs', () => {
+    expect(src('App.tsx')).toMatch(/<BeamRocket[\s/>]/);
+    expect(src('scene/launch/stage.ts')).toContain('assets/models/rocket.glb?url');
+    expect(src('components/AboutSection.tsx')).toContain('assets/models/rocket.webp?url');
+  });
+
+  it('the launch scene and its model load only after the visitor scrolls', () => {
+    const code = src('components/BeamRocket.tsx');
+    expect(code).toMatch(/import type \{ LaunchStage \}/);
+    expect(code).toContain("await import('../scene/launch/stage')");
+    expect(code).toMatch(/addEventListener\('scroll', begin/);
+    for (const f of ['flight', 'measure', 'plan']) expect(src(`scene/launch/${f}.ts`)).not.toMatch(/from 'three'/);
+  });
+
+  it('the canvas is under the words, cards and props of every section, About included', () => {
+    const css = src('styles.css');
+    expect(css).toMatch(/\.launch-canvas \{[^}]*z-index:1;/);
+    expect(css).toMatch(/\.about-section \{position:relative;z-index:2;\}/);
+  });
+
+  it('clamps swing outward, the engine stays within its gimbal, and the pad never flies', async () => {
+    const m = await load('rocket');
+    const n = bindNodes(m, ROCKET_PARTS);
+    const c = createRocket(m);
+    const reach = (o: T.Object3D) => {
+      c.pad.updateMatrixWorld(true);
+      const b = new T.Box3().setFromObject(o).getCenter(new T.Vector3());
+      return Math.hypot(b.x, b.z);
+    };
+    const before = reach(n.clamp_0);
+    c.setRelease(3);
+    expect(reach(n.clamp_0)).toBeGreaterThan(before);
+    expect(n.mast_left.rotation.z).toBeCloseTo(ROCKET_LIMITS.mast, 5);
+    c.setGimbal(2, -2);
+    expect(n.engine.rotation.x).toBeCloseTo(ROCKET_LIMITS.gimbal, 5);
+    expect(c.pad.getObjectByName('vehicle')).toBeUndefined();
+    expect(c.vehicle.getObjectByName('vehicle')).toBe(n.vehicle);
   });
 });
 

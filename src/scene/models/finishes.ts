@@ -27,6 +27,9 @@ export const FINISHES: Record<string, FinishSpec> = {
   leaf: { color: '#d8d2e2', metalness: 0.7, roughness: 0.28, wear: 0.08, clearcoat: 0.6, envMapIntensity: 1.3 },
   copper: { color: '#d08a5e', metalness: 1, roughness: 0.22, wear: 0.14, envMapIntensity: 1.5 },
   body: { color: '#0b4537', metalness: 0.2, roughness: 0.38, wear: 0.06, clearcoat: 0.9, envMapIntensity: 1.1 },
+  // Painted aluminium of the launch vehicle, in the About section's lavender.
+  hull: { color: '#cfc4f2', metalness: 0.25, roughness: 0.3, wear: 0.06, clearcoat: 0.7, envMapIntensity: 1.15 },
+  violet: { color: '#5a3cc0', metalness: 0.35, roughness: 0.3, wear: 0.06, clearcoat: 0.8, envMapIntensity: 1.2 },
   rubber: { color: '#15161a', metalness: 0, roughness: 0.85, wear: 0.08, envMapIntensity: 0.5 },
   plastic: { color: '#e9ede9', metalness: 0, roughness: 0.4, wear: 0.05, envMapIntensity: 0.8 },
 };

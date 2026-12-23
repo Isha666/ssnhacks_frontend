@@ -1,104 +1,79 @@
 import { useEffect, useRef } from 'react';
-import { subscribeBeam } from '../scene/beamJourney';
+import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
+import { measureObstacles, measurePad } from '../scene/launch/measure';
+import { planFlight } from '../scene/launch/plan';
+import type { LaunchStage } from '../scene/launch/stage';
 
-/** The existing SVG vessel travels from About through the final Contact section. */
+/**
+ * The launch and the journey: lifts off the About pad, then rides the beam to
+ * the infinity sign in Contact. One canvas behind the page's words, driven by
+ * the backdrop's own loop. Until it is ready, if it cannot start, and with
+ * reduced motion, the still picture on the pad stays.
+ */
 export function BeamRocket() {
-  const ref = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
-    const host = ref.current;
-    const source = document.querySelector<SVGSVGElement>('#about .rocket-launch-svg');
-    const vessel = source?.querySelector<SVGGElement>('.rocket-vessel-launch');
+    const canvas = canvasRef.current;
     const about = document.getElementById('about');
-    const contact = document.getElementById('contact');
-    if (!host || !source || !vessel || !about || !contact) return;
-    const clone = source.cloneNode(true) as SVGSVGElement;
-    for (const child of [...clone.children]) {
-      if (child.tagName.toLowerCase() !== 'defs' && !child.classList.contains('rocket-vessel-launch')) child.remove();
-    }
-    // GSAP stores SVG matrices/origins on the launchpad plume. Do not inherit
-    // those transforms into the travelling vessel: its flame belongs at the tail.
-    for (const group of clone.querySelectorAll('.rocket-vessel-launch, .rocket-vessel-float, .rocket-thruster-plume')) {
-      group.removeAttribute('transform');
-      group.removeAttribute('data-svg-origin');
-      group.removeAttribute('style');
-    }
-    clone.removeAttribute('aria-label');
-    clone.setAttribute('aria-hidden', 'true');
-    clone.classList.add('journey-rocket-svg');
-    // Isolate paint-server IDs from the original launchpad SVG.
-    for (const item of clone.querySelectorAll('[id]')) {
-      const id = item.id;
-      for (const node of clone.querySelectorAll('*')) {
-        for (const attr of [...node.attributes]) {
-          if (attr.value.includes(`url(#${id})`)) node.setAttribute(attr.name, attr.value.replaceAll(`url(#${id})`, `url(#journey-${id})`));
-        }
-      }
-      item.id = `journey-${id}`;
-    }
-    host.append(clone);
-    let originX = 0, originY = 0, initialScale = 1, launchAt = 0, stopAt = 0;
-    const measure = () => {
-      const matrix = source.getScreenCTM();
-      if (!matrix) return;
-      const point = new DOMPoint(230, 170).matrixTransform(matrix);
-      originX = point.x;
-      originY = point.y + window.scrollY;
-      initialScale = Math.hypot(matrix.a, matrix.b) * 2;
-      const aboutRect = about.getBoundingClientRect();
-      launchAt = Math.max(originY - window.innerHeight * .46,
-        aboutRect.top + window.scrollY);
-      const end = contact.getBoundingClientRect();
-      stopAt = end.bottom + window.scrollY;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!canvas || !about || motion.matches) return;
+    let live = true;
+    let stage: LaunchStage | null = null;
+    let route: BeamFrame['route'] | null = null;
+    let unsubscribe = () => {};
+
+    const plan = (frame: BeamFrame) => {
+      const pad = measurePad();
+      if (!pad || !stage) return;
+      const nav = document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64;
+      const box = document.querySelector('.signal-viewport')?.getBoundingClientRect();
+      stage.setFlight(
+        planFlight(
+          {
+            viewWidth: window.innerWidth,
+            viewHeight: window.innerHeight,
+            nav,
+            aboutTop: about.getBoundingClientRect().top + window.scrollY,
+            pad,
+            sign: box
+              ? { left: box.left, top: box.top + window.scrollY, width: box.width, height: box.height }
+              : null,
+            obstacles: measureObstacles(),
+          },
+          frame.route,
+        ),
+      );
+      route = frame.route;
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(about);
-    observer.observe(contact);
-    observer.observe(document.body);
-    window.addEventListener('resize', measure);
-    let departed = false;
-    let previousScroll = window.scrollY;
-    let direction = 1;
-    let heading = 0;
-    let previousTime = performance.now();
-    const unsubscribe = subscribeBeam(frame => {
-      const now = performance.now();
-      const elapsed = Math.min(100, Math.max(0, now - previousTime));
-      previousTime = now;
-      const delta = frame.scrollY - previousScroll;
-      if (Math.abs(delta) > .75) {
-        direction = delta > 0 ? 1 : -1;
-        previousScroll = frame.scrollY;
-      }
-      if (!departed && frame.scrollY >= launchAt && frame.scrollY < stopAt) {
-        // Capture the finished entrance pose once, before replacing the launchpad vessel.
-        measure();
-        departed = true;
-      }
-      if (frame.scrollY < launchAt - 80) departed = false;
-      const progress = Math.max(0, Math.min(1, (frame.scrollY - launchAt) / (window.innerHeight * .42)));
-      const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt;
-      host.style.visibility = active ? 'visible' : 'hidden';
-      vessel.style.visibility = active || (!frame.reducedMotion && frame.scrollY >= stopAt) ? 'hidden' : '';
-      if (!active) { heading = 0; return; }
-      const ease = progress * progress * (3 - 2 * progress);
-      const x = originX + (frame.x - originX) * ease;
-      const y = originY - frame.scrollY + (frame.y - (originY - frame.scrollY)) * ease
-        - Math.sin(progress * Math.PI) * 100;
-      const size = initialScale + ((window.innerWidth <= 600 ? .40 : .52) - initialScale) * ease;
-      host.style.opacity = String(Math.min(1, Math.max(0, (stopAt - frame.scrollY) / 100)));
-      const targetHeading = (frame.angle + (direction < 0 ? 180 : 0)) * ease;
-      const turn = Math.atan2(Math.sin((targetHeading - heading) * Math.PI / 180),
-        Math.cos((targetHeading - heading) * Math.PI / 180)) * 180 / Math.PI;
-      heading += turn * (1 - Math.exp(-elapsed / 65));
-      host.style.transform = `translate3d(${x}px,${y}px,0) rotate(${heading}deg) scale(${size})`;
-      host.dataset.direction = direction > 0 ? 'forward' : 'reverse';
-      host.dataset.phase = progress < 1 ? 'launch' : 'following';
-    });
+
+    const start = async () => {
+      const { createLaunchStage, pickQuality } = await import('../scene/launch/stage');
+      const made = await createLaunchStage(canvas, pickQuality());
+      if (!live) return made.dispose();
+      stage = made;
+      unsubscribe = subscribeBeam((frame) => {
+        if (route !== frame.route) plan(frame);
+        stage?.frame(frame.now, frame.scrollY, frame.time);
+        // Fade the still out over the first drawn frame, which shows the same pose.
+        if (route && !about.classList.contains('launch-live')) about.classList.add('launch-live');
+      });
+    };
+    const begin = () => {
+      start().catch((error: unknown) => console.error('The 3D launch could not start', error));
+    };
+    // Nothing is fetched for a visitor who never leaves the first screen.
+    if (window.scrollY > 0) begin();
+    else window.addEventListener('scroll', begin, { passive: true, once: true });
+
     return () => {
-      unsubscribe(); observer.disconnect(); window.removeEventListener('resize', measure);
-      vessel.style.visibility = ''; clone.remove();
+      live = false;
+      window.removeEventListener('scroll', begin);
+      unsubscribe();
+      stage?.dispose();
+      about.classList.remove('launch-live');
     };
   }, []);
-  return <div ref={ref} className="beam-rocket" aria-hidden="true" />;
+
+  return <canvas ref={canvasRef} className="launch-canvas" aria-hidden="true" />;
 }

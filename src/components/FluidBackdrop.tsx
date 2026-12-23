@@ -1,6 +1,7 @@
 import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
-import { createSectionMap, createPageMesh, projectHead } from '../scene/beamPath';
+import { createBeamRoute, createPageMesh, PAD_BEND } from '../scene/beamPath';
+import { measurePad } from '../scene/launch/measure';
 import { publishBeam } from '../scene/beamJourney';
 
 const SECTION_PALETTES: Array<{
@@ -97,6 +98,7 @@ export function FluidBackdrop() {
       uniform vec3 uBase;
       uniform float uPhone;
       uniform float uDesktopHero;
+      uniform vec2 uPad;
       uniform vec4 uHeroTitleBounds;
       uniform vec4 uHeroInfoBounds;
 
@@ -113,7 +115,9 @@ export function FluidBackdrop() {
         float wave = cos(t * 3.14159265);
         float heroBlend = smoothstep(0.6, 1.5, docY);
         float altX = 0.5 + 0.30 * wave;
-        return mix(0.73, altX, heroBlend);
+        // Stand on the launch pad: the same bend as createBeamRoute().
+        float fromPad = (docY - uPad.x) / ${PAD_BEND.toFixed(2)};
+        return mix(0.73, altX, heroBlend) + uPad.y * exp(-fromPad * fromPad);
       }
 
       void main() {
@@ -326,13 +330,15 @@ export function FluidBackdrop() {
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
+    const uPad = gl.getUniformLocation(program, 'uPad');
     const uHeroTitleBounds = gl.getUniformLocation(program, 'uHeroTitleBounds');
     const uHeroInfoBounds = gl.getUniformLocation(program, 'uHeroInfoBounds');
 
     let viewH = window.innerHeight;
     let maxScroll = 1;
     let centers: number[] = [];
-    let pxToDocY = createSectionMap([], viewH);
+    let route = createBeamRoute([], window.innerWidth, viewH);
+    let pxToDocY = route.map;
     let geometryDirty = true;
     let titleBounds = [0, 0, 0, 0];
     let infoBounds = [0, 0, 0, 0];
@@ -359,7 +365,8 @@ export function FluidBackdrop() {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      pxToDocY = createSectionMap(centers, viewH);
+      route = createBeamRoute(centers, window.innerWidth, viewH, SECTION_PALETTES.length, measurePad());
+      pxToDocY = route.map;
       ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
     };
@@ -423,6 +430,7 @@ export function FluidBackdrop() {
       const cB = lerp3(p0.b, p1.b, mixT);
       const base = lerp3(p0.base, p1.base, mixT);
 
+      gl.uniform2f(uPad, route.pad.doc, route.pad.shift);
       gl.uniform1f(uPhone, window.innerWidth <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, window.innerWidth >= 901 ? 1 : 0);
       gl.uniform4f(uHeroTitleBounds, titleBounds[0] / window.innerWidth,
@@ -445,19 +453,8 @@ export function FluidBackdrop() {
       const lastRow = Math.min(rows, Math.ceil((scrollY + viewH) / meshStep));
       gl.drawArrays(gl.TRIANGLE_STRIP, firstRow * 2, (lastRow - firstRow + 1) * 2);
 
-      // Match the fragment shader's head position and the mesh's interpolated Y.
-      const centerX = (d: number) => {
-        const blend = Math.max(0, Math.min(1, (d - .6) / .9));
-        const eased = blend * blend * (3 - 2 * blend);
-        return .73 + (.5 + .30 * Math.cos(Math.max(0, d - 1.45) * Math.PI) - .73) * eased;
-      };
-      const headX = (d: number) => (centerX(d) - .018 * Math.sin(d * 4)
-        - .008 * Math.sin(d * 8 + (reducedMotion ? 1.5 : (now - start) * .001) * .09)) * window.innerWidth;
-      const head = projectHead(vertices, rows, headDocY, scrollY, viewH, true);
-      const pixelsPerDoc = 2 / Math.max(.00001, pxToDocY(scrollY + head.y + 1) - pxToDocY(scrollY + head.y - 1));
-      publishBeam({ x: headX(headDocY), y: head.y,
-        angle: Math.atan2(pixelsPerDoc * .001, headX(headDocY + .001) - headX(headDocY)) * 180 / Math.PI + 90,
-        scrollY, reducedMotion });
+      // The rocket rides the same curve this shader draws.
+      publishBeam({ now, scrollY, time: reducedMotion ? 1.5 : (now - start) * .001, route });
 
       if (!reducedMotion && !document.hidden) {
         raf = requestAnimationFrame(render);

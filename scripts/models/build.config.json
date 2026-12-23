@@ -153,5 +153,70 @@
    "numeral_5",
    "numeral_6"
   ]
+ },
+ "rocket": {
+  "maxEdge": 0.34,
+  "moving": [
+   "vehicle",
+   "engine",
+   "clamp_0",
+   "clamp_1",
+   "clamp_2",
+   "clamp_3",
+   "mast_left",
+   "mast_right"
+  ],
+  "aoRadius": 0.5,
+  "noSplit": [
+   "rivets",
+   "stringers",
+   "fin_edges",
+   "mast_left_frame",
+   "mast_right_frame",
+   "mast_left_arms",
+   "mast_right_arms",
+   "clamp_0_arm",
+   "clamp_1_arm",
+   "clamp_2_arm",
+   "clamp_3_arm",
+   "hazard",
+   "pad_plates",
+   "belt",
+   "belt_low",
+   "bell_bands",
+   "motors",
+   "ports",
+   "nose_tip"
+  ],
+  "noAO": [
+   "stringers",
+   "rivets",
+   "badge_code",
+   "badge",
+   "badge_rim",
+   "ports",
+   "belt",
+   "belt_low",
+   "mid_ring",
+   "nose_ring",
+   "bell_bands",
+   "fin_edges"
+  ],
+  "edge": {
+   "body": 0.16,
+   "body_lower": 0.16,
+   "nose": 0.2,
+   "fins": 0.16
+  },
+  "noOcclude": [
+   "rivets",
+   "badge",
+   "badge_rim",
+   "badge_code",
+   "ports",
+   "stringers",
+   "belt",
+   "belt_low"
+  ]
  }
 }

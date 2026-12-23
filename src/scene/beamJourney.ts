@@ -1,5 +1,14 @@
-/** Coordinates published by the backdrop that actually draws the beam. */
-export type BeamFrame = { x: number; y: number; angle: number; scrollY: number; reducedMotion: boolean };
+import type { BeamRoute } from './beamPath';
+
+/** Published by the backdrop that actually draws the beam, once per frame it draws. */
+export type BeamFrame = {
+  now: number;
+  scrollY: number;
+  /** Backdrop clock in seconds. */
+  time: number;
+  /** A new object whenever the page layout changed. */
+  route: BeamRoute;
+};
 const listeners = new Set<(frame: BeamFrame) => void>();
 export function subscribeBeam(listener: (frame: BeamFrame) => void) {
   listeners.add(listener);

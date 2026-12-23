@@ -23,6 +23,59 @@ export function createSectionMap(centers: number[], viewHeight: number, smoothCu
   };
 }
 
+/** How far the bend towards the launch pad reaches, in sections. */
+export const PAD_BEND = .3;
+
+export type BeamRoute = ReturnType<typeof createBeamRoute>;
+
+/**
+ * The beam as a curve on the page, in page pixels: the same curve the backdrop
+ * shader draws. `time` is the backdrop clock in seconds (a sub-1% shimmer).
+ */
+export function createBeamRoute(
+  centers: number[],
+  viewWidth: number,
+  viewHeight: number,
+  sections = centers.length,
+  pad: { x: number; y: number } | null = null,
+) {
+  const map = createSectionMap(centers, viewHeight);
+  const end = (centers[centers.length - 1] ?? 0) + viewHeight * 2;
+  const centre = (doc: number) => {
+    const blend = Math.max(0, Math.min(1, (doc - .6) / .9));
+    const eased = blend * blend * (3 - 2 * blend);
+    return .73 + (.5 + .30 * Math.cos(Math.max(0, doc - 1.45) * Math.PI) - .73) * eased;
+  };
+  const still = (doc: number) => centre(doc) - .018 * Math.sin(doc * 4) - .008 * Math.sin(doc * 8);
+  /** The beam bends so that it stands exactly on the launch pad. */
+  const padDoc = pad ? map(pad.y) : 0;
+  const padShift = pad ? pad.x / viewWidth - still(padDoc) : 0;
+  const bend = (doc: number) => padShift * Math.exp(-(((doc - padDoc) / PAD_BEND) ** 2));
+  /** Page y for a section position; the map only ever increases, so bisect. */
+  const pageAt = (doc: number) => {
+    let low = -viewHeight, high = end;
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      if (map(mid) < doc) low = mid; else high = mid;
+    }
+    return (low + high) / 2;
+  };
+  const headDoc = (scroll: number) =>
+    Math.max(.60, Math.min(sections + .2, map(scroll + viewHeight * .5) + .22));
+  return {
+    map,
+    headDoc,
+    /** What the shader needs to bend the drawn beam the same way. */
+    pad: { doc: padDoc, shift: padShift },
+    xAt: (page: number, time = 0) => {
+      const doc = map(page);
+      return (centre(doc) + bend(doc) - .018 * Math.sin(doc * 4) - .008 * Math.sin(doc * 8 + time * .09)) * viewWidth;
+    },
+    /** Page y of the bright head of the beam at this scroll position. */
+    headAt: (scroll: number) => pageAt(headDoc(scroll)),
+  };
+}
+
 /** The same fixed sampling grid is used regardless of scroll direction or pace. */
 export function createPageMesh(map: (pixel: number) => number, end: number, step = 16) {
   const rows = Math.ceil(end / step);
