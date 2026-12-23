@@ -184,7 +184,7 @@ export function createPilot() {
     // In free flight it never leaves the window, however fast the page moves.
     if (at === 'air') {
       // Above the launch pad's place on the page it may follow the pad out below.
-      const below = Math.max(0, flight.ignite - scroll) * 2;
+      const below = Math.max(0, flight.ignite - scroll) * 0.6;
       const e = extent(unit);
       x = clamp(x, e.x + 2, l.viewWidth - e.x - 2);
       y = clamp(y, l.nav + e.y + 2, l.viewHeight - e.y - 2 + below);

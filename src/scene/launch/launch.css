@@ -14,7 +14,7 @@
 .launch-away .tether--vehicle { opacity: 0; }
 
 /* The end of the trip: a small moon rising behind the footer, with the landing dock on it. */
-.moon { --dock: clamp(130px, 25vh, 230px); position: relative; height: clamp(300px, 44vh, 460px); margin-top: -2rem; pointer-events: none; }
+.moon { --dock: clamp(130px, 25vh, 230px); position: relative; overflow-x: clip; height: clamp(300px, 44vh, 460px); margin-top: -2rem; pointer-events: none; }
 .moon-surface {
   position: absolute; left: 50%; bottom: -7.5rem; width: max(100%, 900px); height: auto; max-width: none;
   transform: translateX(-50%); user-select: none;
@@ -26,5 +26,8 @@
   background: radial-gradient(closest-side, rgb(4 3 12 / .88), rgb(4 3 12 / .6) 45%, transparent);
 }
 .moon-dock .rocket-still { position: relative; }
-.site-footer { z-index: 2; border-top: 0; }
-@media (max-width: 680px) { .moon { --dock: 128px; height: 270px; } }
+.site-footer { z-index: 2; border-top: 0; gap: .4rem 2rem; flex-wrap: wrap; }
+@media (max-width: 680px) {
+  .moon { --dock: 128px; height: 270px; }
+  .site-footer { flex-direction: column; align-items: center; text-align: center; }
+}

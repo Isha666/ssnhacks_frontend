@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createGovernor, LEVELS } from '../src/scene/frameLoop';
 import { createPropClock, EASE_IN } from '../src/scene/propClock';
+import { drawReadingMask } from '../src/scene/readingMask';
+import { untilReady } from '../src/scene/untilReady';
 import { createSurfaceRoom } from '../src/scene/surfaceRoom';
 
 const SRC = join(__dirname, '..', 'src');
@@ -92,6 +94,38 @@ describe('a prop appears without a jump', () => {
   });
 });
 
+describe('getting a prop ready', () => {
+  const material = () => ({});
+  it('waits until every shader is ready', async () => {
+    const m = [material(), material()];
+    let asked = 0;
+    const done = await untilReady(new Set(m), () => ++asked > 5, () => false, () => Promise.resolve());
+    expect(done).toBe(true);
+    expect(asked).toBeGreaterThan(5);
+  });
+  it('stops at once when the prop leaves, and never asks about its shaders again', async () => {
+    let gone = false;
+    let asked = 0;
+    let turns = 0;
+    const done = await untilReady(
+      new Set([material()]),
+      () => { asked++; return false; },
+      () => gone,
+      () => { if (++turns === 3) gone = true; return Promise.resolve(); },
+    );
+    expect(done).toBe(false);
+    expect(asked).toBe(3);
+  });
+  it('a prop that has left is neither compiled, drawn nor shown', () => {
+    const scene = read('scene/SceneRealism.tsx');
+    expect(scene).toMatch(/compileAsync\(scene, camera, \(\) => gone\.current\)/);
+    expect(scene).toMatch(/gone\.current = true/);
+    const surface = read('scene/sharedRenderer.ts');
+    expect(surface).not.toContain('renderer.compileAsync(');
+    expect(surface).toMatch(/if \(gone\(\)\) return false;/);
+  });
+});
+
 describe('cheap frames', () => {
   it('there is one 3D renderer for every prop and the rocket', () => {
     const makers = all().filter((f) => /new (T|THREE)?\.?WebGLRenderer\(/.test(readFileSync(f, 'utf8')));
@@ -124,5 +158,28 @@ describe('cheap frames', () => {
     expect(room.fit(300, 700)).toBe(true);
     expect(room.fit(600, 700)).toBe(false);
     expect(room.size).toEqual({ width: 600, height: 700 });
+  });
+});
+
+describe('words on the beam', () => {
+  it('the mask is full over a line of words, soft beside it and empty away from it', () => {
+    const { mask, width, height } = drawReadingMask([{ left: 100, right: 300, top: 1000, bottom: 1040 }], [], 390, 9000);
+    const at = (x: number, y: number) => mask[(Math.floor((y / 9000) * height) * width + Math.floor((x / 390) * width)) * 2];
+    for (const [x, y] of [[100, 1002], [200, 1020], [299, 1038]]) expect(at(x, y)).toBe(255);
+    expect(at(200, 1075)).toBeGreaterThan(0);
+    expect(at(200, 1075)).toBeLessThan(255);
+    expect(at(200, 1240)).toBe(0);
+    // No edge the eye could find: it never drops by more than a fifth from one row to the next.
+    for (let y = 1040; y < 1200; y += 14) expect(at(200, y) - at(200, y + 14)).toBeLessThan(256 / 5);
+  });
+  it('light held down behind words leaves white and muted text at 4.5 to 1 or better', () => {
+    // The brightest the shader leaves behind words, in screen values, as grey.
+    const code = read('components/FluidBackdrop.tsx');
+    const [, knee, room] = code.match(/bright < \.13 \? bright : (\.\d+) \+ (\.\d+)/)!;
+    const most = Number(knee) + Number(room);
+    const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+    const against = (text: number) => (linear(text) + 0.05) / (linear(most) + 0.05);
+    expect(against(1)).toBeGreaterThan(7);
+    expect(against(0.64)).toBeGreaterThan(4.5);
   });
 });

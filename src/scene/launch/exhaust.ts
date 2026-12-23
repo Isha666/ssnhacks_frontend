@@ -193,7 +193,7 @@ export function createSmoke(
         float fire=pow(max(0.,.35+.65*dot(nor,normalize(vToFire+vec3(0.,0.,.5)))),1.5)*vNear*uFire;
         float crease=smoothstep(.25,.62,n);
         vec3 c=mix(vec3(.035,.026,.075),vec3(.52,.47,.72),sky*sky*(.25+.95*crease));
-        c=mix(c,vec3(dot(c,vec3(.33)))*vec3(1.02,.98,.95)*.8,uDust);a*=1.-.3*uDust;
+        c=mix(c,vec3(dot(c,vec3(.33)))*vec3(.98,.95,1.06)*.72,uDust);a*=1.-.3*uDust;
         c+=vec3(1.,.78,.95)*fire*1.5*(.35+.75*crease)+vec3(.80,.36,.78)*vNear*uFire*.34*crease;
         c=1.-exp(-c*1.35);
         gl_FragColor=vec4(c,1.);

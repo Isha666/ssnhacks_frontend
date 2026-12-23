@@ -2,7 +2,8 @@ import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createBeamRoute, createPageMesh, PAD_BEND } from '../scene/beamPath';
 import { LEVELS, onFrame, type Frame } from '../scene/frameLoop';
-import { measureDock, measurePad } from '../scene/launch/measure';
+import { drawReadingMask } from '../scene/readingMask';
+import { measureDock, measurePad, measureWords } from '../scene/launch/measure';
 import { publishBeam } from '../scene/beamJourney';
 
 const SECTION_PALETTES: Array<{
@@ -76,8 +77,10 @@ export function FluidBackdrop() {
       uniform float uPageScroll;
       uniform float uViewHeight;
       varying float vDocY;
+      varying float vPageY;
       varying vec2 vUv;
       void main() {
+        vPageY = aPageY;
         vDocY = aDocY;
         float screenY = 1.0 - 2.0 * (aPageY - uPageScroll) / uViewHeight;
         vec2 screen = vec2(aPos.x, screenY);
@@ -100,6 +103,10 @@ export function FluidBackdrop() {
       uniform float uPhone;
       uniform float uDesktopHero;
       uniform vec2 uPad;
+      varying float vPageY;
+      uniform sampler2D uWords;
+      uniform float uPageHeight;
+      uniform float uSlide;
       uniform vec2 uDock;
       uniform vec4 uHeroTitleBounds;
       uniform vec4 uHeroInfoBounds;
@@ -284,6 +291,13 @@ export function FluidBackdrop() {
         float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
         col *= (0.78 + 0.22 * vig);
 
+        // Words stay readable: the light behind them is held down softly, hue and shape kept.
+        float words = max(texture2D(uWords, vec2(vUv.x, vPageY / uPageHeight)).r,
+          texture2D(uWords, vec2(vUv.x, (vPageY - uSlide) / uPageHeight)).a) * (1.0 - heroSpectrum);
+        float bright = max(dot(col, vec3(.30, .52, .18)), .0001);
+        float held = bright < .13 ? bright : .13 + .055 * (1.0 - exp(-(bright - .13) * 2.6));
+        col *= mix(1.0, held / bright, words);
+
         gl_FragColor = vec4(col, 1.0);
       }
     `;
@@ -349,6 +363,27 @@ export function FluidBackdrop() {
     let titleBounds = [0, 0, 0, 0];
     let infoBounds = [0, 0, 0, 0];
 
+    const wordsTexture = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, wordsTexture);
+    for (const [name, value] of [
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+    ]) gl.texParameteri(gl.TEXTURE_2D, name, value);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.uniform1i(gl.getUniformLocation(program, 'uWords'), 0);
+    const uPageHeight = gl.getUniformLocation(program, 'uPageHeight');
+    const uSlide = gl.getUniformLocation(program, 'uSlide');
+    /** The pinned stage slides over the page from this scroll position, this far. */
+    let pin: { from: number; travel: number } | null = null;
+    const drawWords = () => {
+      const pageHeight = document.documentElement.scrollHeight;
+      const words = measureWords();
+      pin = words.pin;
+      const { mask, width, height } = drawReadingMask(words.fixed, words.pinned, window.innerWidth, pageHeight);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, width, height, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, mask);
+      gl.uniform1f(uPageHeight, pageHeight);
+    };
+
     const measureLayout = () => {
       viewH = Math.max(1, window.innerHeight);
       const title = document.querySelector('#hero h1')?.getBoundingClientRect();
@@ -375,6 +410,7 @@ export function FluidBackdrop() {
       pxToDocY = route.map;
       ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
+      drawWords();
     };
 
     const sizeCanvas = () => {
@@ -442,6 +478,7 @@ export function FluidBackdrop() {
       const base = lerp3(p0.base, p1.base, mixT);
 
       gl.uniform2f(uPad, route.pad.doc, route.pad.shift);
+      gl.uniform1f(uSlide, pin ? Math.max(0, Math.min(pin.travel, scrollY - pin.from)) : 0);
       gl.uniform2f(uDock, route.dock.doc, route.dock.shift);
       gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, viewW >= 901 ? 1 : 0);
@@ -485,6 +522,7 @@ export function FluidBackdrop() {
     return () => {
       cancelAnimationFrame(raf);
       stop();
+      gl.deleteTexture(wordsTexture);
       gl.deleteBuffer(buf);
       gl.deleteProgram(program);
       ro.disconnect();

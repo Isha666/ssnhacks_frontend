@@ -212,6 +212,11 @@ describe('small things about the flight', () => {
     expect(app.indexOf('<BeamRocket')).toBeLessThan(app.indexOf('</main>'));
   });
 
+  it('the moon never makes the page wider than the window', () => {
+    const css = readFileSync(join(__dirname, '..', 'src/scene/launch/launch.css'), 'utf8');
+    expect(css).toMatch(/\.moon \{[^}]*overflow-x: clip;/);
+  });
+
   it('with reduced motion both pads keep their still picture', () => {
     const css = readFileSync(join(__dirname, '..', 'src/scene/launch/launch.css'), 'utf8');
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.launch-canvas \{ display: none/);

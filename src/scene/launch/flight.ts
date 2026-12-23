@@ -33,9 +33,11 @@ export const standing = (pad: Pad) => pad.y - (VEHICLE.nozzle + VEHICLE.centre) 
 /** The plan for a page: when to leave, when to land, and where to be in between. */
 export function createFlight(l: FlightLayout) {
   const vh = l.viewHeight;
-  // Settled in the window, the engine has only just lit. It leaves on the next bit of scroll.
-  const release = Math.max(l.settled + 0.07 * vh, l.pad.y - 0.86 * vh);
-  const ignite = release - 0.09 * vh;
+  // While About is being read the rocket stands quietly. It lights and leaves on the next bit of scroll.
+  // Where the pad stands high in the window (phones), it goes before the pad slides under the bar.
+  const inSight = l.pad.y - l.nav - 4.3 * l.pad.unit;
+  const release = Math.max(Math.min(l.settled + 0.09 * vh, inSight), l.pad.y - 0.86 * vh);
+  const ignite = release - 0.075 * vh;
   // It comes down as soon as the dock is in the window with room above it for the landing.
   const land = Math.min(l.end - 4, l.dock.y + 0.6 * l.dock.unit - vh);
   const route = planRoute({

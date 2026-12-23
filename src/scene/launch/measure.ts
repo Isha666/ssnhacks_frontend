@@ -33,6 +33,21 @@ const CONTROLS = 'a,button,input,select,textarea,[role="button"],[role="tab"]';
 /** Things that fold or turn as the page scrolls: keep clear of all of them. */
 const SOLID = '.brochure-book,.interactive-brochure,.magnifier,.treasure-lens';
 
+/** The Timeline's stage stays in the window while its section scrolls by. */
+function measurePin() {
+  const scroll = window.scrollY;
+  const stage = document.querySelector<HTMLElement>('.timeline-sticky-stage');
+  if (stage?.parentElement && getComputedStyle(stage).position === 'sticky') {
+    const area = stage.parentElement.getBoundingClientRect();
+    const style = getComputedStyle(stage.parentElement);
+    const top = area.top + scroll + parseFloat(style.paddingTop);
+    const shift = stage.getBoundingClientRect().top + scroll - top;
+    const travel = area.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - stage.offsetHeight;
+    return { stage, shift, from: top - (parseFloat(getComputedStyle(stage).top) || 0), travel: Math.max(0, travel) };
+  }
+  return null;
+}
+
 /**
  * Everything the rocket may not rest on, in page pixels: each line of words, every
  * control, the pictures, and the main shape of each prop. The empty parts of cards
@@ -41,19 +56,10 @@ const SOLID = '.brochure-book,.interactive-brochure,.magnifier,.treasure-lens';
 export function measureObstacles(): Box[] {
   const boxes: Box[] = [];
   const scroll = window.scrollY;
-  const stage = document.querySelector<HTMLElement>('.timeline-sticky-stage');
-  let pin: { shift: number; from: number; travel: number } | null = null;
-  if (stage?.parentElement && getComputedStyle(stage).position === 'sticky') {
-    const area = stage.parentElement.getBoundingClientRect();
-    const style = getComputedStyle(stage.parentElement);
-    const top = area.top + scroll + parseFloat(style.paddingTop);
-    const shift = stage.getBoundingClientRect().top + scroll - top;
-    const travel = area.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - stage.offsetHeight;
-    pin = { shift, from: top - (parseFloat(getComputedStyle(stage).top) || 0), travel: Math.max(0, travel) };
-  }
+  const pin = measurePin();
   const add = (el: Element, r: DOMRect, inset = 0) => {
     if (r.width < 3 || r.height < 3) return;
-    const pinned = pin && stage?.contains(el);
+    const pinned = pin?.stage.contains(el);
     const shift = scroll - (pinned && pin ? pin.shift : 0);
     boxes.push({
       left: r.left + r.width * inset,
@@ -85,4 +91,31 @@ export function measureObstacles(): Box[] {
     for (const el of area.querySelectorAll(SOLID)) add(el, el.getBoundingClientRect());
   }
   return boxes;
+}
+
+/**
+ * Lines of words and buttons on the page, for keeping the beam quiet behind them. Words
+ * of the pinned stage are given where they stand before the page has slid under it.
+ */
+export function measureWords() {
+  const fixed: Box[] = [];
+  const pinned: Box[] = [];
+  const pin = measurePin();
+  const range = document.createRange();
+  for (const area of document.querySelectorAll<HTMLElement>('main > section, .site-footer')) {
+    if (area.id === 'hero') continue;
+    const walk = document.createTreeWalker(area, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const node = walk.currentNode;
+      const parent = node.parentElement;
+      if (!node.nodeValue?.trim() || !parent || parent.closest('.prop-viewport,script,style')) continue;
+      range.selectNodeContents(node);
+      const slides = pin?.stage.contains(parent) ?? false;
+      const shift = window.scrollY - (slides && pin ? pin.shift : 0);
+      const button = parent.closest('a,button');
+      for (const r of button ? [button.getBoundingClientRect()] : range.getClientRects())
+        if (r.width > 2) (slides ? pinned : fixed).push({ left: r.left, right: r.right, top: r.top + shift, bottom: r.bottom + shift });
+    }
+  }
+  return { fixed, pinned, pin: pin && { from: pin.from, travel: pin.travel } };
 }

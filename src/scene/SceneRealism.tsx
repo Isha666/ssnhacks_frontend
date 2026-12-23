@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
-import { sharedPmrem } from './sharedRenderer';
+import { sharedPmrem, type Surface } from './sharedRenderer';
 import {
   applyRealism,
   buildStudioScene,
@@ -30,6 +30,8 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
   const invalidate = useThree((s) => s.invalidate);
   const stage = useRef<'waiting' | 'compiling' | 'compiled' | 'shown'>('waiting');
   const frame = useRef(0);
+  /** The prop has left the page. */
+  const gone = useRef(false);
   const envRef = useRef<{ tex: T.Texture; sig: string } | null>(null);
   const box = useMemo(() => new T.Box3(), []);
   const size = useMemo(() => new T.Vector3(), []);
@@ -52,7 +54,9 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
   };
 
   useEffect(() => {
+    gone.current = false;
     return () => {
+      gone.current = true;
       if (envRef.current) {
         if (scene.environment === envRef.current.tex) scene.environment = null;
         envRef.current.tex.dispose();
@@ -89,11 +93,12 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
       applyRealism(scene);
       settleShadow();
       stage.current = 'compiling';
-      const go = () => {
+      const go = (ready: boolean) => {
+        if (!ready || gone.current) return;
         stage.current = 'compiled';
         invalidate();
       };
-      gl.compileAsync(scene, camera).then(go, go);
+      (gl as unknown as Surface).compileAsync(scene, camera, () => gone.current).then(go, () => go(true));
     }
     if (stage.current === 'compiling') return;
     gl.render(scene, camera);
