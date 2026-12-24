@@ -1,7 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { askEarly, onlyUsedThree, packModels } from "./scripts/fastLoad.ts";
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), onlyUsedThree(), packModels(), askEarly("/src/App.tsx", /hero-[^/]*\.webp$/)],
   build: {
     rollupOptions: {
       output: {

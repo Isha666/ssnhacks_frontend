@@ -14,12 +14,23 @@ if (typeof Worker !== 'undefined') MeshoptDecoder.useWorkers(1);
 
 const bytes = new Map<string, Promise<ArrayBuffer>>();
 
+/** The build packs models with gzip (scripts/fastLoad.ts); on the dev server they arrive plain. */
+export async function unpack(data: ArrayBuffer): Promise<ArrayBuffer> {
+  const [a, b] = new Uint8Array(data, 0, 2);
+  if (a !== 0x1f || b !== 0x8b) return data;
+  if (typeof DecompressionStream !== 'undefined') {
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  const { gunzipSync } = await import('three/addons/libs/fflate.module.js');
+  return gunzipSync(new Uint8Array(data)).buffer as ArrayBuffer;
+}
+
 export function preloadModel(url: string) {
   let pending = bytes.get(url);
   if (!pending) {
-    pending = new T.FileLoader()
+    pending = (new T.FileLoader()
       .setResponseType('arraybuffer')
-      .loadAsync(url) as Promise<ArrayBuffer>;
+      .loadAsync(url) as Promise<ArrayBuffer>).then(unpack);
     // A failed download must not poison later attempts.
     pending.catch(() => bytes.delete(url));
     bytes.set(url, pending);
