@@ -3,6 +3,8 @@ import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
 import '../scene/launch/launch.css';
 import { measureDock, measureObstacles, measurePad } from '../scene/launch/measure';
 import { planFlight } from '../scene/launch/plan';
+import type { Flight } from '../scene/launch/flight';
+import { finish, workFor } from '../scene/launch/route';
 import type { LaunchStage } from '../scene/launch/stage';
 
 /**
@@ -26,28 +28,40 @@ export function BeamRocket() {
     let away = false;
     let stage: LaunchStage | null = null;
     let route: BeamFrame['route'] | null = null;
+    let planning: Generator<void, Flight> | null = null;
+    let planned = false;
     let unsubscribe = () => {};
 
     const plan = (frame: BeamFrame) => {
       const pad = measurePad();
       const dock = measureDock();
       if (!pad || !dock || !stage) return;
-      stage.setFlight(
-        planFlight(
-          {
-            viewWidth: document.documentElement.clientWidth,
-            viewHeight: window.innerHeight,
-            nav: document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64,
-            aboutTop: about.getBoundingClientRect().top + window.scrollY,
-            end: document.documentElement.scrollHeight - window.innerHeight,
-            pad,
-            dock,
-            obstacles: measureObstacles(),
-          },
-          frame.route,
-        ),
+      planning = planFlight(
+        {
+          viewWidth: document.documentElement.clientWidth,
+          viewHeight: window.innerHeight,
+          nav: document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64,
+          aboutTop: about.getBoundingClientRect().top + window.scrollY,
+          end: document.documentElement.scrollHeight - window.innerHeight,
+          pad,
+          dock,
+          obstacles: measureObstacles(),
+        },
+        frame.route,
       );
       route = frame.route;
+    };
+    /**
+     * The first plan is made a few milliseconds per frame, while the still pictures stand on
+     * the pads, so the first scroll does not stop. A new page layout is planned at once.
+     */
+    const work = () => {
+      if (!planning || !stage) return;
+      const flight = planned ? finish(planning) : workFor(planning, 4);
+      if (!flight) return;
+      stage.setFlight(flight);
+      planning = null;
+      planned = true;
     };
 
     const start = async () => {
@@ -57,6 +71,7 @@ export function BeamRocket() {
       stage = made;
       unsubscribe = subscribeBeam((frame) => {
         if (route !== frame.route) plan(frame);
+        work();
         const drawn = stage?.frame(frame.now, frame.scrollY);
         // Fade the still out over the first drawn frame, which shows the same pose.
         if (drawn && !root.classList.contains('launch-live')) root.classList.add('launch-live');

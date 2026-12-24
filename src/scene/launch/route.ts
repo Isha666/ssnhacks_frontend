@@ -62,8 +62,9 @@ export function touches(spot: { x: number; y: number; unit: number }, box: Box, 
  * Plans the whole trip in advance: for every scroll position a spot in the window
  * that is clear of words, controls and props, near the beam, and as close as
  * possible to the previous one. Dynamic programming over a grid of places and sizes.
+ * It is a lot of arithmetic, so it can be done a bit at a time: every `yield` is a place to pause.
  */
-export function planRoute(l: RouteLayout) {
+export function* routePlan(l: RouteLayout): Generator<void, Route> {
   const cell = Math.max(13, Math.min(48, l.viewWidth / 26));
   const big = extent(l.unit * SIZES[SIZES.length - 1]);
   const x0 = big.x + 4;
@@ -84,13 +85,23 @@ export function planRoute(l: RouteLayout) {
   const place = new Float32Array(count);
   const crowd = new Uint8Array(count);
 
+  // What is in or just outside the window at each step. Asked thousands of times below.
+  const reach = MARGIN + STEP / 2;
+  const nearby = Array.from({ length: steps }, (_, i) =>
+    l.obstacles.filter((b) => {
+      const at = boxAt(b, scrollAt(i));
+      return at.bottom > -reach && at.top < l.viewHeight + reach;
+    }),
+  );
+
   const price = (i: number) => {
     const s = scrollAt(i);
     crowd.fill(0);
-    const near = l.obstacles.filter((b) => {
+    const near = nearby[i].filter((b) => {
       const at = boxAt(b, s);
       return at.bottom > 0 && at.top < l.viewHeight;
     });
+    const beams = Array.from({ length: rows }, (_, r) => l.beamAt(s + Y(r)));
     SIZES.forEach((size, k) => {
       const e = extent(l.unit * size);
       // Between two steps the page slides by half a step at most.
@@ -109,7 +120,7 @@ export function planRoute(l: RouteLayout) {
       }
       for (let r = 0; r < rows; r++) {
         const y = Y(r);
-        const beam = l.beamAt(s + y);
+        const beam = beams[r];
         for (let c = 0; c < cols; c++) {
           const x = X(c);
           const n = k * layer + r * cols + c;
@@ -128,6 +139,7 @@ export function planRoute(l: RouteLayout) {
   price(0);
   cost.set(place);
   for (let i = 1; i < steps; i++) {
+    yield;
     let best = 0;
     for (let n = 1; n < count; n++) if (cost[n] < cost[best]) best = n;
     for (let n = 0; n < count; n++) source[n] = n;
@@ -140,16 +152,20 @@ export function planRoute(l: RouteLayout) {
       }
     };
     const MOVE = 0.16;
-    for (let n = 0; n < count; n++) {
-      if (n % cols) pull(n, n - 1, MOVE);
-      if (n % layer >= cols) pull(n, n - cols, MOVE);
-      if (n >= layer) pull(n, n - layer, 0.3);
-    }
-    for (let n = count - 1; n >= 0; n--) {
-      if (n % cols < cols - 1) pull(n, n + 1, MOVE);
-      if (n % layer < layer - cols) pull(n, n + cols, MOVE);
-      if (n < count - layer) pull(n, n + layer, 0.3);
-    }
+    for (let k = 0, n = 0; k < SIZES.length; k++)
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++, n++) {
+          if (c) pull(n, n - 1, MOVE);
+          if (r) pull(n, n - cols, MOVE);
+          if (k) pull(n, n - layer, 0.3);
+        }
+    for (let k = SIZES.length - 1, n = count - 1; k >= 0; k--)
+      for (let r = rows - 1; r >= 0; r--)
+        for (let c = cols - 1; c >= 0; c--, n--) {
+          if (c < cols - 1) pull(n, n + 1, MOVE);
+          if (r < rows - 1) pull(n, n + cols, MOVE);
+          if (k < SIZES.length - 1) pull(n, n + layer, 0.3);
+        }
     price(i);
     const hop = cost[best] + 3.2;
     for (let n = 0; n < count; n++) {
@@ -187,10 +203,11 @@ export function planRoute(l: RouteLayout) {
     const e = extent(spot.unit);
     if (spot.x < e.x + 4 || spot.x > l.viewWidth - e.x - 4) return false;
     if (spot.y < l.nav + e.y + 4 || spot.y > l.viewHeight - e.y - 4) return false;
-    return !l.obstacles.some((b) => touches({ x: spot.x, y: spot.y, unit: spot.unit }, b, s, MARGIN + STEP / 2));
+    return !nearby[i].some((b) => touches(spot, b, s, reach));
   };
   const same = (i: number, j: number) => j >= 0 && j < steps && legs[i] === legs[j];
   for (let pass = 0; pass < 40; pass++) {
+    yield;
     for (const start of [pass % 2]) {
       for (let i = start; i < steps; i += 2) {
         if (!same(i, i - 1) || !same(i, i + 1)) continue;
@@ -222,4 +239,25 @@ export function planRoute(l: RouteLayout) {
     },
   };
 }
-export type Route = ReturnType<typeof planRoute>;
+export interface Route {
+  legs: number;
+  at(scroll: number): Spot;
+}
+
+/** Does all of it now. */
+export function finish<T>(work: Generator<void, T>): T {
+  for (;;) {
+    const { done, value } = work.next();
+    if (done) return value;
+  }
+}
+
+/** Works on it for this many milliseconds. Gives the result once there is one. */
+export function workFor<T>(work: Generator<void, T>, ms: number, clock = () => performance.now()): T | null {
+  const start = clock();
+  do {
+    const { done, value } = work.next();
+    if (done) return value;
+  } while (clock() - start < ms);
+  return null;
+}

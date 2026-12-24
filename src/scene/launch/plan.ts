@@ -1,5 +1,5 @@
 import type { createBeamRoute } from '../beamPath';
-import { createFlight, type Pad } from './flight';
+import { flightPlan, type Pad } from './flight';
 import type { Box } from './route';
 
 /** Everything the flight needs to know about the page, measured in page pixels. */
@@ -15,7 +15,7 @@ export interface PageLayout {
 }
 
 export function planFlight(page: PageLayout, route: ReturnType<typeof createBeamRoute>) {
-  return createFlight({
+  return flightPlan({
     viewWidth: page.viewWidth,
     viewHeight: page.viewHeight,
     nav: page.nav,

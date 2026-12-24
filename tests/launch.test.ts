@@ -6,7 +6,7 @@ import { createBeamRoute } from '../src/scene/beamPath';
 import { createPilot, JITTER, type Pose } from '../src/scene/launch/pilot';
 import { planFlight } from '../src/scene/launch/plan';
 import { standing } from '../src/scene/launch/flight';
-import { extent, touches, type Box } from '../src/scene/launch/route';
+import { extent, finish, touches, workFor, type Box } from '../src/scene/launch/route';
 import layouts from './fixtures/launch-layouts.json';
 
 interface Raw {
@@ -25,7 +25,7 @@ const pages = Object.entries(layouts as unknown as Record<string, Raw>).map(([si
   const obstacles: Box[] = raw.obstacles.map(([left, top, right, bottom, from, travel]) => ({
     left, top, right, bottom, ...(from === undefined ? {} : { pin: { from, travel } }),
   }));
-  const flight = planFlight({ viewWidth, viewHeight, ...raw, obstacles }, beam);
+  const flight = finish(planFlight({ viewWidth, viewHeight, ...raw, obstacles }, beam));
   return { size, raw, beam, obstacles, flight, vw: viewWidth, vh: viewHeight };
 });
 type Page = (typeof pages)[number];
@@ -222,5 +222,26 @@ describe('small things about the flight', () => {
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.launch-canvas \{ display: none/);
     const code = readFileSync(join(__dirname, '..', 'src/components/BeamRocket.tsx'), 'utf8');
     expect(code).toMatch(/motion\.matches\) return/);
+  });
+});
+
+describe('planning the trip', () => {
+  it('a plan made in small slices is the same plan, and one slice is never the whole of it', () => {
+    const { vw, vh, raw, obstacles, beam, flight } = pages.find((p) => p.size === '390x844')!;
+    const work = planFlight({ viewWidth: vw, viewHeight: vh, ...raw, obstacles }, beam);
+    let now = 0;
+    let slices = 0;
+    // A clock on which every step of the work takes a millisecond.
+    let sliced = null as ReturnType<typeof workFor<typeof flight>>;
+    while (!sliced) {
+      sliced = workFor(work, 4, () => now++);
+      slices++;
+    }
+    expect(slices).toBeGreaterThan(50);
+    for (let s = 0; s <= raw.end; s += 25) expect(sliced.route.at(s)).toEqual(flight.route.at(s));
+  });
+  it('the first plan is sliced, so the first scroll does not stop; a changed page is planned at once', () => {
+    const code = readFileSync(join(__dirname, '../src/components/BeamRocket.tsx'), 'utf8');
+    expect(code).toContain('planned ? finish(planning) : workFor(planning, 4)');
   });
 });

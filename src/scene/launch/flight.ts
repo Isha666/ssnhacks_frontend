@@ -1,4 +1,4 @@
-import { planRoute, type Box } from './route';
+import { routePlan, type Box, type Route } from './route';
 import { TILT, VEHICLE } from './vehicle';
 
 /** One of the two pads: the launch pad in About, the dock on the moon. Page pixels. */
@@ -31,7 +31,7 @@ export interface FlightLayout {
 export const standing = (pad: Pad) => pad.y - (VEHICLE.nozzle + VEHICLE.centre) * pad.unit * Math.cos(TILT);
 
 /** The plan for a page: when to leave, when to land, and where to be in between. */
-export function createFlight(l: FlightLayout) {
+export function* flightPlan(l: FlightLayout): Generator<void, Flight> {
   const vh = l.viewHeight;
   // While About is being read the rocket stands quietly. It lights and leaves on the next bit of scroll.
   // Where the pad stands high in the window (phones), it goes before the pad slides under the bar.
@@ -40,7 +40,7 @@ export function createFlight(l: FlightLayout) {
   const ignite = release - 0.075 * vh;
   // It comes down as soon as the dock is in the window with room above it for the landing.
   const land = Math.min(l.end - 4, l.dock.y + 0.6 * l.dock.unit - vh);
-  const route = planRoute({
+  const route = yield* routePlan({
     viewWidth: l.viewWidth,
     viewHeight: vh,
     nav: l.nav,
@@ -57,11 +57,18 @@ export function createFlight(l: FlightLayout) {
     land,
     route,
     /** What the pilot should aim for at this scroll position. */
-    goal(scroll: number): 'ready' | 'ignition' | 'cruise' | 'docked' {
+    goal(scroll) {
       if (scroll < ignite) return 'ready';
       if (scroll < release) return 'ignition';
       return scroll < land ? 'cruise' : 'docked';
     },
   };
 }
-export type Flight = ReturnType<typeof createFlight>;
+export interface Flight {
+  layout: FlightLayout;
+  ignite: number;
+  release: number;
+  land: number;
+  route: Route;
+  goal(scroll: number): 'ready' | 'ignition' | 'cruise' | 'docked';
+}
