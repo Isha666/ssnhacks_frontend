@@ -38,10 +38,31 @@ export function sharedRenderer() {
   return renderer;
 }
 
-/** Turns a small scene into blurred reflections. Its own shaders are compiled once. */
-export function sharedPmrem() {
-  return (pmrem ??= new T.PMREMGenerator(sharedRenderer()));
+/**
+ * Turns a small scene into blurred reflections. The first go only asks for the shaders,
+ * so the driver compiles them while the page goes on; the second one draws.
+ */
+export async function bakeReflections(studio: T.Scene, size: number) {
+  const renderer = sharedRenderer();
+  pmrem ??= new T.PMREMGenerator(renderer);
+  const bake = () => pmrem!.fromScene(studio, 0.02, 0.1, 100, { size });
+  const materials = new Set<T.Material>();
+  const { render } = renderer;
+  renderer.render = (scene, camera) => {
+    for (const m of renderer.compile(scene, camera) as unknown as Set<T.Material>) materials.add(m);
+  };
+  try {
+    bake().dispose();
+  } finally {
+    renderer.render = render;
+  }
+  await untilReady(materials, compiled, turn);
+  return bake();
 }
+
+const compiled = (m: T.Material) =>
+  (sharedRenderer().properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram?.isReady() ?? true;
+const turn = () => new Promise((next) => setTimeout(next, 10));
 
 /** The part of a renderer that a prop's canvas needs. React Three Fiber draws through this. */
 export class Surface {
@@ -86,11 +107,8 @@ export class Surface {
   }
   private async prepare(scene: T.Scene, camera: T.Camera, gone: () => boolean) {
     const renderer = sharedRenderer();
-    const program = (m: T.Material) =>
-      (renderer.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
-    const turn = () => new Promise((next) => setTimeout(next, 10));
     const materials = renderer.compile(scene, camera) as unknown as Set<T.Material>;
-    await untilReady(materials, (m) => program(m)?.isReady() ?? true, turn);
+    await untilReady(materials, compiled, turn);
     const batches = new Map<unknown, T.Object3D[]>();
     scene.traverse((o) => {
       const { material } = o as T.Mesh;

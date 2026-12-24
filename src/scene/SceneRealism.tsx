@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as T from 'three';
-import { sharedPmrem, type Surface } from './sharedRenderer';
+import { bakeReflections, type Surface } from './sharedRenderer';
 import {
   applyRealism,
   buildStudioScene,
@@ -46,23 +46,20 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
   const frame = useRef(0);
   /** The prop has left the page. */
   const gone = useRef(false);
-  const envRef = useRef<{ tex: T.Texture; sig: string } | null>(null);
+  const envRef = useRef<T.Texture | null>(null);
   const box = useMemo(() => new T.Box3(), []);
   const size = useMemo(() => new T.Vector3(), []);
   const center = useMemo(() => new T.Vector3(), []);
 
-  const rebuildEnvIfLightsChanged = () => {
+  const lightTheRoom = async () => {
     const { key, fill } = sceneLightColors(scene);
     // Modelled props ask for the brighter product-photo studio.
     const product = Boolean(scene.getObjectByProperty('name', PRODUCT_STUDIO));
-    const sig = key.getHexString() + fill.getHexString() + product;
-    if (envRef.current?.sig === sig) return;
     const { studio, dispose } = buildStudioScene(key, fill, product);
     const constrained = window.innerWidth <= 680 || navigator.hardwareConcurrency <= 4;
-    const tex = sharedPmrem().fromScene(studio, 0.02, 0.1, 100, { size: constrained ? 64 : 128 }).texture;
-    dispose();
-    envRef.current?.tex.dispose();
-    envRef.current = { tex, sig };
+    const { texture: tex } = await bakeReflections(studio, constrained ? 64 : 128).finally(dispose);
+    if (gone.current) return tex.dispose();
+    envRef.current = tex;
     scene.environment = tex;
     scene.environmentIntensity = STUDIO_ENV_INTENSITY;
   };
@@ -72,8 +69,8 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
     return () => {
       gone.current = true;
       if (envRef.current) {
-        if (scene.environment === envRef.current.tex) scene.environment = null;
-        envRef.current.tex.dispose();
+        if (scene.environment === envRef.current) scene.environment = null;
+        envRef.current.dispose();
         envRef.current = null;
       }
     };
@@ -103,16 +100,20 @@ export function SceneRealism({ onShown }: { onShown: () => void }) {
       if (scene.userData.modelPending) return; // useProp asks for a frame when it arrives
       // Props attach their parts in effects; let those run.
       if (++frame.current < 3) return invalidate();
-      rebuildEnvIfLightsChanged();
-      applyRealism(scene);
-      settleShadow();
       stage.current = 'compiling';
       const go = (ready: boolean) => {
         if (!ready || gone.current) return;
         stage.current = 'compiled';
         invalidate();
       };
-      (gl as unknown as Surface).compileAsync(scene, camera, () => gone.current).then(go, () => go(true));
+      const prepare = async () => {
+        await lightTheRoom();
+        if (gone.current) return false;
+        applyRealism(scene);
+        settleShadow();
+        return (gl as unknown as Surface).compileAsync(scene, camera, () => gone.current);
+      };
+      prepare().then(go, () => go(true));
     }
     if (stage.current === 'compiling') return;
     gl.render(scene, camera);

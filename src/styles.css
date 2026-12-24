@@ -52,6 +52,12 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  /* Its shader is compiled in the background; it fades in when it can draw. */
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.fluid-backdrop.lit { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fluid-backdrop { transition: none; }
 }
 
 .page-shell {

@@ -3,7 +3,7 @@ import modelUrl from '../../assets/models/rocket.glb?url';
 import { loadModel } from '../models/loadModel';
 import { createRocket } from '../models/rocket';
 import { buildStudioScene } from '../realism';
-import { sharedPmrem, Surface } from '../sharedRenderer';
+import { bakeReflections, Surface } from '../sharedRenderer';
 import { createFlame, createGlow, createSmoke } from './exhaust';
 import type { Flight, Pad } from './flight';
 import { createPilot } from './pilot';
@@ -67,8 +67,7 @@ export async function createLaunchStage(
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
   const { studio, dispose: disposeStudio } = buildStudioScene(new T.Color('#e9e2ff'), new T.Color('#9b7cf0'), true);
-  const env = sharedPmrem().fromScene(studio, 0.02, 0.1, 100, { size: quality.lite ? 64 : 128 });
-  disposeStudio();
+  const env = await bakeReflections(studio, quality.lite ? 64 : 128).finally(disposeStudio);
   scene.environment = env.texture;
   scene.environmentIntensity = 0.9;
   const key = new T.DirectionalLight('#f3ecff', 1.9);
