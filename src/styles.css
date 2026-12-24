@@ -3319,7 +3319,6 @@ body {
 /* Contain the scroll roller's decorative end caps on tablet. */
 .about-section { overflow-x: clip; }
 /* Hero lettering reveals in place so the layout stays stable during typing. */
-@font-face { font-family:'Hero Syne'; src:url('/fonts/syne.woff2') format('woff2'); font-weight:400 800; font-display:swap; }
 .section-hero .hero-title-kinetic { text-transform:none; margin-bottom:1.8rem; letter-spacing:-.045em; }
 .hero-title-kinetic .hero-title-prelude { display:block; font-family:var(--font-body); font-weight:500; font-size:clamp(3.2rem,6vw,6rem); line-height:.95; color:#f6f2ff; background:none; letter-spacing:-.065em; padding-bottom:.16em; }
 .hero-title-kinetic .hero-title-main { display:flex; width:max-content; max-width:100%; font-family:'Hero Syne',sans-serif; font-weight:800; font-size:clamp(2.7rem,5.35vw,5.5rem); line-height:1.12; letter-spacing:-.065em; background:none; overflow:hidden; padding:.08em .04em .12em 0; }
@@ -3450,11 +3449,6 @@ body {
  .hero-event-ribbon span {padding:.9rem .25rem;font-size:.55rem;}
 }
 
-@font-face {
- font-family:'Local Space Grotesk';
- src:url('/fonts/space-grotesk.woff2') format('woff2');
- font-weight:300 700; font-display:swap;
-}
 .section-hero {font-family:'Local Space Grotesk',sans-serif;}
 .section-hero .hero-title-top,
 .section-hero .hero-title-word {background:none;-webkit-text-fill-color:#f6efff;color:#f6efff;}
