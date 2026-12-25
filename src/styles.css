@@ -52,6 +52,12 @@ body {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  /* Its shader is compiled in the background; it fades in when it can draw. */
+  opacity: 0;
+  transition: opacity .6s ease;
+}
+.fluid-backdrop.lit { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fluid-backdrop { transition: none; }
 }
 
 .page-shell {
@@ -170,20 +176,6 @@ body {
   position: relative;
   z-index: 1;
   padding-top: 64px;
-}
-
-.light-stream-layer {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.light-stream-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
 }
 
 /* Sections */
@@ -1103,6 +1095,7 @@ body {
   border-radius: 20px;
 }
 
+
 /* Footer & Modal */
 .site-footer {
   position: relative;
@@ -1907,55 +1900,6 @@ body {
   isolation: isolate;
 }
 
-/* 3D Metallic Paper Scroll Roller Bar riding down the unrolling lower lip */
-.about-paper-roller {
-  position: absolute;
-  left: -2%;
-  width: 104%;
-  top: 3%;
-  height: 18px;
-  transform: translateY(-50%);
-  display: flex;
-  align-items: center;
-  pointer-events: none;
-  z-index: 20;
-}
-
-.paper-roller-shadow {
-  position: absolute;
-  left: 3%;
-  right: 3%;
-  bottom: 12px;
-  height: 22px;
-  background: linear-gradient(180deg, transparent, rgba(12, 6, 30, 0.65));
-  pointer-events: none;
-}
-
-.paper-roller-drum {
-  flex: 1;
-  height: 14px;
-  border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #e2d6ff 32%,
-    #8869d8 68%,
-    #2e1c5e 100%
-  );
-  box-shadow:
-    0 0 18px rgba(176, 224, 255, 0.72),
-    0 6px 16px rgba(8, 4, 22, 0.75);
-}
-
-.paper-roller-cap {
-  width: 16px;
-  height: 18px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #ffffff, #9677ea 62%, #3a2374);
-  border: 1px solid rgba(255, 255, 255, 0.84);
-  flex-shrink: 0;
-}
-
 .about-hex-frame-svg {
   position: absolute;
   inset: 0;
@@ -2452,28 +2396,6 @@ body {
   z-index: 3;
 }
 
-.rocket-tether-line {
-  stroke: rgba(206, 186, 255, 0.4);
-  stroke-width: 1.5;
-  stroke-dasharray: 4 4;
-  transition: stroke 220ms ease, stroke-width 220ms ease;
-}
-
-.rocket-tether-line.is-lit {
-  stroke: #b5ebff;
-  stroke-width: 2.2;
-  stroke-dasharray: none;
-}
-
-.tether-dot {
-  fill: #cdb8ff;
-  transition: fill 220ms ease, transform 220ms ease;
-}
-
-.tether-dot.is-lit {
-  fill: #ffffff;
-}
-
 .rocket-orbital-halo {
   position: absolute;
   left: 50%;
@@ -2519,52 +2441,6 @@ body {
   height: 90%;
   z-index: 2;
   overflow: visible;
-}
-
-.rocket-launch-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  overflow: visible;
-}
-
-.launchpad-circuit-traces {
-  stroke: #b5e6ff;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.85;
-}
-
-.rocket-vessel-float {
-  animation: rocketHoverFloat 3.6s ease-in-out infinite;
-  transform-origin: 230px 210px;
-}
-
-@keyframes rocketHoverFloat {
-  0%,
-  100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-9px);
-  }
-}
-
-.rocket-thruster-plume {
-  animation: plumePulse 1.35s ease-in-out infinite alternate;
-  transform-origin: 230px 314px;
-}
-
-@keyframes plumePulse {
-  0% {
-    opacity: 0.84;
-    transform: scaleY(0.96);
-  }
-  100% {
-    opacity: 1;
-    transform: scaleY(1.06);
-  }
 }
 
 /* Three Synchronized Orbiting Pillar Plates Anchored Around the Rocket Ring */
@@ -2702,8 +2578,6 @@ body {
 
 .about-section.is-paused .conduit-forward-pulse,
 .about-section.is-paused .rocket-orbit-sweep,
-.about-section.is-paused .rocket-vessel-float,
-.about-section.is-paused .rocket-thruster-plume,
 .about-section.is-paused .orbit-pillar-plate {
   animation-play-state: paused;
 }
@@ -2711,8 +2585,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .about-section .conduit-forward-pulse,
   .about-section .rocket-orbit-sweep,
-  .about-section .rocket-vessel-float,
-  .about-section .rocket-thruster-plume,
   .about-section .orbit-pillar-plate {
     animation: none !important;
   }
@@ -3453,7 +3325,6 @@ body {
 /* Contain the scroll roller's decorative end caps on tablet. */
 .about-section { overflow-x: clip; }
 /* Hero lettering reveals in place so the layout stays stable during typing. */
-@font-face { font-family:'Hero Syne'; src:url('/fonts/syne.woff2') format('woff2'); font-weight:400 800; font-display:swap; }
 .section-hero .hero-title-kinetic { text-transform:none; margin-bottom:1.8rem; letter-spacing:-.045em; }
 .hero-title-kinetic .hero-title-prelude { display:block; font-family:var(--font-body); font-weight:500; font-size:clamp(3.2rem,6vw,6rem); line-height:.95; color:#f6f2ff; background:none; letter-spacing:-.065em; padding-bottom:.16em; }
 .hero-title-kinetic .hero-title-main { display:flex; width:max-content; max-width:100%; font-family:'Hero Syne',sans-serif; font-weight:800; font-size:clamp(2.7rem,5.35vw,5.5rem); line-height:1.12; letter-spacing:-.065em; background:none; overflow:hidden; padding:.08em .04em .12em 0; }
@@ -3584,11 +3455,6 @@ body {
  .hero-event-ribbon span {padding:.9rem .25rem;font-size:.55rem;}
 }
 
-@font-face {
- font-family:'Local Space Grotesk';
- src:url('/fonts/space-grotesk.woff2') format('woff2');
- font-weight:300 700; font-display:swap;
-}
 .section-hero {font-family:'Local Space Grotesk',sans-serif;}
 .section-hero .hero-title-top,
 .section-hero .hero-title-word {background:none;-webkit-text-fill-color:#f6efff;color:#f6efff;}
@@ -3970,20 +3836,13 @@ body {
  }
 }
 
-/* The traveller reuses the launchpad vessel without another canvas or render loop. */
-.beam-rocket {position:fixed;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;visibility:hidden;transform-origin:0 0;will-change:transform;}
-.beam-rocket .journey-rocket-svg {position:absolute;left:-115px;top:-85px;width:230px;height:270px;overflow:visible;}
-.beam-rocket .rocket-vessel-float {animation:none;}
-.beam-rocket .rocket-thruster-plume {animation:none;opacity:.85;transform:scaleY(.65);transform-origin:230px 314px;}
-@media(prefers-reduced-motion:reduce) {.beam-rocket {display:none;}}
-
 /* One continuous lavender document, including its rolled lower edge. */
 .about-section .about-grid {grid-template-columns:minmax(0,1.5fr) minmax(310px,.8fr);gap:1.5rem;align-items:center;}
 .manifest-stage {position:relative;isolation:isolate;}
 .launch-manifest {position:relative;isolation:isolate;padding:2.6rem 3.1rem 4.7rem 3.8rem;color:#faf5ff;}
 .manifest-sheet {position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;}
 .manifest-binding {position:absolute;inset:0;pointer-events:none;}
-.manifest-binding>span {position:absolute;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 60% 65%,#21112d,#09050f 70%);box-shadow:inset 1px 1px 2px #030106,0 1px 0 #efd6ffb3,0 -1px 1px #1d0d2a;}
+.manifest-binding>span {position:absolute;width:9px;height:9px;transform:translate(-50%,-50%);}
 
 .manifest-masthead {display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;}
 .manifest-masthead>p {font-family:inherit;font-weight:600;font-size:clamp(1rem,1.5vw,1.3rem);letter-spacing:.08em;margin:0;}
@@ -4342,6 +4201,3 @@ body {
 }
 
 /* Keep the roller outside the clipped sheet so its moving edge stays visible. */
-.manifest-unroll-roller {left:1.4%;width:97%;top:96%;}
-.manifest-unroll-roller .paper-roller-drum {background:linear-gradient(180deg,#f7eaff 0%,#cbb1e5 25%,#87639e 52%,#442751 76%,#b798d4 100%);box-shadow:0 7px 14px #09030f66,inset 0 1px 0 #fff6;}
-.manifest-unroll-roller .paper-roller-cap {background:linear-gradient(180deg,#f3e4ff,#a88cbf 45%,#493154 80%,#b494ce);border-color:#e2c8f0aa;}

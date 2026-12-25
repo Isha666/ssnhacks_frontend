@@ -2,11 +2,15 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthProvider';
 import './auth/participant.css';
 const Website = lazy(() => {
+  const page = import('./App');
   if (!location.hash || location.hash === '#hero') {
-    void import('./scene/CanvasHost').catch(() => {});
-    void import('./scene/HeroProp').catch(() => {});
+    // Words and the first picture come before the 3D code.
+    void page.then(() => {
+      void import('./scene/CanvasHost').catch(() => {});
+      void import('./scene/HeroProp').catch(() => {});
+    }, () => {});
   }
-  return import('./App');
+  return page;
 });
 const Login = lazy(() => import('./auth/LoginPage'));
 export default function Root() {

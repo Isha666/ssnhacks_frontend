@@ -1,0 +1,48 @@
+# Signal beacon: a looped signal tube carried by a turntable cradle, with a stepped-lens lamp on the mast.
+_c = 3.0
+def lx(a) = 2.7*cos(a)/(1+sin(a)*sin(a))
+def ly(a) = 0-0.55*sin(a)
+def lz(a) = _c+2.7*sin(a)*cos(a)/(1+sin(a)*sin(a))
+def loop(r,n,o) = sweep(circ(r,n),[(2.7*cos(2*pi*i/160)/(1+sin(2*pi*i/160)*sin(2*pi*i/160)),0-0.55*sin(2*pi*i/160),_c+2.7*sin(2*pi*i/160)*cos(2*pi*i/160)/(1+sin(2*pi*i/160)*sin(2*pi*i/160))) for i in range(160)],closed=true) | move(0,o,0)
+def seg(a,h,r,n=6) = sweep(circ(r,24),[(lx(a-h+2*h*i/n),ly(a-h+2*h*i/n),lz(a-h+2*h*i/n)) for i in range(n+1)])
+
+base_foot = rubber(disc(1.30,0,0.05,0.015))
+base_plinth = dark(disc(1.42,0.05,0.25,0.05))
+base_light = glow(washer(1.27,0.252,0.05,0.022,0.008,2))
+base_dome = satin(revolve([(0,0.24),(1.18,0.24),(1.205,0.255),(1.21,0.28),(1.20,0.31),(1.16,0.33),(1.02,0.375),(0.84,0.42),(0.64,0.465),(0.50,0.52),(0.42,0.59),(0.38,0.68),(0.365,0.78),(0,0.78)],segs=128))
+base_screws = chrome(union([_screw | rot(0,0,60*i+11) | move(1.345*cos(i*pi/3+0.5),1.345*sin(i*pi/3+0.5),0.245) for i in range(6)]))
+column_ring = chrome(disc(0.42,0.76,0.86,0.03))
+
+# turntable: bearing, knurled hub, two swan-neck arms, two clamps
+hub = satin(revolve([(0,0.88),(0.36,0.88),(0.38,0.90),(0.38,0.95),(0.36,0.97),(0,0.97)],segs=96)) | group("turntable", pivot=(0,0,0.88))
+hub_knurl = dark(gear(60,module=0.0115,h=0.17,z0=0.96)) | group("turntable")
+hub_cap = chrome(revolve([(0,1.12),(0.35,1.12),(0.372,1.135),(0.375,1.16),(0.36,1.185),(0.31,1.20),(0.24,1.22),(0.17,1.26),(0.13,1.32),(0,1.32)],segs=96)) | group("turntable")
+_a = 0-0.6155
+def arm(s) = sweep(circ(0.085,20),bezier([(s*0.20,s*0.03,1.06),(s*0.95,s*0.06,0.98),(s*1.62,s*0.25,1.20),(s*lx(_a),s*ly(_a),lz(_a)-0.20)],segs=30),scale_end=0.72)
+arms = satin(union([arm(1), arm(-1)])) | group("turntable")
+arm_roots = chrome(union([sphere(0.125,segs=28) | move(s*0.34,s*0.035,1.05) for s in [-1,1]])) | group("turntable")
+clamps = chrome(union([seg(_a,0.055,0.262), seg(pi+_a,0.055,0.262)])) | group("turntable")
+clamp_pads = rubber(union([seg(_a,0.082,0.236), seg(pi+_a,0.082,0.236)])) | group("turntable")
+clamp_necks = dark(union([cyl(0.088,0.12,segs=6) | move(s*lx(_a),s*ly(_a),lz(_a)-0.285) for s in [-1,1]])) | group("turntable")
+
+tube_shell = chrome(loop(0.2,32,0)) | group("turntable")
+tube_gasket = rubber(loop(0.118,12,-0.108)) | group("turntable")
+tube_gasket_back = rubber(loop(0.118,12,0.108)) | group("turntable")
+signal_front = mat(loop(0.084,12,-0.158) | smooth(60),"signal",color=(1,1,1)) | group("turntable")
+signal_back = mat(loop(0.084,12,0.158) | smooth(60),"signal",color=(1,1,1)) | group("turntable")
+_js = [0, pi, 0.6155, pi+0.6155]
+couplings = satin(union([seg(a,0.075,0.252,8) for a in _js])) | group("turntable")
+coupling_rings = dark(union([seg(a-0.052,0.012,0.268,2) for a in _js] + [seg(a+0.052,0.012,0.268,2) for a in _js])) | group("turntable")
+
+# mast runs up between the two strands where they cross
+mast = satin(revolve([(0,1.30),(0.085,1.30),(0.078,2.2),(0.068,4.22),(0,4.22)],segs=40))
+mast_collars = chrome(union([disc(0.125,z,z+0.07,0.02,segs=48) for z in [1.30,2.02,3.94]]))
+lamp_cup = chrome(revolve([(0,4.14),(0.075,4.14),(0.10,4.18),(0.17,4.235),(0.29,4.27),(0.355,4.29),(0.37,4.31),(0.37,4.345),(0.355,4.36),(0,4.36)],segs=96))
+lamp_seat = dark(gear(40,module=0.0148,h=0.05,z0=4.36))
+# stepped lens: stacked prism rings
+lamp_lens = revolve([(0.20,4.41)] + [(0.262+0.030*(i%2)+0.05*sin(pi*(i+0.5)/18), 4.41+0.03*i) for i in range(18)] + [(0.20,4.92),(0.20,4.41)],segs=96) | smooth(20) | mat("lens",color=(0.8,0.86,1),roughness=0.05,alpha=0.3)
+lamp_cap = chrome(revolve([(0,4.92),(0.36,4.92),(0.372,4.935),(0.372,4.965),(0.35,4.985),(0.27,5.02),(0.20,5.07),(0.13,5.10),(0.10,5.13),(0,5.13)],segs=96))
+lamp_finial = satin(revolve([(0,5.11),(0.05,5.11),(0.05,5.15),(0.075,5.18),(0.08,5.21),(0.06,5.25),(0.02,5.28),(0,5.285)],segs=40))
+lamp_guard = satin(union([cyl(0.014,0.60,segs=12) | move(0.352*cos(i*pi/3),0.352*sin(i*pi/3),4.64) for i in range(6)]))
+lamp_bulb = sphere(0.085,segs=24) | scale(1,1,1.7) | move(0,0,4.67) | smooth(60) | mat("bulb",color=(1,1,1))
+lamp_shutter = dark(extrude2d([(0.15*cos(i*pi/16),0.15*sin(i*pi/16)) for i in range(17)] + [(0.135*cos((16-i)*pi/16),0.135*sin((16-i)*pi/16)) for i in range(17)],4.47,4.87)) | group("lamp_rotor", pivot=(0,0,4.67))

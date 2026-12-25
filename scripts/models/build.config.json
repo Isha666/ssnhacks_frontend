@@ -1,0 +1,446 @@
+{
+ "oracle": {
+  "maxEdge": 0.34,
+  "moving": [
+   "gimbal_outer"
+  ]
+ },
+ "signal": {
+  "maxEdge": 0.46,
+  "moving": [
+   "turntable",
+   "lamp_rotor"
+  ],
+  "curveUV": [
+   {
+    "node": "signal_front",
+    "w": 2.7,
+    "d": 0.55,
+    "y": 3.0
+   },
+   {
+    "node": "signal_back",
+    "w": 2.7,
+    "d": 0.55,
+    "y": 3.0
+   }
+  ]
+ },
+ "printer": {
+  "maxEdge": 0.3,
+  "moving": [
+   "lid",
+   "gear_a",
+   "gear_b",
+   "gear_c",
+   "gear_d"
+  ],
+  "noSplit": [
+   "platen_rubber",
+   "trim",
+   "tank_knurl",
+   "tank_cap_knurl",
+   "feed_pipe",
+   "tear_bar",
+   "paper_roll_sheet",
+   "roll_flanges",
+   "feet",
+   "feet_collars",
+   "hinge",
+   "tank_ring",
+   "gear_a_wheel",
+   "gear_b_wheel",
+   "gear_c_wheel",
+   "gear_d_wheel",
+   "knob_cap",
+   "button_seat",
+   "plinth",
+   "deck_panel",
+   "tank_collar"
+  ],
+  "noAO": [
+   "gear_a_wheel",
+   "gear_b_wheel",
+   "gear_c_wheel",
+   "gear_d_wheel"
+  ],
+  "edge": {
+   "body": 0.3,
+   "lid_frame": 0.2
+  }
+ },
+ "prize": {
+  "include": "prize_glyphs",
+  "maxEdge": 0.5,
+  "moving": [
+   "lid_right",
+   "lid_left",
+   "laurel",
+   "coin",
+   "numeral_0",
+   "numeral_1",
+   "numeral_2",
+   "numeral_3",
+   "numeral_4",
+   "numeral_5",
+   "numeral_6"
+  ],
+  "noAO": [
+   "coin_disc",
+   "coin_mark",
+   "numeral_0_body",
+   "numeral_0_wire",
+   "numeral_0_eye",
+   "numeral_1_body",
+   "numeral_1_wire",
+   "numeral_1_eye",
+   "numeral_2_body",
+   "numeral_2_wire",
+   "numeral_2_eye",
+   "numeral_3_body",
+   "numeral_3_wire",
+   "numeral_3_eye",
+   "numeral_4_body",
+   "numeral_4_wire",
+   "numeral_4_eye",
+   "numeral_5_body",
+   "numeral_5_wire",
+   "numeral_5_eye",
+   "numeral_6_body",
+   "numeral_6_wire",
+   "numeral_6_eye"
+  ],
+  "noSplit": [
+   "post_shafts",
+   "drum_fins",
+   "coin_disc",
+   "coin_mark",
+   "laurel_leaves",
+   "laurel_stems",
+   "numeral_0_body",
+   "numeral_0_wire",
+   "numeral_1_body",
+   "numeral_1_wire",
+   "numeral_2_body",
+   "numeral_2_wire",
+   "numeral_3_body",
+   "numeral_3_wire",
+   "numeral_4_body",
+   "numeral_4_wire",
+   "numeral_5_body",
+   "numeral_5_wire",
+   "numeral_6_body",
+   "numeral_6_wire",
+   "drum_ring",
+   "ped_well_ring",
+   "ped_band",
+   "ped_light",
+   "beam_bolts",
+   "laurel_berries",
+   "post_collars",
+   "post_capitals"
+  ],
+  "edge": {
+   "beam": 1.1,
+   "ped_base": 0.7
+  },
+  "hoist": [
+   "numeral_0",
+   "numeral_1",
+   "numeral_2",
+   "numeral_3",
+   "numeral_4",
+   "numeral_5",
+   "numeral_6"
+  ]
+ },
+ "rocket": {
+  "maxEdge": 0.34,
+  "moving": [
+   "vehicle",
+   "engine",
+   "clamp_0",
+   "clamp_1",
+   "clamp_2",
+   "clamp_3",
+   "mast_left",
+   "mast_right"
+  ],
+  "aoRadius": 0.5,
+  "noSplit": [
+   "rivets",
+   "stringers",
+   "fin_edges",
+   "mast_left_frame",
+   "mast_right_frame",
+   "mast_left_arms",
+   "mast_right_arms",
+   "clamp_0_arm",
+   "clamp_1_arm",
+   "clamp_2_arm",
+   "clamp_3_arm",
+   "hazard",
+   "pad_plates",
+   "belt",
+   "belt_low",
+   "bell_bands",
+   "motors",
+   "ports",
+   "nose_tip"
+  ],
+  "noAO": [
+   "stringers",
+   "rivets",
+   "badge_code",
+   "badge",
+   "badge_rim",
+   "ports",
+   "belt",
+   "belt_low",
+   "mid_ring",
+   "nose_ring",
+   "bell_bands",
+   "fin_edges"
+  ],
+  "edge": {
+   "body": 0.16,
+   "body_lower": 0.16,
+   "nose": 0.2,
+   "fins": 0.16
+  },
+  "noOcclude": [
+   "rivets",
+   "badge",
+   "badge_rim",
+   "badge_code",
+   "ports",
+   "stringers",
+   "belt",
+   "belt_low"
+  ]
+ },
+ "timeline": {
+  "maxEdge": 0.5,
+  "aoRadius": 0.6,
+  "moving": [
+   "drum_0",
+   "drum_1",
+   "drum_2",
+   "pinion_0",
+   "pinion_1",
+   "pinion_2"
+  ],
+  "noSplit": [
+   "axle",
+   "base_panel",
+   "base_panel_rim",
+   "base_plate",
+   "base_screws",
+   "base_trim",
+   "cage_corners",
+   "cage_feet",
+   "cage_inner",
+   "cage_outer",
+   "cage_struts",
+   "cheek_rings",
+   "clock_bezel",
+   "clock_case",
+   "clock_coin",
+   "crown",
+   "drum_0_end",
+   "drum_0_gear",
+   "drum_0_rim",
+   "drum_1_end",
+   "drum_1_gear",
+   "drum_1_rim",
+   "drum_2_end",
+   "drum_2_gear",
+   "drum_2_rim",
+   "frame",
+   "frame_arms",
+   "hub_pin",
+   "index_shaft",
+   "knob_cap",
+   "knob_wheel",
+   "markers",
+   "pinion_0_wheel",
+   "pinion_1_wheel",
+   "pinion_2_wheel",
+   "sleds",
+   "cage_bolts"
+  ],
+  "noAO": [
+   "pinion_0_wheel",
+   "pinion_1_wheel",
+   "pinion_2_wheel",
+   "cage_outer",
+   "cage_inner",
+   "cage_struts",
+   "cage_corners"
+  ],
+  "edge": {
+   "base_shell": 1.7,
+   "base_well": 1.5,
+   "clock_case": 0.6,
+   "clock_neck": 0.5,
+   "cheeks": 0.6,
+   "bridge": 0.5
+  },
+  "join": true,
+  "bits": [
+   14,
+   10
+  ]
+ },
+ "hero": {
+  "extras": "extras/hero",
+  "join": true,
+  "maxEdge": 0.5,
+  "edge": {
+   "terrace": 0.3,
+   "crown": 0.4
+  },
+  "noSplit": [
+   "crown_ring",
+   "knurls",
+   "loop",
+   "roofs",
+   "stem",
+   "stem_top",
+   "strands",
+   "towers",
+   "trees"
+  ],
+  "noAO": [
+   "knurls"
+  ],
+  "aoRadius": 0.55,
+  "bits": [
+   12,
+   10
+  ]
+ },
+ "tracks": {
+  "maxEdge": 0.5,
+  "aoRadius": 0.5,
+  "moving": [
+   "carousel"
+  ],
+  "noSplit": [
+   "stand_foot",
+   "stand_seam",
+   "stand_neck",
+   "stand_bolts",
+   "table_trim",
+   "table_teeth",
+   "feet_ring",
+   "plates",
+   "plate_rims",
+   "mast",
+   "mast_head",
+   "arms",
+   "bells",
+   "caps",
+   "seals",
+   "ai_foot",
+   "ai_board",
+   "ai_pins",
+   "ai_lid",
+   "ai_die",
+   "ai_cores",
+   "ai_post",
+   "dev_case",
+   "dev_bezel",
+   "dev_glass",
+   "dev_text",
+   "dev_keys",
+   "chain_blocks",
+   "chain_links",
+   "chain_cores",
+   "chain_pin",
+   "wind_mast",
+   "wind_nacelle",
+   "wind_rotor",
+   "sun_frame",
+   "sun_cells",
+   "sun_post",
+   "sun_store",
+   "sun_cell_case",
+   "sun_cell_cap",
+   "xr_shell",
+   "xr_face",
+   "xr_eyes",
+   "xr_pad",
+   "xr_strap",
+   "xr_clips",
+   "xr_post",
+   "xr_foot",
+   "xr_pad_body",
+   "xr_sticks",
+   "xr_keys",
+   "xr_prop",
+   "dev_vents",
+   "ai_chips"
+  ],
+  "edge": {
+   "stand_base": 0.8,
+   "table": 0.55,
+   "feet_deck": 0.5
+  },
+  "noAO": [
+   "wind_mast",
+   "wind_nacelle",
+   "wind_rotor",
+   "ai_foot",
+   "ai_post",
+   "xr_foot",
+   "sun_post",
+   "chain_links"
+  ],
+  "join": true,
+  "bits": [
+   14,
+   10
+  ]
+ },
+ "uplink": {
+  "extras": "extras/uplink",
+  "join": true,
+  "maxEdge": 0.6,
+  "moving": [
+   "ring_a",
+   "ring_b",
+   "ring_c",
+   "core",
+   "liquid"
+  ],
+  "noSplit": [
+   "bolts",
+   "conduits",
+   "conduit_clips",
+   "blocks",
+   "posts",
+   "base_screws",
+   "fins",
+   "horn",
+   "ring_a_band",
+   "ring_b_band",
+   "ring_c_band",
+   "pilot_bezels",
+   "gaskets",
+   "arm_roots",
+   "emitter_cage",
+   "horn_ring"
+  ],
+  "noAO": [
+   "ring_a_band",
+   "ring_b_band",
+   "ring_c_band"
+  ],
+  "aoRadius": 0.6,
+  "bits": [
+   13,
+   10
+  ]
+ }
+}

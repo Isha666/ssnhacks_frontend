@@ -1,0 +1,72 @@
+# Registration printer: enamelled body, geared paper drive behind a front window, ink reservoir on top.
+# Paper leaves the slot at x=-0.5, y=-0.62, z=1.53 (the site draws the paper itself so its text stays sharp).
+def slab(w,d,z0,z1,r,cy=0) = extrude2d(rro(0,cy,w,d,r,8),z0,z1)
+def bar(r,l,n=40) = disc(r,0-l/2,l/2,0.02,segs=n) | rot(0,90,0)
+
+feet = rubber(union([disc(0.20,0,0.07,0.02,segs=28) | move(1.35*(1-2*(i%2)),0.85*(1-2*(i//2)),0) for i in range(4)]))
+feet_collars = chrome(union([disc(0.165,0.06,0.17,0.02,segs=28) | move(1.35*(1-2*(i%2)),0.85*(1-2*(i//2)),0) for i in range(4)]))
+plinth = dark(slab(3.36,2.36,0.15,0.27,0.40))
+trim = chrome(loft([(0.255,rro(0,0,3.50,2.50,0.44,8)),(0.265,rro(0,0,3.53,2.53,0.455,8)),(0.305,rro(0,0,3.53,2.53,0.455,8)),(0.315,rro(0,0,3.50,2.50,0.44,8))]))
+
+# body: soft-edged housing, sloped control deck, paper bay, front gear window
+_shell = loft([(0.30,rro(0,0,3.46,2.46,0.43,8)),(1.30,rro(0,0,3.46,2.46,0.43,8)),(1.39,rro(0,0,3.44,2.44,0.42,8)),(1.46,rro(0,0,3.38,2.38,0.39,8)),(1.51,rro(0,0,3.29,2.29,0.345,8)),(1.53,rro(0,0,3.18,2.18,0.29,8))])
+_deck = box(4,1.2,0.6) | move(0,-0.6,0.3) | rot(47,0,0) | move(0,-0.80,1.53)
+_bay = box(1.94,1.62,1.1) | move(-0.5,0.13,1.10)
+_win = extrude2d(rro(-0.5,0.62,1.86,0.56,0.10,6),0,0.42) | rot(90,0,0) | move(0,-0.86,0)
+body = _shell | cut(_deck) | cut(_bay) | cut(_win) | smooth(32) | mat("body",color=(0.06,0.30,0.24),metallic=0.35,roughness=0.4)
+bay_liner = dark(box(1.98,1.66,0.05) | move(-0.5,0.13,0.565))
+
+# window: bezel, back plate, four meshing gears (module 0.025) that face the viewer
+window_bezel = chrome(loft([(0,rro(-0.5,0.62,1.98,0.68,0.15,6)),(0.03,rro(-0.5,0.62,1.98,0.68,0.15,6)),(0.048,rro(-0.5,0.62,1.965,0.665,0.142,6)),(0.056,rro(-0.5,0.62,1.93,0.63,0.125,6))]) | cut(extrude2d(rro(-0.5,0.62,1.82,0.52,0.09,6),-0.1,0.2)) | rot(90,0,0) | move(0,-1.215,0))
+window_glass = extrude2d(rro(-0.5,0.62,1.84,0.54,0.095,6),0,0.02) | rot(90,0,0) | move(0,-1.225,0) | mat("glass",color=(0.9,1,0.96),roughness=0.04,alpha=0.12)
+window_plate = satin(box(1.96,0.03,0.66) | move(-0.5,-0.875,0.62))
+window_lamp = glow(box(1.7,0.03,0.018) | move(-0.5,-0.93,0.872))
+def cog(z,x,turn) = gear(z,module=0.025,h=0.09,bore=0.035) | cut(cyl(0.0024*z-0.004,0.3), at=ringat(5,0.0068*z,0)) | rot(0,0,turn) | rot(90,0,0) | move(x,-1.02,0.62)
+def hubcap(x) = disc(0.055,-0.075,0.075,0.012,segs=28) | rot(90,0,0) | move(x,-1.02,0.62)
+
+gear_a_wheel = brass(cog(20,-1.1375,0) | add(hubcap(-1.1375))) | group("gear_a", pivot=(-1.1375,-1.02,0.62))
+gear_b_wheel = brass(cog(14,-0.7125,180/14) | add(hubcap(-0.7125))) | group("gear_b", pivot=(-0.7125,-1.02,0.62))
+gear_c_wheel = brass(cog(20,-0.2875,0) | add(hubcap(-0.2875))) | group("gear_c", pivot=(-0.2875,-1.02,0.62))
+gear_d_wheel = brass(cog(14,0.1375,180/14) | add(hubcap(0.1375))) | group("gear_d", pivot=(0.1375,-1.02,0.62))
+
+# control deck, drawn flat then laid on the 47 degree slope
+def onDeck(m) = m | rot(47,0,0) | move(0,-0.80,1.53)
+deck_panel = onDeck(dark(loft([(-0.02,rro(0.02,-0.31,2.86,0.42,0.11,8)),(0.012,rro(0.02,-0.31,2.86,0.42,0.11,8)),(0.022,rro(0.02,-0.31,2.84,0.40,0.10,8))])))
+deck_led = onDeck(extrude2d(rro(-0.80,-0.31,0.86,0.045,0.022,6),0.01,0.034)) | mat("led",color=(1,1,1))
+deck_dots = onDeck(satin(union([disc(0.045,0.01,0.05,0.012,segs=28) | move(x,-0.31,0) for x in [-0.16,0.0,0.16]])))
+button_seat = onDeck(chrome(washer(0.142,0.03,0.05,0.05,0.014) | move(1.12,-0.31,0)))
+button_cap = onDeck(disc(0.112,0.015,0.075,0.02,segs=64) | move(1.12,-0.31,0) | smooth(50)) | mat("led",color=(1,1,1)) | group("button", pivot=(1.12,-1.0114,1.3033))
+knob_cap = onDeck(chrome(gear(36,module=0.0072,h=0.09,z0=0.02) | add(disc(0.118,0.08,0.13,0.02,segs=64)) | add(box(0.016,0.075,0.02) | move(0,0.06,0.134)) | move(0.62,-0.31,0))) | group("knob", pivot=(0.62,-1.0114,1.3033))
+
+# paper path: ribbed platen, serrated tear bar, supply roll under a hinged lid with a smoked window
+platen_rubber = rubber(gear(30,module=0.0082,h=1.78) | rot(0,90,0) | move(-0.5,-0.36,1.40)) | group("platen", pivot=(-0.5,-0.36,1.40))
+platen_hubs = chrome(union([bar(0.09,0.05,32) | move(x,-0.36,1.40) for x in [-1.42,0.42]])) | group("platen")
+tear_bar = satin(extrude2d([(-1.42,-0.10),(0.42,-0.10)] + [(0.42-1.84*i/92,0.0+0.028*(i%2)) for i in range(93)],0,0.028) | rot(90,0,0) | move(0,-0.60,1.575))
+slot_light = box(1.78,0.022,0.022) | move(-0.5,-0.735,1.533) | mat("amber",color=(1,0.7,0.35))
+paper_roll_sheet = disc(0.40,-0.84,0.84,0.015,segs=96) | rot(0,90,0) | move(-0.5,0.36,1.02) | smooth(50) | mat("roll",color=(0.95,0.93,0.88),roughness=0.8) | group("paper_roll", pivot=(-0.5,0.36,1.02))
+roll_flanges = dark(union([bar(0.20,0.05,48) | cut(cyl(0.035,0.4,axis="x"), at=[(0,0.12*cos(k*pi*2/5),0.12*sin(k*pi*2/5)) for k in range(5)]) | move(q,0.36,1.02) for q in [-1.375,0.375]])) | group("paper_roll")
+def lidring(z,g) = (z,rro(-0.5,0.265,1.90-g,1.33-g,0.17-g/2,8))
+lid_frame = loft([lidring(1.545,0),lidring(1.615,0),lidring(1.632,0.014),lidring(1.645,0.05)]) | cut(extrude2d(rro(-0.5,0.27,1.46,0.86,0.11,8),1.4,1.8)) | smooth(40) | mat("body",color=(0.06,0.30,0.24),metallic=0.35,roughness=0.4) | group("lid", pivot=(-0.5,0.94,1.56))
+lid_trim = chrome(extrude2d(rro(-0.5,0.27,1.50,0.90,0.13,8),1.635,1.652,holes=[rro(-0.5,0.27,1.42,0.82,0.09,8)])) | group("lid")
+lid_window = extrude2d(rro(-0.5,0.27,1.45,0.85,0.105,8),1.60,1.625) | mat("smoked",color=(0.2,0.3,0.28),alpha=0.35) | group("lid")
+lid_pull = chrome(bar(0.028,0.42,24) | move(-0.5,-0.405,1.60)) | group("lid")
+hinge = satin(union([bar(0.042,0.26,24) | move(x,0.955,1.56) for x in [-1.15,0.15]]))
+
+# ink reservoir
+_tx = 1.08
+_ty = 0.12
+tank_collar = chrome(disc(0.56,1.51,1.60,0.03) | move(_tx,_ty,0))
+tank_knurl = dark(gear(72,module=0.0144,h=0.08,z0=1.60) | move(_tx,_ty,0))
+tank_ring = brass(disc(0.535,1.68,1.735,0.02) | move(_tx,_ty,0))
+tank_glass = revolve([(0.44,1.73),(0.475,1.73),(0.48,1.75),(0.48,2.50),(0.472,2.58),(0.445,2.66),(0.40,2.72),(0.34,2.765),(0.285,2.80),(0.265,2.85),(0.265,2.92),(0.235,2.92),(0.235,2.84),(0.26,2.775),(0.32,2.735),(0.375,2.69),(0.415,2.635),(0.438,2.57),(0.445,2.50),(0.445,1.75),(0.44,1.73)],segs=96) | move(_tx,_ty,0) | smooth(60) | mat("glass",color=(0.9,1,0.96),roughness=0.04,alpha=0.12)
+ink_fill = disc(0.438,1.74,2.54,0.012,segs=72) | move(_tx,_ty,0) | smooth(50) | mat("ink",color=(0.1,0.8,0.55)) | group("ink", pivot=(_tx,_ty,1.74))
+tank_gauge = satin(cyl(0.007,0.80,segs=10) | move(_tx-0.18,_ty-0.18,2.14))
+gauge_float = brass(disc(0.05,-0.025,0.025,0.01,segs=32) | move(_tx-0.18,_ty-0.18,1.80)) | group("float", pivot=(_tx-0.18,_ty-0.18,1.80))
+tank_cap = chrome(revolve([(0,2.88),(0.29,2.88),(0.305,2.892),(0.305,2.93),(0.30,2.94),(0.30,3.02),(0.285,3.04),(0.20,3.055),(0.10,3.06),(0.10,3.08),(0,3.08)],segs=96) | move(_tx,_ty,0))
+tank_cap_knurl = dark(gear(60,module=0.0102,h=0.06,z0=2.95) | move(_tx,_ty,0))
+_bend = bezier([(_tx,_ty,3.06),(_tx,_ty,3.30),(0.62,-0.34,3.34),(0.57,-0.42,2.92)],segs=28)
+feed_pipe = copper(sweep(circ(0.036,16),_bend) | add(cyl(0.036,1.42,segs=16) | move(0.57,-0.42,2.22)))
+pipe_nuts = brass(union([cyl(0.072,0.09,segs=6) | move(0.57,-0.42,1.575), cyl(0.068,0.08,segs=6) | move(_tx,_ty,3.10), disc(0.052,2.86,2.92,0.012,segs=32) | move(0.57,-0.42,0)]))
+
+nameplate = satin(loft([(0,rro(1.08,0.66,0.86,0.25,0.05,5)),(0.014,rro(1.08,0.66,0.86,0.25,0.05,5)),(0.022,rro(1.08,0.66,0.84,0.23,0.04,5))]) | rot(90,0,0) | move(0,-1.225,0))
+nameplate_field = dark(extrude2d(rro(1.08,0.66,0.79,0.18,0.025,5),0,0.026) | rot(90,0,0) | move(0,-1.225,0))

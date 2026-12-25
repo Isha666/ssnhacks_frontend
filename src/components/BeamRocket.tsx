@@ -1,104 +1,127 @@
 import { useEffect, useRef } from 'react';
-import { subscribeBeam } from '../scene/beamJourney';
+import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
+import '../scene/launch/launch.css';
+import { measureDock, measureObstacles, measurePad } from '../scene/launch/measure';
+import { planFlight } from '../scene/launch/plan';
+import type { Flight } from '../scene/launch/flight';
+import { finish, workFor } from '../scene/launch/route';
+import type { LaunchStage } from '../scene/launch/stage';
 
-/** The existing SVG vessel travels from About through the final Contact section. */
+/**
+ * The rocket's trip: off the launch pad in About, down the page above the cards, and
+ * on to the dock on the moon; scrolling back flies it home. Driven by the backdrop's
+ * own loop. Until it is ready, if it cannot start, and with reduced motion, the
+ * still pictures stay on both pads.
+ */
 export function BeamRocket() {
-  const ref = useRef<HTMLDivElement>(null);
+  const groundRef = useRef<HTMLCanvasElement>(null);
+  const skyRef = useRef<HTMLCanvasElement>(null);
+
   useEffect(() => {
-    const host = ref.current;
-    const source = document.querySelector<SVGSVGElement>('#about .rocket-launch-svg');
-    const vessel = source?.querySelector<SVGGElement>('.rocket-vessel-launch');
+    const ground = groundRef.current;
+    const sky = skyRef.current;
     const about = document.getElementById('about');
-    const contact = document.getElementById('contact');
-    if (!host || !source || !vessel || !about || !contact) return;
-    const clone = source.cloneNode(true) as SVGSVGElement;
-    for (const child of [...clone.children]) {
-      if (child.tagName.toLowerCase() !== 'defs' && !child.classList.contains('rocket-vessel-launch')) child.remove();
-    }
-    // GSAP stores SVG matrices/origins on the launchpad plume. Do not inherit
-    // those transforms into the travelling vessel: its flame belongs at the tail.
-    for (const group of clone.querySelectorAll('.rocket-vessel-launch, .rocket-vessel-float, .rocket-thruster-plume')) {
-      group.removeAttribute('transform');
-      group.removeAttribute('data-svg-origin');
-      group.removeAttribute('style');
-    }
-    clone.removeAttribute('aria-label');
-    clone.setAttribute('aria-hidden', 'true');
-    clone.classList.add('journey-rocket-svg');
-    // Isolate paint-server IDs from the original launchpad SVG.
-    for (const item of clone.querySelectorAll('[id]')) {
-      const id = item.id;
-      for (const node of clone.querySelectorAll('*')) {
-        for (const attr of [...node.attributes]) {
-          if (attr.value.includes(`url(#${id})`)) node.setAttribute(attr.name, attr.value.replaceAll(`url(#${id})`, `url(#journey-${id})`));
-        }
-      }
-      item.id = `journey-${id}`;
-    }
-    host.append(clone);
-    let originX = 0, originY = 0, initialScale = 1, launchAt = 0, stopAt = 0;
-    const measure = () => {
-      const matrix = source.getScreenCTM();
-      if (!matrix) return;
-      const point = new DOMPoint(230, 170).matrixTransform(matrix);
-      originX = point.x;
-      originY = point.y + window.scrollY;
-      initialScale = Math.hypot(matrix.a, matrix.b) * 2;
-      const aboutRect = about.getBoundingClientRect();
-      launchAt = Math.max(originY - window.innerHeight * .46,
-        aboutRect.top + window.scrollY);
-      const end = contact.getBoundingClientRect();
-      stopAt = end.bottom + window.scrollY;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!ground || !sky || !about || motion.matches) return;
+    const root = document.documentElement;
+    let live = true;
+    let away = false;
+    let stage: LaunchStage | null = null;
+    let route: BeamFrame['route'] | null = null;
+    let planning: Generator<void, Flight> | null = null;
+    let planned = false;
+    let unsubscribe = () => {};
+
+    const plan = (frame: BeamFrame) => {
+      const pad = measurePad();
+      const dock = measureDock();
+      if (!pad || !dock || !stage) return;
+      planning = planFlight(
+        {
+          viewWidth: document.documentElement.clientWidth,
+          viewHeight: window.innerHeight,
+          nav: document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64,
+          aboutTop: about.getBoundingClientRect().top + window.scrollY,
+          end: document.documentElement.scrollHeight - window.innerHeight,
+          pad,
+          dock,
+          obstacles: measureObstacles(),
+        },
+        frame.route,
+      );
+      route = frame.route;
     };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(about);
-    observer.observe(contact);
-    observer.observe(document.body);
-    window.addEventListener('resize', measure);
-    let departed = false;
-    let previousScroll = window.scrollY;
-    let direction = 1;
-    let heading = 0;
-    let previousTime = performance.now();
-    const unsubscribe = subscribeBeam(frame => {
-      const now = performance.now();
-      const elapsed = Math.min(100, Math.max(0, now - previousTime));
-      previousTime = now;
-      const delta = frame.scrollY - previousScroll;
-      if (Math.abs(delta) > .75) {
-        direction = delta > 0 ? 1 : -1;
-        previousScroll = frame.scrollY;
-      }
-      if (!departed && frame.scrollY >= launchAt && frame.scrollY < stopAt) {
-        // Capture the finished entrance pose once, before replacing the launchpad vessel.
-        measure();
-        departed = true;
-      }
-      if (frame.scrollY < launchAt - 80) departed = false;
-      const progress = Math.max(0, Math.min(1, (frame.scrollY - launchAt) / (window.innerHeight * .42)));
-      const active = !frame.reducedMotion && progress > 0 && frame.scrollY < stopAt;
-      host.style.visibility = active ? 'visible' : 'hidden';
-      vessel.style.visibility = active || (!frame.reducedMotion && frame.scrollY >= stopAt) ? 'hidden' : '';
-      if (!active) { heading = 0; return; }
-      const ease = progress * progress * (3 - 2 * progress);
-      const x = originX + (frame.x - originX) * ease;
-      const y = originY - frame.scrollY + (frame.y - (originY - frame.scrollY)) * ease
-        - Math.sin(progress * Math.PI) * 100;
-      const size = initialScale + ((window.innerWidth <= 600 ? .40 : .52) - initialScale) * ease;
-      host.style.opacity = String(Math.min(1, Math.max(0, (stopAt - frame.scrollY) / 100)));
-      const targetHeading = (frame.angle + (direction < 0 ? 180 : 0)) * ease;
-      const turn = Math.atan2(Math.sin((targetHeading - heading) * Math.PI / 180),
-        Math.cos((targetHeading - heading) * Math.PI / 180)) * 180 / Math.PI;
-      heading += turn * (1 - Math.exp(-elapsed / 65));
-      host.style.transform = `translate3d(${x}px,${y}px,0) rotate(${heading}deg) scale(${size})`;
-      host.dataset.direction = direction > 0 ? 'forward' : 'reverse';
-      host.dataset.phase = progress < 1 ? 'launch' : 'following';
-    });
+    /**
+     * The first plan is made a few milliseconds per frame, while the still pictures stand on
+     * the pads, so the first scroll does not stop. A new page layout is planned at once.
+     */
+    const work = () => {
+      if (!planning || !stage) return;
+      const flight = planned ? finish(planning) : workFor(planning, 4);
+      if (!flight) return;
+      stage.setFlight(flight);
+      planning = null;
+      planned = true;
+    };
+
+    const start = async () => {
+      const { createLaunchStage, pickQuality } = await import('../scene/launch/stage');
+      const made = await createLaunchStage(ground, sky, pickQuality());
+      if (!live) return made.dispose();
+      stage = made;
+      unsubscribe = subscribeBeam((frame) => {
+        if (route !== frame.route) plan(frame);
+        work();
+        const drawn = stage?.frame(frame.now, frame.scrollY);
+        // Fade the still out over the first drawn frame, which shows the same pose.
+        if (drawn && !root.classList.contains('launch-live')) root.classList.add('launch-live');
+        const gone = stage?.away() ?? false;
+        if (gone !== away) {
+          away = gone;
+          // The cables plugged into the hull let go (About section).
+          root.classList.toggle('launch-away', away);
+        }
+      });
+    };
+    const begin = () => {
+      start().catch((error: unknown) => console.error('The 3D launch could not start', error));
+    };
+    // On a computer, get it ready while the first screen is idle, so nothing is built during the
+    // first scroll. A phone fetches nothing for a visitor who never leaves the first screen.
+    let idle = 0;
+    let begun = false;
+    const once = () => {
+      if (begun) return;
+      begun = true;
+      begin();
+    };
+    const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const computer = window.matchMedia('(pointer: fine)').matches && !saving;
+    const later = () => {
+      idle = window.setTimeout(once, 1500);
+    };
+    if (window.scrollY > 0) once();
+    else {
+      window.addEventListener('scroll', once, { passive: true, once: true });
+      if (computer && document.readyState === 'complete') later();
+      else if (computer) window.addEventListener('load', later, { once: true });
+    }
+
     return () => {
-      unsubscribe(); observer.disconnect(); window.removeEventListener('resize', measure);
-      vessel.style.visibility = ''; clone.remove();
+      live = false;
+      window.removeEventListener('scroll', once);
+      window.removeEventListener('load', later);
+      window.clearTimeout(idle);
+      unsubscribe();
+      stage?.dispose();
+      root.classList.remove('launch-live', 'launch-away');
     };
   }, []);
-  return <div ref={ref} className="beam-rocket" aria-hidden="true" />;
+
+  return (
+    <>
+      <canvas ref={groundRef} className="launch-canvas launch-ground" aria-hidden="true" />
+      <canvas ref={skyRef} className="launch-canvas launch-sky" aria-hidden="true" />
+    </>
+  );
 }

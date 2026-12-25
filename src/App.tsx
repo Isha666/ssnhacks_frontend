@@ -4,7 +4,7 @@ import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
 import { BeamRocket } from './components/BeamRocket';
-import { LightStream } from './components/LightStream';
+import { MoonDock } from './components/MoonDock';
 import { AboutSection } from './components/AboutSection';
 import { PrizesSection } from './components/PrizesSection';
 import {
@@ -15,10 +15,27 @@ import {
   SUBMISSION_STEPS,
   TRACKS,
 } from './content/event';
+import './components/materials.css';
+import './components/cards/brochure.css';
+import './components/cards/prizes.css';
+import './components/cards/tracks.css';
+import './components/cards/timeline.css';
+import './components/cards/register.css';
+import './components/cards/submit.css';
+import './components/cards/faq.css';
+import './components/cards/contact.css';
 import { ViewportProp } from './scene/ViewportProp';
 import { computeTimelineStep } from './motion/timelineScroll';
 
 const HeroProp = lazy(() => import('./scene/HeroProp').then(m => ({ default: m.HeroProp })));
+import heroStill from './assets/models/hero.webp?url';
+import oracleStill from './assets/models/oracle.webp?url';
+import prizeStill from './assets/models/prize.webp?url';
+import printerStill from './assets/models/printer.webp?url';
+import signalStill from './assets/models/signal.webp?url';
+import uplinkStill from './assets/models/uplink.webp?url';
+import timelineStill from './assets/models/timeline.webp?url';
+import tracksStill from './assets/models/tracks.webp?url';
 
 const PrizeProp = lazy(() =>
   import('./scene/PrizeProp').then((m) => ({ default: m.PrizeProp })),
@@ -392,7 +409,6 @@ export function App() {
       <Navbar />
 
       <main className="page-main">
-        <LightStream />
         <BeamRocket />
 
         {/* 01 — Hero: The Impossible Factory */}
@@ -447,7 +463,7 @@ export function App() {
 
             <div className="hero-logo-stage">
               <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
                 <HeroProp />
               </ViewportProp>
             </div>
@@ -540,6 +556,7 @@ export function App() {
               fov={36}
               className="prize-viewport" preload={() => import('./scene/PrizeProp')}
               label="3D ₹70,000 silver and gold reward mechanism with orbiting coins"
+              poster={prizeStill}
             >
               <PrizeProp />
             </ViewportProp>
@@ -570,6 +587,7 @@ export function App() {
                 fov={38}
                 className="tracks-viewport" preload={() => import('./scene/TracksProp')}
                 label="3D five-capsule laboratory gallery"
+                poster={tracksStill}
               >
                 <TracksProp activeIndex={selectedTrackIndex} />
               </ViewportProp>
@@ -745,6 +763,7 @@ export function App() {
                 detailDpr={Math.min(window.devicePixelRatio || 1, 1.5)}
                 className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
+                poster={timelineStill}
               >
                 <TimelineProp activeMilestone={activeMilestone} />
               </ViewportProp>
@@ -766,6 +785,7 @@ export function App() {
                 fov={36}
                 className="register-viewport" preload={() => import('./scene/RegistrationProp')}
                 label="3D emerald ink reservoir and receipt printer"
+                poster={printerStill}
               >
                 <RegistrationProp printed={regSubmitted} printSequence={printSequence} />
               </ViewportProp>
@@ -948,6 +968,7 @@ export function App() {
                 fov={36}
                 className="submit-viewport" preload={() => import('./scene/UplinkProp')}
                 label="3D blue uplink forge capsule with orbital gyroscope rings"
+                poster={uplinkStill}
               >
                 <UplinkProp step={submissionStep} />
               </ViewportProp>
@@ -964,6 +985,7 @@ export function App() {
                 fov={36}
                 className="oracle-viewport" preload={() => import('./scene/OracleProp')}
                 label="3D metallic silver armillary oracle crystal"
+                poster={oracleStill}
               >
                 <OracleProp activeFaq={openFaq} />
               </ViewportProp>
@@ -1079,12 +1101,14 @@ export function App() {
                 fov={36}
                 className="signal-viewport" preload={() => import('./scene/SignalProp')}
                 label="3D electric blue infinity signal beacon"
+                poster={signalStill}
               >
-                <SignalProp />
+                <SignalProp sent={copiedEmail ? 1 : 0} />
               </ViewportProp>
             </div>
           </div>
         </section>
+        <MoonDock />
       </main>
 
       <footer className="site-footer">

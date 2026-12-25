@@ -1,0 +1,19 @@
+# Shared helpers. Z is up, the viewer looks along +Y (front = -Y). Angles in radians unless rot().
+# closed rounded-rectangle outline, counter-clockwise, first point repeated; also a (r,z) ring profile for revolve()
+def rr(cx,cy,w,h,r,n=4) = [(cx+(w/2-r)*(1-2*(((i//(n+1))%4+1)//2%2))+r*cos(((i//(n+1))%4+(i%(n+1))/n)*pi/2), cy+(h/2-r)*(1-2*((i//(n+1))%4//2))+r*sin(((i//(n+1))%4+(i%(n+1))/n)*pi/2)) for i in range(4*(n+1)+1)]
+def rro(cx,cy,w,h,r,n=4) = [(cx+(w/2-r)*(1-2*(((i//(n+1))%4+1)//2%2))+r*cos(((i//(n+1))%4+(i%(n+1))/n)*pi/2), cy+(h/2-r)*(1-2*((i//(n+1))%4//2))+r*sin(((i//(n+1))%4+(i%(n+1))/n)*pi/2)) for i in range(4*(n+1))]
+# turned washer: mean radius R, radial width w, height h, edge radius b, centre height z
+def washer(R,z,w,h,b,n=4,segs=128) = revolve(rr(R,z,w,h,b,n),segs=segs)
+# turned disc with rounded rims
+def disc(R,z0,z1,b,segs=128) = revolve([(0,z0),(R-b,z0),(R-b*0.617,z0+b*0.076),(R-b*0.293,z0+b*0.293),(R-b*0.076,z0+b*0.617),(R,z0+b),(R,z1-b),(R-b*0.076,z1-b*0.617),(R-b*0.293,z1-b*0.293),(R-b*0.617,z1-b*0.076),(R-b,z1),(0,z1)],segs=segs)
+def circ(r,n=12) = [(r*cos(2*pi*i/n),r*sin(2*pi*i/n)) for i in range(n)]
+def ringat(n,r,z,a0=0) = [(r*cos(a0+2*pi*i/n),r*sin(a0+2*pi*i/n),z) for i in range(n)]
+# hex-socket cap screw, head up, seated at z=0
+_screw = disc(0.05,0,0.045,0.012,segs=20) | cut(cyl(0.024,0.06,segs=6,z0=0.022))
+def chrome(m) = m | smooth(50) | mat("chrome",color=(0.86,0.88,0.92),metallic=1.0,roughness=0.14)
+def satin(m) = m | smooth(50) | mat("satin",color=(0.66,0.69,0.74),metallic=1.0,roughness=0.36)
+def dark(m) = m | smooth(50) | mat("dark",color=(0.09,0.095,0.12),metallic=0.75,roughness=0.38)
+def rubber(m) = m | smooth(50) | mat("rubber",color=(0.03,0.03,0.035),metallic=0.0,roughness=0.8)
+def glow(m) = m | smooth(50) | mat("glow",color=(1,1,1),emissive=(1,1,1),emissive_strength=1)
+def brass(m) = m | smooth(45) | mat("brass",color=(0.85,0.67,0.35),metallic=1.0,roughness=0.24)
+def copper(m) = m | smooth(50) | mat("copper",color=(0.82,0.54,0.37),metallic=1.0,roughness=0.22)

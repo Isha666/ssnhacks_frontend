@@ -14,6 +14,9 @@ import * as T from 'three';
 
 export const REALISM_FLAG = 'realismApplied';
 
+/** A prop whose root has this name is lit by the product-photo studio. */
+export const PRODUCT_STUDIO = 'productStudio';
+
 /** Deterministic PRNG so textures are identical on every load. */
 function prng(seed: number) {
   let s = seed >>> 0;
@@ -193,7 +196,7 @@ export function applyRealism(root: T.Object3D) {
  * uniformly bright room washes everything to grey). Strip colours come from
  * the scene's own key/fill lights so each section keeps its palette.
  */
-export function buildStudioScene(key: T.Color, fill: T.Color) {
+export function buildStudioScene(key: T.Color, fill: T.Color, product = false) {
   const studio = new T.Scene();
   const own: { geometry: T.BufferGeometry; material: T.Material }[] = [];
   const add = (
@@ -232,6 +235,28 @@ export function buildStudioScene(key: T.Color, fill: T.Color) {
   add(new T.PlaneGeometry(9, 3.2), white.clone().lerp(key, 0.25), 1.25, [0, 0.8, 8]);
   // Low side card for a second, softer reflection band on rounded forms.
   add(new T.PlaneGeometry(2.5, 2.5), white.clone().lerp(fill, 0.3), 0.8, [-6, -1, 3]);
+
+  if (product) {
+    // Fully metallic models mirror everything, so they need what a product
+    // photographer uses: tall soft side panels that fade out towards the edge,
+    // giving long gradients instead of one hard strip on black.
+    const panel = (w: number, h: number, color: T.Color, power: number, pos: [number, number, number]) => {
+      const m = add(new T.PlaneGeometry(w, h, 12, 1), color, power, pos);
+      const p = m.geometry.attributes.position;
+      const c = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) {
+        const fade = Math.cos((p.getX(i) / w) * Math.PI) ** 1.5;
+        c.fill(Number.isFinite(fade) ? fade : 0, i * 3, i * 3 + 3);
+      }
+      m.geometry.setAttribute('color', new T.BufferAttribute(c, 3));
+      (m.material as T.MeshBasicMaterial).vertexColors = true;
+    };
+    panel(7, 9, white.clone().lerp(key, 0.3), 1.5, [7, 2, 1.5]);
+    panel(6, 9, white.clone().lerp(fill, 0.5), 1.1, [-7, 2, 2]);
+    panel(12, 5, white.clone().lerp(key, 0.2), 0.8, [0, 5, 7]);
+    panel(14, 4, white.clone().lerp(fill, 0.4), 0.75, [0, -3.4, 6]);
+    panel(8, 6, white.clone().lerp(fill, 0.3), 0.7, [0, 3, -8]);
+  }
 
   const dispose = () => own.forEach((o) => (o.geometry.dispose(), o.material.dispose()));
   return { studio, dispose };

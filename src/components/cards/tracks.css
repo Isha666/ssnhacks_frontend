@@ -1,0 +1,50 @@
+/* Tracks: thick laboratory glass on steel stand-offs, like the five capsules beside it. */
+.page-main .track-card,
+.page-main .compact-track-details {
+  --bolt:radial-gradient(circle at 62% 34%,#f4ffff 0 1px,#9fb4ba 2px,#48585f 4px,#05090c 4.8px,transparent 5.6px);
+  position:relative;border:0;border-radius:9px;
+  background:
+    var(--bolt) left 7px top 7px / 12px 12px no-repeat,
+    var(--bolt) right 7px top 7px / 12px 12px no-repeat,
+    var(--bolt) left 7px bottom 7px / 12px 12px no-repeat,
+    var(--bolt) right 7px bottom 7px / 12px 12px no-repeat,
+    linear-gradient(118deg,transparent 0 42%,#d6fffa0f 42.1% 48%,transparent 48.1% 50%,#d6fffa0a 50.1% 52%,transparent 52.1%) var(--glint,0) 0 / 240% 100%,
+    linear-gradient(218deg,#1c3b47 0%,#122833 34%,#0b1a24 72%,#0e222c 100%);
+  /* Polished edge, then the depth of the slab seen through it, then the wall. */
+  box-shadow:
+    inset 0 1px 0 #d9fffa,inset -1px 0 0 #a5efe6,inset 1px 0 0 #2f6670,inset 0 -1px 0 #3f8089,
+    inset 0 3px 0 #5fb3b033,inset -4px 0 0 #7fded02e,inset 0 -5px 0 #04101699,inset 5px 0 0 #04101666,
+    -7px 13px 18px #02070bb3;
+  transition:transform .22s ease;
+}
+/* One reflection falls across the whole wall, so each slab holds its own part. */
+.page-main .track-card:nth-of-type(2) {--glint:38%;}
+.page-main .track-card:nth-of-type(3) {--glint:70%;}
+.page-main .track-card:nth-of-type(4) {--glint:22%;}
+.page-main .track-card:nth-of-type(5) {--glint:58%;}
+/* Edge-lit when chosen: the light runs round the rim. */
+.page-main .track-card::after {
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .22s ease;
+  background:linear-gradient(218deg,#5fe6e21f,transparent 55%);
+  box-shadow:inset 0 0 0 1.5px #8ff5ee,inset 0 0 22px #42c9dc66,0 0 20px #42c9dc3d;
+}
+.page-main .track-card:is(:hover,:focus-visible)::after {opacity:.5;}
+.page-main .track-card.is-active::after {opacity:1;}
+.page-main .track-card:focus-visible {outline:2px solid #e9fffd;outline-offset:4px;}
+.page-main .track-card:active {transform:translateY(1px);transition-duration:60ms;}
+.page-main .track-card .card-icon {
+  border:0;border-radius:50%;color:#a9f7ea;
+  background:radial-gradient(circle at 50% 50%,#0a171e 0 62%,#51656d 64%,#cfe2e5 72%,#5d7078 80%,#1b272d 100%);
+  box-shadow:-2px 3px 5px #02070bcc;
+}
+.page-main .track-card .card-icon svg {width:17px;height:17px;}
+.page-main .track-card .track-title {color:#f2fdff;text-shadow:0 -1px 0 #04101699;}
+.page-main .track-card .track-desc {color:#c3d6dc;}
+.page-main .track-card .track-arrow-pill {
+  border:0;color:#b4fbef;background:linear-gradient(180deg,#071319,#0f2530);
+  box-shadow:inset -1px 2px 3px #010508,0 1px 0 #7fded06b;
+}
+@media(max-width:1120px) {
+  .page-main :is(.track-card,.compact-track-details) {--bolt:linear-gradient(transparent,transparent);}
+  .page-main .track-card .card-icon svg {width:62%;height:62%;}
+}

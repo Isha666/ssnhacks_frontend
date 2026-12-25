@@ -1,6 +1,34 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Component,
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import './viewport-prop.css';
+import { PropStatus, type PropState } from './PropStatus';
 
 const LazyCanvasHost = lazy(() => import('./CanvasHost'));
+
+/** No WebGL, or a crash inside the scene: keep the page and the still image. */
+class SceneBoundary extends Component<
+  { children: ReactNode; onError: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 interface ViewportPropProps {
   children: ReactNode;
@@ -10,6 +38,10 @@ interface ViewportPropProps {
   label: string;
   preload?: () => Promise<unknown>;
   detailDpr?: number;
+  /** Still image of the prop: shown while the model loads, and if it cannot. */
+  poster?: string;
+  /** On the first screen: its picture must not wait. */
+  first?: boolean;
 }
 
 interface Slot {
@@ -150,15 +182,23 @@ export function ViewportProp({
   label,
   preload,
   detailDpr,
+  poster,
+  first = false,
 }: ViewportPropProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
   const [inView, setInView] = useState(false);
+  const [state, setState] = useState<PropState | 'loading'>('loading');
+  const report = useCallback((next: PropState) => setState(next), []);
+  const shown = useCallback(() => setState((s) => (s === 'failed' ? s : 'ready')), []);
 
   useEffect(() => {
     const el = hostRef.current;
     if (!el) return;
-    const unregister = registerSlot(el, setShouldMount, preload);
+    const unregister = registerSlot(el, mounted => {
+      setShouldMount(mounted);
+      if (!mounted) setState('loading');
+    }, preload);
     const activeObserver = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.01 },
@@ -177,18 +217,25 @@ export function ViewportProp({
       className={`prop-viewport ${className}`}
       role="img"
       aria-label={label}
+      data-prop-state={state}
     >
+      {poster && (
+        <img className="prop-poster" src={poster} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />
+      )}
       {shouldMount ? (
-        <Suspense fallback={<div className="prop-placeholder" />}>
-          <LazyCanvasHost
-            cameraPosition={cameraPosition}
-            fov={fov}
-            inView={inView}
-            detailDpr={detailDpr}
-          >
-            {children}
-          </LazyCanvasHost>
-        </Suspense>
+        <SceneBoundary onError={() => setState('failed')}>
+          <Suspense fallback={<div className="prop-placeholder" />}>
+            <LazyCanvasHost
+              cameraPosition={cameraPosition}
+              fov={fov}
+              inView={inView}
+              detailDpr={detailDpr}
+              onShown={shown}
+            >
+              <PropStatus.Provider value={report}>{children}</PropStatus.Provider>
+            </LazyCanvasHost>
+          </Suspense>
+        </SceneBoundary>
       ) : (
         <div className="prop-placeholder" />
       )}

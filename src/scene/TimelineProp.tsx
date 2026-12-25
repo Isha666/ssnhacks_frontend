@@ -1,82 +1,67 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import * as T from 'three';
-import { materials } from './builders';
-import { createTimelineEngine, indiaClockAngles } from './TimelineEngine';
+import { useEffect, useRef } from 'react';
+import { useThree } from '@react-three/fiber';
+import type * as T from 'three';
+import modelUrl from '../assets/models/timeline.glb?url';
 import { MILESTONES } from '../content/event';
+import { materials } from './builders';
+import { Fit } from './Fit';
+import { preloadModel } from './models/loadModel';
+import { StillKeyLight } from './models/StillKeyLight';
+import { prefersReducedMotion, useProp } from './models/useProp';
+import { usePropFrame } from './propClock';
+import { createTimelineEngine } from './TimelineEngine';
+
+// This module is fetched when the section comes near, so fetch its model too.
+void preloadModel(modelUrl);
+
+const create = (model: T.Object3D) => createTimelineEngine(materials(), MILESTONES, model);
 
 /**
- * Scaled-down real 3D Time Engine from Timeline.ts:
- * 3 brushed calendar drum rollers, India clock, rear gears, and tesseract cage.
+ * The time machine: three calendar drums roll to the active milestone through
+ * their index shaft, beside a clock that always shows the time in India.
  */
 export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number }) {
   const hostRef = useRef<T.Group>(null);
-  const phaseRef = useRef(activeMilestone);
-  const gearSpinRef = useRef(0);
-
-  const engine = useMemo(() => {
-    const f = materials();
-    const built = createTimelineEngine(f, MILESTONES);
-    built.machine.scale.setScalar(0.27);
-    return built;
-  }, []);
+  const engine = useProp(modelUrl, create, hostRef);
+  const invalidate = useThree((s) => s.invalidate);
+  const started = useRef(false);
 
   useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    host.add(engine.root);
-    return () => {
-      host.remove(engine.root);
-    };
+    started.current = false;
   }, [engine]);
 
-  const reducedMotion = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
+  useEffect(() => {
+    if (!engine) return;
+    const still = prefersReducedMotion();
+    engine.setMilestone(activeMilestone, still);
+    if (!still) return;
+    // Nothing glides, but a clock has to stay right: one tick a second.
+    const tick = () => {
+      engine.setTime(Date.now(), true);
+      invalidate();
+    };
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [engine, activeMilestone, invalidate]);
 
-  useFrame((state, frameDelta) => {
-    const delta = Math.min(frameDelta, .05);
-    const t = state.clock.getElapsedTime();
-    const turn = Math.PI * 2;
-    const blend = reducedMotion.matches ? 1 : 1 - Math.exp(-10 * delta);
-    const prevPhase = phaseRef.current;
-    phaseRef.current += (activeMilestone - prevPhase) * blend;
-    const milestoneGap = Math.abs(activeMilestone - phaseRef.current);
-
-    const angle = ((activeMilestone + 0.5) / MILESTONES.length) * turn;
-    engine.rollers.forEach((roller) => {
-      const distance = Math.atan2(Math.sin(angle - roller.rotation.x), Math.cos(angle - roller.rotation.x));
-      roller.rotation.x += distance * (reducedMotion.matches ? 1 : 1 - Math.exp(-12 * delta));
-    });
-
-    const clk = indiaClockAngles(Date.now());
-    const phaseSweep = (phaseRef.current / MILESTONES.length) * turn;
-    engine.hands[0].rotation.z = -(clk.hour + phaseSweep);
-    engine.hands[1].rotation.z = -(clk.minute + phaseSweep * 3);
-    engine.hands[2].rotation.z = -(clk.second + phaseSweep * 6);
-
-    gearSpinRef.current += delta * (0.18 + milestoneGap * 1.4);
-    engine.rearGears.forEach((cog, idx) => {
-      cog.rotation.z = gearSpinRef.current * (idx % 2 ? -1 : 1);
-    });
-
-    engine.cubeGroup.traverse((obj) => {
-      if (obj instanceof T.Mesh && obj.material instanceof T.ShaderMaterial) {
-        obj.material.uniforms.uTime.value = t;
-      }
-    });
-    engine.nodeRimMat.opacity = 0.68 + 0.28 * Math.sin(t * 1.8);
-
-    if (hostRef.current) {
-      hostRef.current.rotation.y = -0.075;
+  usePropFrame((dt) => {
+    if (!engine || dt === 0 || prefersReducedMotion()) return;
+    if (!started.current) {
+      started.current = true;
+      engine.setTime(Date.now());
     }
+    engine.update(dt, Date.now());
   });
 
   return (
     <>
       <ambientLight intensity={0.25} />
-      <directionalLight position={[0, 1.5, 6]} intensity={1.85} color="#fff0f3" />
-      <directionalLight position={[4, 5, 6]} intensity={1.9} color="#ff8070" />
-      <pointLight position={[0, 1, 4]} intensity={2.0} color="#e53946" />
-      <group ref={hostRef} position={[-0.2, 0.05, 0]} />
+      <StillKeyLight position={[2.6, 4.6, 6]} intensity={2.3} color="#fff0ec" size={[2.9, 2]} ready={engine} />
+      <directionalLight position={[-4, 1.5, 4]} intensity={1.3} color="#e53946" />
+      <Fit width={5.4}>
+        <group ref={hostRef} position={[-0.15, -0.7, 0]} rotation-y={-0.075} scale={0.4} />
+      </Fit>
     </>
   );
 }

@@ -1,0 +1,19 @@
+/* Prizes: the map drawing is left alone. Only the reading glass becomes brass and lacquer. */
+.treasure-section .map-magnifier {
+  background:conic-gradient(from 40deg,#fff0c0,#c79a48 14%,#6b4718 36%,#c08f3f 52%,#5a3a12 68%,#a87a34 84%,#fff0c0);
+  box-shadow:inset 0 0 0 1px #4a2f0f,-7px 11px 13px #2a190c80;
+}
+.treasure-section .map-lens-glass {border-color:#4a2f0f;box-shadow:0 0 0 1px #ffe9ad;}
+.treasure-section .map-lens-glass::after {
+  background:
+    radial-gradient(ellipse 34% 16% at 68% 17%,#ffffffb3,transparent),
+    linear-gradient(218deg,#ffffff38,transparent 34%,transparent 74%,#fff1c42b);
+  box-shadow:inset -2px 4px 7px #3a220e73,inset 1px -2px 2px #fff5d680;
+}
+.treasure-section .map-lens-handle {
+  border:0;border-radius:3px 3px 8px 8px;
+  background:
+    linear-gradient(180deg,#8a6124 0 1px,#e9c676 1px 5px,#8a6124 5px 7px,#e0b863 7px 11px,#5a3a12 11px 12px,transparent 12px),
+    linear-gradient(90deg,#0a1f17,#2c5a48 38%,#8fb6a0 47%,#1d4636 58%,#071711);
+  box-shadow:-5px 6px 7px #2a190c70;
+}

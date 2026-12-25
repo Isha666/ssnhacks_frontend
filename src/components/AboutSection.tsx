@@ -2,6 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ABOUT_PILLARS, EVENT_META } from '../content/event';
+import rocketStill from '../assets/models/rocket.webp?url';
+import { BINDING_HOLES, LIT_EDGE, SHADE_EDGE, SHEET_OUTLINE, sheetOpenTop } from './manifestSheet';
+import { TETHERS } from './launchTethers';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -77,6 +80,8 @@ function PillarIcon({ id, className }: { id: StageId; className?: string }) {
 
 export function AboutSection() {
   const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const windowRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const rollerRef = useRef<HTMLDivElement>(null);
   const plateRefs = useRef<Record<StageId, HTMLButtonElement | null>>({
@@ -85,10 +90,6 @@ export function AboutSection() {
     compete: null,
   });
   const rocketWrapRef = useRef<HTMLDivElement>(null);
-  const rocketShipRef = useRef<SVGGElement>(null);
-  const rocketPlumeRef = useRef<SVGGElement>(null);
-  const rocketHaloRef = useRef<HTMLDivElement>(null);
-  const rocketTethersRef = useRef<SVGSVGElement>(null);
 
   const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
   const [selectedStage, setSelectedStage] = useState<StageId | null>('collaborate');
@@ -118,8 +119,11 @@ export function AboutSection() {
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
+    const stage = stageRef.current;
+    const view = windowRef.current;
     const frame = frameRef.current;
-    if (!section || !frame) return;
+    const roller = rollerRef.current;
+    if (!section || !stage || !view || !frame || !roller) return;
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) return;
@@ -129,44 +133,34 @@ export function AboutSection() {
         (el): el is HTMLButtonElement => Boolean(el),
       );
 
-      gsap.set(frame, {
-        clipPath: 'inset(0% 0% 96% 0%)',
-        y: -14,
-        opacity: 0.85,
-        transformOrigin: 'top center',
-      });
-      if (rollerRef.current) gsap.set(rollerRef.current, { top: '4%', y: -14 });
+      /* The window slides down while the sheet inside slides up by the same
+         amount, so the sheet stands still and only its lower edge moves. Both
+         are transforms: nothing is laid out or painted while scrolling. */
+      const rolledUp = 96;
+      gsap.set(view, { yPercent: -rolledUp });
+      gsap.set(frame, { yPercent: rolledUp });
+      gsap.set(roller, { y: () => (-rolledUp / 100) * stage.offsetHeight, scaleY: 1.45 });
       if (rocketWrapRef.current) {
         gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
       }
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
-      /* Unroll the whole sheet over roughly a viewport of travel, rather than
-         finishing while the section is still entering the screen. Taller sheets
-         get a proportionate range so phone layouts remain visibly scroll-driven. */
+      /* Unroll over the way in. The sheet is open, with its last line and the
+         brochure link in view, before it reaches the middle of the screen. */
       const enterTl = gsap.timeline({
         scrollTrigger: {
-          trigger: frame,
+          trigger: stage,
           start: 'top 90%',
-          end: () => window.innerWidth <= 680
-            ? `top ${Math.max(76, Math.min(window.innerHeight * .35, window.innerHeight - frame.offsetHeight - 12))}px`
-            : `+=${Math.max(window.innerHeight * 0.95, frame.offsetHeight * 0.9)}`,
-          scrub: 0.55,
+          end: () => `top ${sheetOpenTop(window.innerHeight, stage.offsetHeight)}px`,
+          scrub: 0.4,
           invalidateOnRefresh: true,
+          onUpdate: (self) => stage.classList.toggle('is-open', self.progress > 0.995),
         },
       });
 
-      enterTl.to(frame, {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        ease: 'none',
-      });
-
-      if (rollerRef.current) {
-        enterTl.to(rollerRef.current, { top: '96%', y: 0, duration: 1, ease: 'none' }, 0);
-      }
+      enterTl.to(view, { yPercent: 0, duration: 1, ease: 'none' }, 0);
+      enterTl.to(frame, { yPercent: 0, duration: 1, ease: 'none' }, 0);
+      enterTl.to(roller, { y: 0, scaleY: 1, duration: 1, ease: 'none' }, 0);
 
       if (rocketWrapRef.current) {
         enterTl.to(
@@ -192,57 +186,6 @@ export function AboutSection() {
         },
         0.25,
       );
-
-      /* Phase 2: Scroll OUT OF #about -> Rocket Launches Upward & Exits Off-Screen */
-      const launchTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 18%',
-          end: 'bottom 22%',
-          scrub: 0.35,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      if (rocketPlumeRef.current) {
-        launchTl.to(
-          rocketPlumeRef.current,
-          {
-            scaleY: 2.35,
-            opacity: 1,
-            transformOrigin: '230px 314px',
-            duration: 0.5,
-            ease: 'power1.in',
-          },
-          0,
-        );
-      }
-
-      // The shared beam journey now carries the vessel out of this launchpad.
-      if (rocketTethersRef.current) {
-        launchTl.to(
-          rocketTethersRef.current,
-          {
-            opacity: 0.18,
-            duration: 0.45,
-            ease: 'none',
-          },
-          0.08,
-        );
-      }
-
-      if (rocketHaloRef.current) {
-        launchTl.to(
-          rocketHaloRef.current,
-          {
-            scale: 1.08,
-            opacity: 0.42,
-            duration: 0.65,
-            ease: 'none',
-          },
-          0.12,
-        );
-      }
     }, sectionRef);
 
     return () => ctx.revert();
@@ -263,55 +206,19 @@ export function AboutSection() {
     >
       <div className="section-grid about-grid">
         <div className="section-content about-content-col">
-          <div className="manifest-stage">
+          <div ref={stageRef} className="manifest-stage">
+            <div ref={windowRef} className="manifest-window">
             <article ref={frameRef} className="launch-manifest" aria-label="SSN HACKS event introduction">
+              <div className="manifest-paper" style={{ clipPath: SHEET_OUTLINE }} aria-hidden="true" />
               <svg className="manifest-sheet" viewBox="0 0 1000 800" preserveAspectRatio="none" aria-hidden="true">
-                <defs>
-                  <linearGradient id="manifest-lavender" x1="0" y1="0" x2="1" y2=".85">
-                    <stop stopColor="#d3b4f2" stopOpacity=".65" />
-                    <stop offset=".25" stopColor="#a07cbd" stopOpacity=".38" />
-                    <stop offset=".55" stopColor="#281633" stopOpacity=".72" />
-                    <stop offset=".82" stopColor="#a575cb" stopOpacity=".45" />
-                    <stop offset="1" stopColor="#e1baff" stopOpacity=".55" />
-                  </linearGradient>
-                  <linearGradient id="manifest-roll" x1="0" y1="0" x2="0" y2="1">
-                    <stop stopColor="#be9ed7" stopOpacity=".12" />
-                    <stop offset=".26" stopColor="#dec5f1" stopOpacity=".57" />
-                    <stop offset=".46" stopColor="#9c7eb7" />
-                    <stop offset=".78" stopColor="#543964" />
-                    <stop offset="1" stopColor="#201529" />
-                  </linearGradient>
-                  <linearGradient id="manifest-roll-cap">
-                    <stop stopColor="#241a2e" /><stop offset=".4" stopColor="#d0b7de" /><stop offset="1" stopColor="#48334f" />
-                  </linearGradient>
-                  <radialGradient id="manifest-edge-light" cx=".98" cy=".78" r=".7">
-                    <stop stopColor="#e7c6ff" stopOpacity=".32" />
-                    <stop offset=".38" stopColor="#b583dc" stopOpacity=".14" />
-                    <stop offset=".85" stopColor="#8651a8" stopOpacity="0" />
-                  </radialGradient>
-                  <radialGradient id="manifest-sheen" cx=".12" cy=".1" r="1">
-                    <stop stopColor="#f3e0ff" stopOpacity=".27" />
-                    <stop offset=".65" stopColor="#c8a8ea" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="#21172f" fillOpacity=".86" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-lavender)" stroke="#d8c6ed" strokeOpacity=".43" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-sheen)" />
-                <path d="M40 14 Q450 36 956 18 Q980 18 972 60 Q950 390 981 738 Q984 778 940 778 Q480 794 38 778 Q15 774 20 738 Q4 390 24 48 Q26 18 40 14Z" fill="url(#manifest-edge-light)" />
-                <path d="M24 48 Q4 390 20 738" fill="none" stroke="#e9cfff" strokeOpacity=".4" strokeWidth="1.4" vectorEffect="non-scaling-stroke" />
-                <path d="M22 736 Q490 760 979 738 L980 783 Q492 804 22 784Z" fill="url(#manifest-roll)" />
-                <path d="M24 747 Q492 775 977 749" fill="none" stroke="#e6ccf5" strokeOpacity=".45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
-                <ellipse cx="23" cy="769" rx="10" ry="25" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".55" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-                <ellipse cx="979" cy="769" rx="9" ry="24" fill="url(#manifest-roll-cap)" stroke="#d4b9e2" strokeOpacity=".5" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+                <path className="sheet-shade" d={SHADE_EDGE} />
+                <path className="sheet-under" d={LIT_EDGE} />
+                <path className="sheet-lit" d={LIT_EDGE} />
               </svg>
               <div className="manifest-binding" aria-hidden="true">
-                {Array.from({ length: 14 }, (_, index) => {
-                  // Follow the sheet's quadratic left edge; holes stay circular in CSS pixels.
-                  const t = .97 - index * .90 / 13;
-                  const x = 20 * (1 - t) ** 2 + 8 * t * (1 - t) + 24 * t ** 2 + 16;
-                  const y = 738 * (1 - t) ** 2 + 780 * t * (1 - t) + 48 * t ** 2;
-                  return <span key={index} style={{ left: `${x / 10}%`, top: `${y / 8}%` }} />;
-                })}
+                {BINDING_HOLES.map(({ x, y }) => (
+                  <span key={y} style={{ left: `${x}%`, top: `${y}%` }} />
+                ))}
               </div>
               <header className="manifest-masthead">
                 <p>SSN HACKS <span>1.0</span></p>
@@ -334,278 +241,49 @@ export function AboutSection() {
                 <p>{EVENT_META.venue}</p>
               </footer>
               <a href="#brochure" className="manifest-link">Read the event brochure <span aria-hidden="true">↗</span></a>
-
             </article>
-            <div ref={rollerRef} className="about-paper-roller manifest-unroll-roller" aria-hidden="true">
-              <span className="paper-roller-shadow" />
-              <span className="paper-roller-cap" />
-              <span className="paper-roller-drum" />
-              <span className="paper-roller-cap" />
+            </div>
+            <div ref={rollerRef} className="paper-roll" aria-hidden="true">
+              <span className="paper-roll-body" />
             </div>
           </div>
         </div>
 
         <div className="section-visual about-rocket-stage">
           <div className="rocket-scene-shell">
-            <div ref={rocketHaloRef} className="rocket-orbital-halo" aria-hidden="true">
-              <span className="rocket-orbit-track" />
-              <span className="rocket-orbit-sweep" />
-            </div>
 
-            {/* Orbital Tether Anchors Connecting All 3 Plates Directly Onto the Ring Around Rocket */}
+            {/* Cables from each plate to the vehicle or its pad (points: launchTethers.ts) */}
             <svg
-              ref={rocketTethersRef}
               className="rocket-orbit-tethers-svg"
               viewBox="0 0 490 540"
               fill="none"
               aria-hidden="true"
             >
-              {/* Collaborate upper-left orbital arc -> rocket waist */}
-              <path
-                d="M 102 128 Q 148 168 190 212"
-                className={`rocket-tether-line ${activeStage === 'collaborate' ? 'is-lit' : ''}`}
-              />
-              {/* Build lower-left orbital arc -> launchpad core */}
-              <path
-                d="M 96 384 Q 144 416 196 436"
-                className={`rocket-tether-line ${activeStage === 'build' ? 'is-lit' : ''}`}
-              />
-              {/* Compete upper-right orbital arc -> rocket upper wing */}
-              <path
-                d="M 388 188 Q 344 218 294 238"
-                className={`rocket-tether-line ${activeStage === 'compete' ? 'is-lit' : ''}`}
-              />
-              <circle cx="102" cy="128" r="4.5" className={`tether-dot ${activeStage === 'collaborate' ? 'is-lit' : ''}`} />
-              <circle cx="96" cy="384" r="4.5" className={`tether-dot ${activeStage === 'build' ? 'is-lit' : ''}`} />
-              <circle cx="388" cy="188" r="4.5" className={`tether-dot ${activeStage === 'compete' ? 'is-lit' : ''}`} />
+              {TETHERS.map(({ id, vehicle, d, plug }) => (
+                <g
+                  key={id}
+                  className={`tether ${vehicle ? 'tether--vehicle' : ''} ${activeStage === id ? 'is-lit' : ''}`}
+                >
+                  <path className="tether-shade" d={d} />
+                  <path className="tether-sheath" d={d} />
+                  <path className="tether-shine" d={d} />
+                  <circle className="tether-socket" cx={plug.x} cy={plug.y} r="5" />
+                  <circle className="tether-pin" cx={plug.x} cy={plug.y} r="2.2" />
+                </g>
+              ))}
             </svg>
 
             <div className="rocket-svg-rig" ref={rocketWrapRef}>
-              <svg
-                className="rocket-launch-svg"
-                viewBox="0 0 460 540"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                aria-label="SSN HACKS Launching Rocket Assembly"
-              >
-                <defs>
-                  <linearGradient id="hullSilverLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="48%" stopColor="#dad2ff" />
-                    <stop offset="100%" stopColor="#8f78cc" />
-                  </linearGradient>
-                  <linearGradient id="hullSilverRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#d4c6ff" />
-                    <stop offset="55%" stopColor="#6f53b5" />
-                    <stop offset="100%" stopColor="#2a1a52" />
-                  </linearGradient>
-                  <linearGradient id="hullCoreChamber" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#5b3ea8" />
-                    <stop offset="50%" stopColor="#23144a" />
-                    <stop offset="100%" stopColor="#462887" />
-                  </linearGradient>
-                  <linearGradient id="noseCap" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="65%" stopColor="#cdbaff" />
-                    <stop offset="100%" stopColor="#6a4bb8" />
-                  </linearGradient>
-                  <linearGradient id="finLeft" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#ede4ff" />
-                    <stop offset="100%" stopColor="#7559ba" />
-                  </linearGradient>
-                  <linearGradient id="finRight" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#9c80eb" />
-                    <stop offset="100%" stopColor="#2e1c59" />
-                  </linearGradient>
-                  <linearGradient id="plumeCore" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#ffffff" />
-                    <stop offset="30%" stopColor="#cce8ff" />
-                    <stop offset="72%" stopColor="#b088ff" stopOpacity="0.88" />
-                    <stop offset="100%" stopColor="#8d68ff" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="plumeBeam" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#98d8ff" stopOpacity="0.92" />
-                    <stop offset="65%" stopColor="#b898ff" stopOpacity="0.52" />
-                    <stop offset="100%" stopColor="#8c68ff" stopOpacity="0" />
-                  </linearGradient>
-                  <linearGradient id="padDeckTop" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#432a7d" />
-                    <stop offset="50%" stopColor="#7353bd" />
-                    <stop offset="100%" stopColor="#352063" />
-                  </linearGradient>
-                  <linearGradient id="padRimMetallic" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stopColor="#2b194d" />
-                    <stop offset="28%" stopColor="#dcd0ff" />
-                    <stop offset="55%" stopColor="#9072d9" />
-                    <stop offset="82%" stopColor="#e8dcff" />
-                    <stop offset="100%" stopColor="#241442" />
-                  </linearGradient>
-                </defs>
-
-                {/* Launchpad Pedestal */}
-                <g className="rocket-launchpad-base">
-                  <ellipse cx="230" cy="462" rx="166" ry="32" stroke="#a68dff" strokeOpacity="0.28" strokeWidth="1.2" />
-                  <ellipse cx="230" cy="462" rx="134" ry="24" stroke="#c3e7ff" strokeOpacity="0.4" strokeWidth="1.4" strokeDasharray="18 8 6 8" />
-
-                  <path
-                    d="M 104 454 L 114 434 L 346 434 L 356 454 C 356 474 300 486 230 486 C 160 486 104 474 104 454 Z"
-                    fill="url(#padRimMetallic)"
-                    stroke="#cbb7ff"
-                    strokeOpacity="0.55"
-                    strokeWidth="1.3"
-                  />
-
-                  <ellipse
-                    cx="230"
-                    cy="434"
-                    rx="116"
-                    ry="23"
-                    fill="url(#padDeckTop)"
-                    stroke="#ede4ff"
-                    strokeOpacity="0.65"
-                    strokeWidth="1.4"
-                  />
-                  <ellipse
-                    cx="230"
-                    cy="434"
-                    rx="82"
-                    ry="15"
-                    fill="#1d103c"
-                    stroke="#c2abff"
-                    strokeOpacity="0.72"
-                    strokeWidth="1.4"
-                  />
-                  <ellipse
-                    cx="230"
-                    cy="434"
-                    rx="46"
-                    ry="9"
-                    fill="#88cfff"
-                    fillOpacity="0.28"
-                    stroke="#e7f5ff"
-                    strokeWidth="1.5"
-                  />
-
-                  <rect x="196" y="467" width="68" height="4" rx="2" fill="#a2e6ff" />
-                  <rect x="150" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
-                  <rect x="286" y="462" width="24" height="3.5" rx="1.75" fill="#d3bdff" />
-
-                  <g className="launchpad-circuit-traces">
-                    <path d="M 164 434 L 164 388 L 182 370" />
-                    <path d="M 192 430 L 192 362" />
-                    <path d="M 268 430 L 268 362" />
-                    <path d="M 296 434 L 296 388 L 278 370" />
-                    <circle cx="182" cy="368" r="3" fill="#c7e8ff" />
-                    <circle cx="192" cy="358" r="3" fill="#e5d7ff" />
-                    <circle cx="268" cy="358" r="3" fill="#e5d7ff" />
-                    <circle cx="278" cy="368" r="3" fill="#c7e8ff" />
-                  </g>
-                </g>
-
-                {/* Rocket Vessel + Ignition Plume Group That Blasts Off Upward Upon Scroll Exit */}
-                <g ref={rocketShipRef} className="rocket-vessel-launch">
-                  <g ref={rocketPlumeRef} className="rocket-thruster-plume">
-                    <polygon points="205,314 255,314 274,434 186,434" fill="url(#plumeBeam)" />
-                    <polygon points="218,314 242,314 247,432 213,432" fill="url(#plumeCore)" />
-                    <rect x="227" y="314" width="6" height="118" fill="#ffffff" fillOpacity="0.88" />
-                  </g>
-
-                  <g className="rocket-vessel-float">
-                  <polygon
-                    points="182,216 140,282 152,306 184,266"
-                    fill="url(#finLeft)"
-                    stroke="#f3edff"
-                    strokeOpacity="0.85"
-                    strokeWidth="1.2"
-                  />
-                  <polygon
-                    points="278,216 320,282 308,306 276,266"
-                    fill="url(#finRight)"
-                    stroke="#cbb5ff"
-                    strokeOpacity="0.7"
-                    strokeWidth="1.2"
-                  />
-                  <polygon
-                    points="230,240 218,304 242,304"
-                    fill="#9b7cf0"
-                    stroke="#f2ebff"
-                    strokeOpacity="0.75"
-                    strokeWidth="1.1"
-                  />
-
-                  <polygon
-                    points="198,288 262,288 256,304 204,304"
-                    fill="#321f5e"
-                    stroke="#dccdff"
-                    strokeOpacity="0.78"
-                    strokeWidth="1.2"
-                  />
-                  <polygon
-                    points="204,304 256,304 264,316 196,316"
-                    fill="#a88ef5"
-                    stroke="#ffffff"
-                    strokeOpacity="0.82"
-                    strokeWidth="1.2"
-                  />
-
-                  <polygon
-                    points="230,52 178,128 176,256 202,290 230,290"
-                    fill="url(#hullSilverLeft)"
-                    stroke="#ffffff"
-                    strokeOpacity="0.82"
-                    strokeWidth="1.2"
-                  />
-                  <polygon
-                    points="230,52 282,128 284,256 258,290 230,290"
-                    fill="url(#hullSilverRight)"
-                    stroke="#cdb9ff"
-                    strokeOpacity="0.72"
-                    strokeWidth="1.2"
-                  />
-
-                  <polygon
-                    points="230,26 192,102 230,118"
-                    fill="url(#noseCap)"
-                    stroke="#ffffff"
-                    strokeOpacity="0.92"
-                    strokeWidth="1.3"
-                  />
-                  <polygon
-                    points="230,26 268,102 230,118"
-                    fill="#8766db"
-                    stroke="#dfd2ff"
-                    strokeOpacity="0.82"
-                    strokeWidth="1.3"
-                  />
-
-                  <polygon
-                    points="230,126 262,150 262,212 230,234 198,212 198,150"
-                    fill="url(#hullCoreChamber)"
-                    stroke="#e7dcff"
-                    strokeWidth="1.8"
-                  />
-                  <polygon
-                    points="230,136 254,155 254,207 230,224 206,207 206,155"
-                    fill="none"
-                    stroke="#9ee2ff"
-                    strokeOpacity="0.58"
-                    strokeWidth="1.1"
-                  />
-
-                  <path
-                    d="M 222 169 L 212 180 L 222 191 M 238 169 L 248 180 L 238 191 M 233 165 L 227 195"
-                    stroke="#ffffff"
-                    strokeWidth="2.8"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-
-                  <line x1="202" y1="248" x2="220" y2="248" stroke="#c3e7ff" strokeWidth="2" />
-                  <line x1="240" y1="248" x2="258" y2="248" stroke="#e4d6ff" strokeWidth="2" />
-                  <line x1="230" y1="26" x2="230" y2="126" stroke="#ffffff" strokeOpacity="0.72" strokeWidth="1.1" />
-                  </g>
-                </g>
-              </svg>
+              {/* The launch scene draws over this picture once it is ready (BeamRocket). */}
+              <img
+                className="rocket-still"
+                src={rocketStill}
+                width={460}
+                height={540}
+                loading="lazy"
+                decoding="async"
+                alt="SSN HACKS rocket standing on its launch pad"
+              />
             </div>
 
             {/* Three Synchronized Pillar Plates Orbiting Around the Rocket on ALL Viewports! */}

@@ -1,0 +1,82 @@
+# Prize gantry: a steel gantry with a winch drum carries the seven numerals on wires; below, a turned pedestal
+# with two hinged lids opens to raise a laurel. Same proportions as the page's old layout (x -5..5, z -4..4).
+def gold(m) = m | smooth(45) | mat("gold",color=(0.95,0.77,0.40),metallic=1.0,roughness=0.2)
+
+# posts: turned feet, fluted shafts, collars
+def post(s) = [(s*4.95,0,0)]
+_foot = revolve([(0,-4.07),(0.60,-4.07),(0.62,-4.05),(0.62,-3.97),(0.60,-3.95),(0.52,-3.94),(0.50,-3.90),(0.49,-3.72),(0.46,-3.66),(0.38,-3.63),(0,-3.63)],segs=64)
+_collar = revolve([(0,-3.64),(0.33,-3.64),(0.36,-3.61),(0.36,-3.57),(0.33,-3.53),(0.27,-3.50),(0.25,-3.44),(0.27,-3.40),(0.27,-3.36),(0.24,-3.33),(0,-3.33)],segs=64)
+_shaft = extrude2d([((0.185-0.016*(i%2))*cos(pi*i/24),(0.185-0.016*(i%2))*sin(pi*i/24)) for i in range(48)],-3.36,3.12)
+_capital = revolve([(0,3.06),(0.22,3.06),(0.25,3.09),(0.25,3.14),(0.22,3.17),(0.21,3.22),(0.26,3.28),(0.31,3.34),(0.31,3.40),(0,3.40)],segs=64)
+post_feet = dark(union([_foot | move(s*4.95,0,0) for s in [-1,1]]))
+post_collars = gold(union([_collar | move(s*4.95,0,0) for s in [-1,1]]))
+post_shafts = _shaft | move(-4.95,0,0) | add(_shaft | move(4.95,0,0)) | smooth(28) | mat("satin",color=(0.66,0.69,0.74),metallic=1.0,roughness=0.36)
+post_capitals = gold(union([_capital | move(s*4.95,0,0) for s in [-1,1]]))
+braces = satin(union([tube([(s*(4.88-1.25*(1-cos(k*pi/28))),0,2.15+1.25*sin(k*pi/28)) for k in range(15)],r=0.055) for s in [-1,1]]))
+
+# beam: soft-edged box girder with a dark inlay between two gold rules
+beam = satin(loft([(-5.38,rro(0,3.70,0.44,0.46,0.10,5)),(-5.33,rro(0,3.70,0.56,0.58,0.13,5)),(5.33,rro(0,3.70,0.56,0.58,0.13,5)),(5.38,rro(0,3.70,0.44,0.46,0.10,5))]) | rot(90,0,0) | rot(0,0,90) | align(x,center,0) | align(z,center,3.70))
+beam_inlay = dark(union([box(3.55,0.02,0.26) | move(s*3.0,-0.281,3.70) for s in [-1,1]]))
+beam_rules = gold(union([box(3.55,0.022,0.02) | move(3.0*(1-2*(i%2)),-0.284,3.70+0.15*(1-2*(i//2))) for i in range(4)]))
+beam_bolts = chrome(union([_screw | rot(90,0,0) | scale(1.3,1.3,1.3) | move((1.45+0.775*(i%5))*(1-2*(i//5)),-0.29,3.70) for i in range(10)]))
+
+# winch drum with a down light
+drum = chrome(revolve([(0,3.30),(0.96,3.30),(1.02,3.32),(1.04,3.36),(1.04,3.42),(1.02,3.45),(0.97,3.47),(0.97,3.93),(1.02,3.95),(1.04,3.98),(1.04,4.03),(1.01,4.07),(0.92,4.09),(0.55,4.13),(0.50,4.16),(0,4.16)],segs=128))
+drum_fins = dark(gear(80,module=0.0246,h=0.42,z0=3.49))
+drum_ring = gold(washer(0.93,3.285,0.12,0.05,0.018,2,96))
+drum_cap = gold(revolve([(0,4.14),(0.34,4.14),(0.36,4.16),(0.35,4.20),(0.20,4.24),(0.10,4.30),(0.10,4.34),(0.07,4.38),(0,4.39)],segs=64))
+drum_lamp = disc(0.80,3.255,3.31,0.02) | smooth(50) | mat("amber",color=(1,0.8,0.4))
+trolleys = dark(union([box(0.20,0.30,0.16) | bevel(all,0.03,segs=2) | move(q,0,3.42) for q in [_ax0,_ax1,_ax5,_ax6]]))
+trolley_pins = gold(union([disc(0.05,-0.19,0.19,0.015,segs=24) | rot(90,0,0) | move(q,0,3.45) for q in [_ax0,_ax1,_ax5,_ax6]]))
+
+# pedestal: turned base with a lit well
+ped_base = dark(revolve([(0,-4.07),(2.02,-4.07),(2.06,-4.05),(2.07,-4.01),(2.07,-3.95),(2.04,-3.91),(1.96,-3.89),(0,-3.89)],segs=128))
+ped_light = washer(1.93,-3.885,0.05,0.026,0.008,1,96) | mat("amber",color=(1,0.8,0.4))
+ped_wall = chrome(revolve([(1.62,-3.88),(1.86,-3.88),(1.875,-3.86),(1.86,-3.82),(1.82,-3.78),(1.82,-3.70),(1.86,-3.665),(1.875,-3.63),(1.86,-3.605),(1.80,-3.595),(1.72,-3.595),(1.70,-3.61),(1.70,-3.66),(1.62,-3.66),(1.62,-3.88)],segs=128))
+ped_band = gold(washer(1.815,-3.74,0.05,0.045,0.012,1,96))
+ped_well = disc(1.66,-3.86,-3.80,0.01) | mat("amber",color=(1,0.8,0.4))
+ped_well_ring = dark(washer(1.05,-3.785,0.62,0.05,0.015,1,96))
+laurel_socket = gold(revolve([(0,-3.81),(0.30,-3.81),(0.32,-3.78),(0.30,-3.74),(0.17,-3.71),(0.13,-3.64),(0.13,-3.60),(0,-3.60)],segs=48))
+def half(R,z0,z1,s) = extrude2d([(s*0.012,0-R)] + [(s*(0.012+R*sin(pi*i/40)),0-R*cos(pi*i/40)) for i in range(1,40)] + [(s*0.012,R)],z0,z1)
+lid_right_plate = satin(half(1.665,-3.66,-3.61,1) | bevel(top_rim,0.012,segs=2)) | group("lid_right", pivot=(1.69,0,-3.60))
+lid_right_inlay = gold(half(1.40,-3.612,-3.602,1) | cut(half(1.34,-3.7,-3.5,1) | move(0.05,0,0))) | group("lid_right")
+lid_right_hinge = chrome(disc(0.035,-0.30,0.30,0.01,segs=20) | rot(90,0,0) | move(1.69,0,-3.60)) | group("lid_right")
+lid_left_plate = satin(half(1.665,-3.66,-3.61,1) | bevel(top_rim,0.012,segs=2) | rot(0,0,180)) | group("lid_left", pivot=(-1.69,0,-3.60))
+lid_left_inlay = gold(half(1.40,-3.612,-3.602,1) | cut(half(1.34,-3.7,-3.5,1) | move(0.05,0,0)) | rot(0,0,180)) | group("lid_left")
+lid_left_hinge = chrome(disc(0.035,-0.30,0.30,0.01,segs=20) | rot(90,0,0) | move(-1.69,0,-3.60)) | group("lid_left")
+
+# laurel: two branches on a circle of radius 1.5 round (0,-2.05); creased leaves in pairs, gold stem and berries
+def leaf(L,W) = loft([(L*k/10,[(W*pow(sin(pi*(0.04+0.93*k/10)),0.85)*cos(i*pi/4),0.10*L*sin(pi*k/10)+(0.030*(abs(sin(i*pi/4))*(1-0.55*abs(sin(i*pi/2+pi/2)))+0.05))*pow(sin(pi*(0.05+0.90*k/10)),0.6)*(1 - 2*(i//4))) for i in range(8)]) for k in range(11)])
+_leaves_r = [leaf(0.700,0.147) | rot(-14,0,0) | rot(0,42.0,0) | move(0.363,-0.030,-3.505), leaf(0.700,0.147) | rot(12,0,0) | rot(0,106.0,0) | move(0.363,0.030,-3.505), leaf(0.665,0.140) | rot(-14,0,0) | rot(0,29.5,0) | move(0.669,-0.030,-3.392), leaf(0.665,0.140) | rot(12,0,0) | rot(0,93.5,0) | move(0.669,0.030,-3.392), leaf(0.630,0.132) | rot(-14,0,0) | rot(0,17.0,0) | move(0.944,-0.030,-3.216), leaf(0.630,0.132) | rot(12,0,0) | rot(0,81.0,0) | move(0.944,0.030,-3.216), leaf(0.595,0.125) | rot(-14,0,0) | rot(0,4.5,0) | move(1.174,-0.030,-2.984), leaf(0.595,0.125) | rot(12,0,0) | rot(0,68.5,0) | move(1.174,0.030,-2.984), leaf(0.560,0.118) | rot(-14,0,0) | rot(0,-8.0,0) | move(1.348,-0.030,-2.708), leaf(0.560,0.118) | rot(12,0,0) | rot(0,56.0,0) | move(1.348,0.030,-2.708), leaf(0.525,0.110) | rot(-14,0,0) | rot(0,-20.5,0) | move(1.459,-0.030,-2.400), leaf(0.525,0.110) | rot(12,0,0) | rot(0,43.5,0) | move(1.459,0.030,-2.400), leaf(0.490,0.103) | rot(-14,0,0) | rot(0,-33.0,0) | move(1.500,-0.030,-2.076), leaf(0.490,0.103) | rot(12,0,0) | rot(0,31.0,0) | move(1.500,0.030,-2.076), leaf(0.455,0.096) | rot(-14,0,0) | rot(0,-45.5,0) | move(1.470,-0.030,-1.751)]
+_leaves_l = [leaf(0.700,0.147) | rot(-14,0,0) | rot(0,-42.0,0) | move(-0.363,-0.030,-3.505), leaf(0.700,0.147) | rot(12,0,0) | rot(0,-106.0,0) | move(-0.363,0.030,-3.505), leaf(0.665,0.140) | rot(-14,0,0) | rot(0,-29.5,0) | move(-0.669,-0.030,-3.392), leaf(0.665,0.140) | rot(12,0,0) | rot(0,-93.5,0) | move(-0.669,0.030,-3.392), leaf(0.630,0.132) | rot(-14,0,0) | rot(0,-17.0,0) | move(-0.944,-0.030,-3.216), leaf(0.630,0.132) | rot(12,0,0) | rot(0,-81.0,0) | move(-0.944,0.030,-3.216), leaf(0.595,0.125) | rot(-14,0,0) | rot(0,-4.5,0) | move(-1.174,-0.030,-2.984), leaf(0.595,0.125) | rot(12,0,0) | rot(0,-68.5,0) | move(-1.174,0.030,-2.984), leaf(0.560,0.118) | rot(-14,0,0) | rot(0,8.0,0) | move(-1.348,-0.030,-2.708), leaf(0.560,0.118) | rot(12,0,0) | rot(0,-56.0,0) | move(-1.348,0.030,-2.708), leaf(0.525,0.110) | rot(-14,0,0) | rot(0,20.5,0) | move(-1.459,-0.030,-2.400), leaf(0.525,0.110) | rot(12,0,0) | rot(0,-43.5,0) | move(-1.459,0.030,-2.400), leaf(0.490,0.103) | rot(-14,0,0) | rot(0,33.0,0) | move(-1.500,-0.030,-2.076), leaf(0.490,0.103) | rot(12,0,0) | rot(0,-31.0,0) | move(-1.500,0.030,-2.076), leaf(0.455,0.096) | rot(-14,0,0) | rot(0,45.5,0) | move(-1.470,-0.030,-1.751)]
+laurel_leaves = union(_leaves_r) | add(union(_leaves_l)) | smooth(38) | mat("leaf",color=(0.85,0.83,0.88),metallic=0.7,roughness=0.26) | group("laurel", pivot=(0,0,-3.60))
+laurel_stems = gold(union([tube([(s*1.5*sin(k*pi/36),0,-2.05-1.5*cos(k*pi/36)) for k in range(21)],r=0.028) for s in [-1,1]])) | group("laurel")
+laurel_berries = gold(union([sphere(0.052,segs=16) | move(0.576,-0.09,-3.204), sphere(0.052,segs=16) | move(1.010,-0.09,-2.853), sphere(0.052,segs=16) | move(1.254,-0.09,-2.351), sphere(0.052,segs=16) | move(1.264,-0.09,-1.793), sphere(0.052,segs=16) | move(-0.576,-0.09,-3.204), sphere(0.052,segs=16) | move(-1.010,-0.09,-2.853), sphere(0.052,segs=16) | move(-1.254,-0.09,-2.351), sphere(0.052,segs=16) | move(-1.264,-0.09,-1.793)])) | group("laurel")
+laurel_knot = gold(sphere(0.10,segs=24) | scale(1.2,0.9,0.9) | move(0,0,-3.54)) | group("laurel")
+
+# numerals: numeral_i swings, drop_i slides down it, wire_i stretches with it
+numeral_0_body = gold(union(_num0) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_0/drop_0", pivot=(_ax0,0,3.55))
+numeral_0_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax0,0,3.55-_wl0+0.04)) | group("numeral_0/drop_0")
+numeral_0_wire = satin(cyl(0.013,_wl0,segs=8) | move(_ax0,0,3.55-_wl0/2)) | group("numeral_0/wire_0", pivot=(_ax0,0,3.55))
+numeral_1_body = gold(union(_num1) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_1/drop_1", pivot=(_ax1,0,3.55))
+numeral_1_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax1,0,3.55-_wl1+0.04)) | group("numeral_1/drop_1")
+numeral_1_wire = satin(cyl(0.013,_wl1,segs=8) | move(_ax1,0,3.55-_wl1/2)) | group("numeral_1/wire_1", pivot=(_ax1,0,3.55))
+numeral_2_body = gold(union(_num2) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_2/drop_2", pivot=(_ax2,0,3.55))
+numeral_2_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax2,0,3.55-_wl2+0.04)) | group("numeral_2/drop_2")
+numeral_2_wire = satin(cyl(0.013,_wl2,segs=8) | move(_ax2,0,3.55-_wl2/2)) | group("numeral_2/wire_2", pivot=(_ax2,0,3.55))
+numeral_3_body = gold(union(_num3) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_3/drop_3", pivot=(_ax3,0,3.55))
+numeral_3_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax3,0,3.55-_wl3+0.04)) | group("numeral_3/drop_3")
+numeral_3_wire = satin(cyl(0.013,_wl3,segs=8) | move(_ax3,0,3.55-_wl3/2)) | group("numeral_3/wire_3", pivot=(_ax3,0,3.55))
+numeral_4_body = gold(union(_num4) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_4/drop_4", pivot=(_ax4,0,3.55))
+numeral_4_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax4,0,3.55-_wl4+0.04)) | group("numeral_4/drop_4")
+numeral_4_wire = satin(cyl(0.013,_wl4,segs=8) | move(_ax4,0,3.55-_wl4/2)) | group("numeral_4/wire_4", pivot=(_ax4,0,3.55))
+numeral_5_body = gold(union(_num5) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_5/drop_5", pivot=(_ax5,0,3.55))
+numeral_5_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax5,0,3.55-_wl5+0.04)) | group("numeral_5/drop_5")
+numeral_5_wire = satin(cyl(0.013,_wl5,segs=8) | move(_ax5,0,3.55-_wl5/2)) | group("numeral_5/wire_5", pivot=(_ax5,0,3.55))
+numeral_6_body = gold(union(_num6) | bevel(top_rim,0.05,segs=3) | bevel(bottom_rim,0.05,segs=3) | rot(90,0,0) | move(0,0,3.55)) | group("numeral_6/drop_6", pivot=(_ax6,0,3.55))
+numeral_6_eye = chrome(cyl(0.045,0.12,segs=16) | move(_ax6,0,3.55-_wl6+0.04)) | group("numeral_6/drop_6")
+numeral_6_wire = satin(cyl(0.013,_wl6,segs=8) | move(_ax6,0,3.55-_wl6/2)) | group("numeral_6/wire_6", pivot=(_ax6,0,3.55))
+
+# one minted coin, copied by the page: raised rims, reeded edge, rupee sign struck on both faces
+coin_disc = gold(revolve([(0,-0.055),(0.84,-0.055),(0.87,-0.085),(0.97,-0.085),(1.0,-0.065),(1.0,0.065),(0.97,0.085),(0.87,0.085),(0.84,0.055),(0,0.055)],segs=48) | rot(90,0,0) | move(0,0,-2)) | group("coin", pivot=(0,0,-2))
+coin_mark = gold(union(_rupee) | scale(1,1,0.86) | rot(90,0,0) | move(0,0,-2)) | group("coin")
