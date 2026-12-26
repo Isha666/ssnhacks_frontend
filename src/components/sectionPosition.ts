@@ -50,8 +50,10 @@ export function useSectionPosition(login: boolean) {
         sessionStorage.setItem(POSITION_KEY, JSON.stringify({ id: current.id, offset: nav - current.getBoundingClientRect().top }));
       } catch { /* The page works without position persistence. */ }
     };
-    observer.observe(document.getElementById('root')!, { childList: true, subtree: true });
-    schedule();
+    if (id) {
+      observer.observe(document.getElementById('root')!, { childList: true, subtree: true });
+      schedule();
+    }
     window.addEventListener('pagehide', save);
     return () => {
       live = false;
