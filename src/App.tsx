@@ -171,7 +171,7 @@ export function App() {
   const [activeMilestone, setActiveMilestone] = useState(0);
   const timelineSectionRef = useRef<HTMLElement>(null);
   const timelineStageRef = useRef<HTMLDivElement>(null);
-  const [regSubmitted, setRegSubmitted] = useState(registered);
+  const regSubmitted = registered;
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
   const [submissionStep, setSubmissionStep] = useState(0);
@@ -383,7 +383,6 @@ export function App() {
     e.preventDefault();
     if (!user) return;
     completeRegistration();
-    setRegSubmitted(true);
     setPrintSequence((sequence) => sequence + 1);
   };
 
