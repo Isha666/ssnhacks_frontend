@@ -12,3 +12,8 @@
 .prop-viewport canvas { opacity: 0; transition: opacity 0.24s linear; }
 .prop-viewport[data-prop-state='ready'] canvas { opacity: 1; }
 .prop-viewport[data-prop-state='ready'] .prop-poster { opacity: 0; transition: opacity 0s 0.24s; }
+/* Turned by hand with a mouse (see hand.ts). */
+@media (hover: hover) and (pointer: fine) {
+  [data-turns] { cursor: grab; }
+  [data-turns][data-held] { cursor: grabbing; }
+}

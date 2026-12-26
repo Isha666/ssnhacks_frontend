@@ -23,7 +23,7 @@ export interface FlightLayout {
   dock: Pad;
   /** Size while travelling, pixels per model unit. */
   unit: number;
-  beamAt: (page: number) => number;
+  beamAt: (page: number, time?: number) => number;
   obstacles: readonly Box[];
 }
 

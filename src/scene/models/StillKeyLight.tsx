@@ -25,6 +25,7 @@ export function StillKeyLight({
 }) {
   const light = useRef<T.DirectionalLight>(null);
   const view = useThree((s) => s.viewport.width);
+  const scene = useThree((s) => s.scene);
   const left = useRef(0);
 
   useEffect(() => {
@@ -35,7 +36,7 @@ export function StillKeyLight({
   useFrame(() => {
     const shadow = light.current?.shadow;
     if (!shadow) return;
-    if (moving?.()) left.current = 2;
+    if (moving?.() || scene.userData.turned) left.current = 2;
     if (left.current > 0) {
       left.current--;
       shadow.needsUpdate = true;

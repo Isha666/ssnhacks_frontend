@@ -1,8 +1,9 @@
 /* Layers inside the page, back to front: ground canvas, sections, the rocket in flight.
    The navigation bar, the menu and dialogs are outside .page-main and stay above. */
 .launch-canvas { position: fixed; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-.launch-ground { z-index: 1; }
-.launch-sky { z-index: 3; }
+/* The pad lies on the page and scrolls with it; the rocket in flight lies on the window. */
+.launch-ground { position: absolute; z-index: 1; }
+.launch-sky { z-index: 3; transition: opacity .35s ease; }
 @media (prefers-reduced-motion: reduce) { .launch-canvas { display: none; } }
 /* This section is not a .section, so it needs the same layer as the others. */
 .about-section { position: relative; z-index: 2; }

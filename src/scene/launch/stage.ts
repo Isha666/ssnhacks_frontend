@@ -3,7 +3,9 @@ import modelUrl from '../../assets/models/rocket.glb?url';
 import { loadModel } from '../models/loadModel';
 import { createRocket } from '../models/rocket';
 import { buildStudioScene } from '../realism';
+import { createHand } from '../hand';
 import { bakeReflections, Surface } from '../sharedRenderer';
+import { pixelRatio } from '../sharpness';
 import { createFlame, createGlow, createSmoke } from './exhaust';
 import type { Flight, Pad } from './flight';
 import { createPilot } from './pilot';
@@ -19,7 +21,7 @@ import { TILT, VEHICLE } from './vehicle';
  * surfaces:   painted aluminium, chrome, dark deck: finishes.ts, wear in object space
  * camera:     orthographic, tipped 14 degrees, locked to the page; the vehicle is the only mover
  * motion:     heavy: hold, creep, accelerate; secondary action = masts and clamps falling away
- * must not:   rest on words or controls, vanish, point anywhere but along the way it travels
+ * must not:   leave the beam, hide words from someone who has stopped to read, vanish, or slip against the page
  */
 export interface Quality {
   lite: boolean;
@@ -31,9 +33,8 @@ export function pickQuality(): Quality {
     (navigator.hardwareConcurrency || 8) <= 4 ||
     window.matchMedia('(pointer: coarse)').matches ||
     window.innerWidth <= 680;
-  // Cap the pixels, not just the ratio: a 2400 px wide window is sharp enough already.
-  const byArea = Math.sqrt((lite ? 1.1e6 : 3.2e6) / (window.innerWidth * window.innerHeight));
-  return { lite, pixelRatio: Math.max(0.75, Math.min(window.devicePixelRatio || 1, 1.5, byArea)) };
+  // The boxes drawn here are small on a phone, whose screen shows every missing pixel.
+  return { lite, pixelRatio: Math.min(pixelRatio(window.devicePixelRatio), lite ? 2 : 1.5) };
 }
 
 /** The part of the window worth drawing: a box round a point, cut to the window. Screen pixels, y down. */
@@ -134,6 +135,8 @@ export async function createLaunchStage(
   scene.add(shadow);
 
   const pilot = createPilot();
+  /** Turns the rocket about its own axis while it stands on the pad. */
+  const hand = createHand();
   let flight: Flight | null = null;
   const smoke = createSmoke(
     quality.lite ? 30 : 76,
@@ -150,6 +153,9 @@ export async function createLaunchStage(
   sky.compileAsync(scene, camera).then(go, go);
 
   let lastDraw = -Infinity;
+  let lastScroll = NaN;
+  let stoppedAt = -Infinity;
+  let shade = 1;
   let lastTime = NaN;
   let slow = 0;
   let thinned = false;
@@ -160,14 +166,15 @@ export async function createLaunchStage(
   const Y = new T.Vector3(0, 1, 0);
   const Z = new T.Vector3(0, 0, 1);
 
-  const draw = (surface: Surface, box: ReturnType<typeof frameOf>) => {
+  /** `slide`: page scroll for the canvas that lies on the page, 0 for the one that lies on the window. */
+  const draw = (surface: Surface, box: ReturnType<typeof frameOf>, slide = 0) => {
     surface.setSize(box.width, box.height);
     camera.left = box.x;
     camera.right = box.x + box.width;
     camera.top = -box.y;
     camera.bottom = -box.y - box.height;
     camera.updateProjectionMatrix();
-    surface.domElement.style.transform = `translate(${box.x}px,${box.y}px)`;
+    surface.domElement.style.transform = `translate(${box.x}px,${box.y + slide}px)`;
     surface.render(scene, camera);
   };
   const wipe = (which: 'ground' | 'sky') => {
@@ -176,6 +183,7 @@ export async function createLaunchStage(
   };
 
   return {
+    hand,
     /** New page layout: new route and pads. */
     setFlight(next: Flight) {
       flight = next;
@@ -183,14 +191,15 @@ export async function createLaunchStage(
       lastDraw = -Infinity;
     },
     /** Draw for this page scroll. Called from the page's one animation loop. False until it can draw. */
-    frame(now: number, scroll: number) {
+    frame(now: number, scroll: number, time = 0) {
       if (!flight || !compiled) return false;
       const l = flight.layout;
       const dt = Number.isNaN(lastTime) ? 0 : Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
-      const pose = pilot.step(dt, scroll);
+      const pose = pilot.step(dt, scroll, time);
       if (!pose) return false;
       const u = pose.unit;
+      hand.step(dt);
       const seen = (pad: Pad) => {
         const deck = pad.y - scroll;
         return deck > -3.4 * pad.unit && deck < l.viewHeight + 4.5 * pad.unit;
@@ -203,7 +212,7 @@ export async function createLaunchStage(
       data.spot = [pose.x, pose.y, u].map((v) => v.toFixed(1)).join(',');
 
       // Standing on a pad with nothing burning, it needs few frames.
-      const quiet = pose.throttle === 0 && pose.smoke === 0;
+      const quiet = pose.throttle === 0 && pose.smoke === 0 && !hand.moving;
       const rest = quiet ? 90 : quality.lite ? 30 : 15;
       if (now - lastDraw < rest) return true;
       if (quality.lite && !quiet && !thinned) {
@@ -213,8 +222,8 @@ export async function createLaunchStage(
         if (slow > 14) {
           thinned = true;
           smoke.thin(0.55);
-          sky.setPixelRatio(Math.min(1, quality.pixelRatio));
-          ground.setPixelRatio(Math.min(1, quality.pixelRatio));
+          sky.setPixelRatio(Math.min(1.5, quality.pixelRatio));
+          ground.setPixelRatio(Math.min(1.5, quality.pixelRatio));
         }
       }
       lastDraw = now;
@@ -231,7 +240,7 @@ export async function createLaunchStage(
       if (base) flightSpace.position.z = (VEHICLE.nozzle + VEHICLE.centre) * base.unit * Math.sin(TILT);
       flightSpace.scale.setScalar(u);
       turn.setFromAxisAngle(Z, -pose.heading);
-      flightSpace.quaternion.copy(turn).multiply(lean).multiply(spin.setFromAxisAngle(Y, pose.roll));
+      flightSpace.quaternion.copy(turn).multiply(lean).multiply(spin.setFromAxisAngle(Y, pose.roll + hand.yaw));
       jetSpace.position.copy(flightSpace.position);
       jetSpace.scale.setScalar(u);
       jetSpace.quaternion.copy(turn);
@@ -285,7 +294,13 @@ export async function createLaunchStage(
         smoke.uniforms.uFire.value = power * (0.25 + 0.75 * near);
         smoke.uniforms.uLift.value = Math.min(pose.lift, 9);
         smoke.uniforms.uDust.value = which === 'dock' ? 1 : 0;
-        draw(ground, frameOf(l, pad.x, deck - 3 * pad.unit, 10.4 * pad.unit, 10 * pad.unit));
+        // This canvas lies on the page and scrolls with it, so the pad cannot slip between two
+        // drawings. That is why the box is not cut to the window, only to the page.
+        const size = 11.4 * pad.unit;
+        const above = Math.max(0, pad.y - 8 * pad.unit);
+        const below = Math.min(l.end + l.viewHeight, above + size);
+        const box = frameOf(l, pad.x, 0, 10.4 * pad.unit, 1);
+        draw(ground, { ...box, y: above - scroll, height: below - above }, scroll);
         live.ground = true;
       } else wipe('ground');
 
@@ -293,6 +308,11 @@ export async function createLaunchStage(
       if (!inside) {
         padSpace.visible = false;
         flightSpace.visible = jetSpace.visible = shadow.visible = true;
+        // Someone who stops to read gets to read: the rocket thins out over words.
+        if (scroll !== lastScroll) stoppedAt = now;
+        lastScroll = scroll;
+        const see = !pose.over ? 1 : now - stoppedAt > 350 ? 0.24 : 0.85;
+        if (see !== shade) skyCanvas.style.opacity = String((shade = see));
         draw(sky, frameOf(l, pose.x, pose.y, 7.6 * u, 7.6 * u));
         live.sky = true;
       } else wipe('sky');

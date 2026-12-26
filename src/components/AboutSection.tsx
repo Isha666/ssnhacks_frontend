@@ -89,7 +89,6 @@ export function AboutSection() {
     collaborate: null,
     compete: null,
   });
-  const rocketWrapRef = useRef<HTMLDivElement>(null);
 
   const [hoveredStage, setHoveredStage] = useState<StageId | null>(null);
   const [selectedStage, setSelectedStage] = useState<StageId | null>('collaborate');
@@ -140,9 +139,7 @@ export function AboutSection() {
       gsap.set(view, { yPercent: -rolledUp });
       gsap.set(frame, { yPercent: rolledUp });
       gsap.set(roller, { y: () => (-rolledUp / 100) * stage.offsetHeight, scaleY: 1.45 });
-      if (rocketWrapRef.current) {
-        gsap.set(rocketWrapRef.current, { y: 24, opacity: 0.45 });
-      }
+      // The rocket has no entrance: the live view takes over from its picture at any moment, in the same place.
       gsap.set(orderedPlates, { scale: 0.88, opacity: 0.25 });
 
       /* Unroll over the way in. The sheet is open, with its last line and the
@@ -161,19 +158,6 @@ export function AboutSection() {
       enterTl.to(view, { yPercent: 0, duration: 1, ease: 'none' }, 0);
       enterTl.to(frame, { yPercent: 0, duration: 1, ease: 'none' }, 0);
       enterTl.to(roller, { y: 0, scaleY: 1, duration: 1, ease: 'none' }, 0);
-
-      if (rocketWrapRef.current) {
-        enterTl.to(
-          rocketWrapRef.current,
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.82,
-            ease: 'power2.out',
-          },
-          0.16,
-        );
-      }
 
       enterTl.to(
         orderedPlates,
@@ -273,7 +257,7 @@ export function AboutSection() {
               ))}
             </svg>
 
-            <div className="rocket-svg-rig" ref={rocketWrapRef}>
+            <div className="rocket-svg-rig">
               {/* The launch scene draws over this picture once it is ready (BeamRocket). */}
               <img
                 className="rocket-still"

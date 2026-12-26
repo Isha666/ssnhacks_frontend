@@ -116,4 +116,31 @@ describe('tracks laboratory', () => {
     expect(code).toContain('usePropFrame(');
     expect(code).not.toMatch(/useFrame|getElapsedTime|performance\.now/);
   });
+
+  it('turned by hand, the nearest bell comes to the front and its track is chosen, both ways round', () => {
+    for (const way of [-1, 1]) {
+      c.setTrack(0, true);
+      for (let i = 0; i < 40; i++) c.drag((way * Math.PI * 2) / 5 / 40);
+      const track = c.release();
+      // Pulling the front to the right brings the bell on its left to the front.
+      expect(track).toBe(way > 0 ? 4 : 1);
+      c.setTrack(track); // what the page answers
+      run(3);
+      expect(c.turning()).toBe(false);
+      expect(Math.abs(lamp(track).x)).toBeLessThan(0.2);
+      expect(lamp(track).z).toBeGreaterThan(0.8);
+    }
+    // After a hand has let go, the buttons index one way again.
+    c.setTrack(1);
+    run(3);
+    expect(Math.abs(lamp(1).x)).toBeLessThan(0.2);
+  });
+
+  it('a pressed bell is the track that stands there', () => {
+    c.setTrack(3, true);
+    for (let i = 0; i < 5; i++) {
+      const p = lamp(i);
+      expect(c.trackAt(p.x, p.z)).toBe(i);
+    }
+  });
 });

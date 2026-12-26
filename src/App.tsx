@@ -589,7 +589,7 @@ export function App() {
                 label="3D five-capsule laboratory gallery"
                 poster={tracksStill}
               >
-                <TracksProp activeIndex={selectedTrackIndex} />
+                <TracksProp activeIndex={selectedTrackIndex} onPick={setSelectedTrackIndex} />
               </ViewportProp>
 
               <div className="section-actions">
@@ -760,7 +760,6 @@ export function App() {
               <ViewportProp
                 cameraPosition={[0, 0.15, 4.6]}
                 fov={36}
-                detailDpr={Math.min(window.devicePixelRatio || 1, 1.5)}
                 className="timeline-viewport" preload={() => import('./scene/TimelineProp')}
                 label="3D crimson time engine with rotating calendar drums, clock, and tesseract"
                 poster={timelineStill}
