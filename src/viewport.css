@@ -679,3 +679,10 @@
 @media(max-width:350px) {
   .about-section .orbit-plate-fill {padding-inline:6px;gap:.15rem;}
 }
+
+/* A section heading remains visible before and after participant sign-in. */
+#register {flex-direction:column;gap:clamp(.6rem,1.8svh,1.2rem);}
+#register .register-heading {width:100%;max-width:var(--page-width,1400px);margin:0 auto;}
+@media(max-width:680px) {
+  #register .register-heading {font-size:clamp(1.6rem,6vw,2.3rem);}
+}

@@ -777,6 +777,7 @@ export function App() {
 
         {/* 07 — Registration */}
         <section id="register" className="section">
+          <h2 className="section-title register-heading">Register</h2>
           <div className="section-grid register-grid">
             <div className="section-visual">
               <ViewportProp
@@ -883,7 +884,7 @@ export function App() {
                 The Uplink · Submission
               </div>
 
-              <h2 className="section-title">Transmit your build.</h2>
+              <h2 className="section-title">Submission</h2>
               <p className="section-subtitle">
                 Sign in to submit your build and proof. Preview only.
               </p>
