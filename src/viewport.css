@@ -686,3 +686,12 @@
 @media(max-width:680px) {
   #register .register-heading {font-size:clamp(1.6rem,6vw,2.3rem);}
 }
+
+/* Tall phones give the timeline more room; compact phones keep their existing fit. */
+@media(max-width:680px) and (min-height:860px) {
+  #timeline .timeline-sticky-stage {justify-content:flex-start;gap:1.35svh;padding-block:1.8svh;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(180px,23svh,235px);}
+  .page-main .timeline-grid {gap:.75rem;}
+  .page-main .timeline-grid .milestone-detail {padding:.9rem 1rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.92rem;line-height:1.5;}
+}
