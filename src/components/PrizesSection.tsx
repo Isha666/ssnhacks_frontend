@@ -175,6 +175,15 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
     const rememberTouch = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse') lastTouchY = event.clientY;
     };
+    const touchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touch || !touching || motion.matches) return;
+      lastTouchY = touch.clientY;
+      cancel();
+      const rect = map.getBoundingClientRect();
+      lens.classList.add('is-visible');
+      placeLens(touch.clientX - rect.left, touch.clientY - rect.top);
+    };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible && !map.classList.contains('map-discovered')) { map.classList.add('map-discovered'); grid.classList.add('map-revealed'); animate(); }
@@ -184,11 +193,12 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
     measure(); observer.observe(map);
     map.addEventListener('pointermove', rememberTouch, { passive: true });
     map.addEventListener('pointerdown', rememberTouch, { passive: true });
+    map.addEventListener('touchmove', touchMove, { passive: true });
     window.addEventListener('scroll', followScroll, { passive: true });
     window.addEventListener('pointerup', pointerEnd);
     window.addEventListener('touchend', pointerEnd, { passive: true });
     map.addEventListener('pointermove', pointerMove); map.addEventListener('pointerleave', pointerLeave); map.addEventListener('pointerdown', pointerDown);
-    return () => { map.removeEventListener('pointermove', rememberTouch); map.removeEventListener('pointerdown', rememberTouch); window.removeEventListener('scroll', followScroll); window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('touchend', pointerEnd); cancel(); observer.disconnect(); resize.disconnect(); map.removeEventListener('pointermove', pointerMove); map.removeEventListener('pointerleave', pointerLeave); map.removeEventListener('pointerdown', pointerDown); moveToStop.current = () => {}; };
+    return () => { map.removeEventListener('touchmove', touchMove); map.removeEventListener('pointermove', rememberTouch); map.removeEventListener('pointerdown', rememberTouch); window.removeEventListener('scroll', followScroll); window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('touchend', pointerEnd); cancel(); observer.disconnect(); resize.disconnect(); map.removeEventListener('pointermove', pointerMove); map.removeEventListener('pointerleave', pointerLeave); map.removeEventListener('pointerdown', pointerDown); moveToStop.current = () => {}; };
   }, []);
 
   const select = (index: number) => { setActive(index); moveToStop.current(index); };
