@@ -345,7 +345,8 @@ export function App() {
       sectionTop = rect.top + window.scrollY;
       sectionHeight = rect.height;
       stageHeight = stage.offsetHeight;
-      pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+      const parsedTop = parseFloat(getComputedStyle(stage).top);
+      pinTop = Number.isFinite(parsedTop) ? parsedTop : 64;
       schedule();
     };
     const observer = new ResizeObserver(measure);
@@ -371,8 +372,12 @@ export function App() {
     const section = timelineSectionRef.current;
     const stage = timelineStageRef.current;
     if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
-    const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
+    const parsedTop = parseFloat(getComputedStyle(stage).top);
+    const pinTop = Number.isFinite(parsedTop) ? parsedTop : 64;
+    const effectiveStage = pinTop < 0
+      ? stage.offsetHeight
+      : Math.max(stage.offsetHeight, Math.max(0, window.innerHeight - pinTop));
+    const travel = Math.max(0, section.offsetHeight - effectiveStage);
     const position = (index + .5) / MILESTONES.length;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
   };
@@ -777,7 +782,13 @@ export function App() {
 
         {/* 07 — Registration */}
         <section id="register" className="section">
-          <h2 className="section-title register-heading">Register</h2>
+          <header className="register-header">
+            <div className="section-eyebrow eyebrow-mint">
+              <span className="eyebrow-line" aria-hidden="true" />
+              Team Entry · Registration
+            </div>
+            <h2 className="section-title register-heading">Registration</h2>
+          </header>
           <div className="section-grid register-grid">
             <div className="section-visual">
               <ViewportProp

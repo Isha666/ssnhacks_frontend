@@ -26,4 +26,12 @@ describe('computeTimelineStep', () => {
   it('clamps cleanly past the end of the timeline', () => {
     expect(computeTimelineStep({ ...base, sectionTop: -2200 })).toEqual({ progress: 1, index: 5 });
   });
+
+  it('uses stageHeight cleanly when mobile sticky pinTop is negative', () => {
+    // travel = 2400 - 700 = 1700 -> sectionTop moves from -158 down to -1858
+    const mobile = { sectionHeight: 2400, stageHeight: 700, viewportHeight: 844, pinTop: -158, count: 6 };
+    expect(computeTimelineStep({ ...mobile, sectionTop: -158 })).toEqual({ progress: 0, index: 0 });
+    expect(computeTimelineStep({ ...mobile, sectionTop: -158 - 850 }).index).toBe(3);
+    expect(computeTimelineStep({ ...mobile, sectionTop: -158 - 1700 })).toEqual({ progress: 1, index: 5 });
+  });
 });

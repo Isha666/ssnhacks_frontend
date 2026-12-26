@@ -17,7 +17,9 @@ export function computeTimelineStep({
   count: number;
 }): { progress: number; index: number } {
   const safeCount = Math.max(1, count);
-  const effectiveStage = Math.max(stageHeight, Math.max(0, viewportHeight - pinTop));
+  const effectiveStage = pinTop < 0
+    ? stageHeight
+    : Math.max(stageHeight, Math.max(0, viewportHeight - pinTop));
   const travel = Math.max(1, sectionHeight - effectiveStage);
   const scrolled = pinTop - sectionTop;
   const progress = Math.max(0, Math.min(1, scrolled / travel));
