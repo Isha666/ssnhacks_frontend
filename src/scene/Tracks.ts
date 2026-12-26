@@ -13,6 +13,7 @@ export const TRACKS_PARTS = ['carousel', 'rotor', 'chain'] as const;
 const TURN = Math.PI * 2;
 const BAYS = TRACKS.length;
 const STEP = TURN / BAYS;
+const bay = (n: number) => ((Math.round(n) % BAYS) + BAYS) % BAYS;
 /** Middle of the front bell. */
 const BELL = { y: 1.45, z: 1.42 };
 const FONT = '"Local Space Grotesk", "Space Grotesk", Arial, sans-serif';
@@ -61,7 +62,7 @@ function plateFaces() {
 
 /**
  * Every control of the Tracks laboratory: five instruments under glass on an
- * indexing table. Like a real tool changer the table only indexes one way.
+ * indexing table. Like a real tool changer the table only indexes one way, unless a hand turns it.
  */
 export function createTracks(model: T.Object3D) {
   const root = new T.Group();
@@ -105,8 +106,11 @@ export function createTracks(model: T.Object3D) {
   root.add(shine);
 
   let active = 0;
-  let stops = 0; // bays travelled since the start, never goes down
+  let stops = 0; // the bay the table is going to, counted on from the start
+  let flick = 0;
   const table = { at: 0, speed: 0 };
+  /** Held or let go by hand: only then may the table also turn back. */
+  let hand: 'off' | 'held' | 'free' = 'off';
   const focus: number[] = TRACKS.map((_, i) => (i === 0 ? 1 : 0));
   let rotor = 0;
   let chain = 0;
@@ -130,7 +134,9 @@ export function createTracks(model: T.Object3D) {
     root,
     /** Bring a track to the front. The table takes the next bays in order until it gets there. */
     setTrack(index: number, snap = false) {
-      const next = ((Math.round(index) % BAYS) + BAYS) % BAYS;
+      const next = bay(index);
+      if (next === active && !snap) return;
+      hand = 'off';
       stops += (next - active + BAYS) % BAYS;
       active = next;
       if (!snap) return;
@@ -139,16 +145,42 @@ export function createTracks(model: T.Object3D) {
       apply();
     },
     /** True while the table travels, so the shadow has to follow it. */
-    turning: () => table.at < stops,
+    turning: () => hand === 'held' || table.at !== stops,
+    /** Turn the table by hand, in radians; positive turns the front to the right. */
+    drag(angle: number) {
+      hand = 'held';
+      const by = -angle / STEP;
+      table.at += by;
+      flick = by;
+      apply();
+    },
+    /** Let go: the table finds the nearest bay, a flick carries it one further. Returns that track. */
+    release() {
+      if (hand !== 'held') return active;
+      hand = 'free';
+      stops = Math.round(table.at + Math.max(-0.6, Math.min(0.6, flick * 9)));
+      flick = table.speed = 0;
+      active = bay(stops);
+      return active;
+    },
+    /** The track whose bell stands at this place, in the space of `root`. */
+    trackAt(x: number, z: number) {
+      return bay(table.at + Math.atan2(x, z) / STEP);
+    },
     update(dt: number) {
       time += dt;
       // Critically damped: leaves and arrives gently, and never swings back.
       const k = 17;
-      table.speed = Math.max(0, table.speed + ((stops - table.at) * k - table.speed * 2 * Math.sqrt(k)) * dt);
-      table.at = Math.min(stops, table.at + table.speed * dt);
+      if (hand !== 'held') {
+        const way = Math.sign(stops - table.at);
+        table.speed += ((stops - table.at) * k - table.speed * 2 * Math.sqrt(k)) * dt;
+        if (hand === 'off') table.speed = Math.max(0, table.speed);
+        table.at += table.speed * dt;
+        if (way && Math.sign(stops - table.at) !== way) table.at = stops;
+      }
       // Within a tenth of a degree it has landed; the shadow can rest too.
-      if (stops - table.at < 0.0015) Object.assign(table, { at: stops, speed: 0 });
-      const near = 1 - T.MathUtils.smoothstep(stops - table.at, 0.05, 0.6);
+      if (hand !== 'held' && Math.abs(stops - table.at) < 0.0015) Object.assign(table, { at: stops, speed: 0 });
+      const near = 1 - T.MathUtils.smoothstep(Math.abs(stops - table.at), 0.05, 0.6);
       focus.forEach((v, i) => (focus[i] = approach(v, i === active ? near : 0, 6, dt)));
       rotor += dt * (0.7 + 2.2 * focus[3]);
       chain += dt * (0.18 + 0.4 * focus[2]);

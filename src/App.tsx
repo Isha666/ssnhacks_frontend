@@ -589,7 +589,7 @@ export function App() {
                 label="3D five-capsule laboratory gallery"
                 poster={tracksStill}
               >
-                <TracksProp activeIndex={selectedTrackIndex} />
+                <TracksProp activeIndex={selectedTrackIndex} onPick={setSelectedTrackIndex} />
               </ViewportProp>
 
               <div className="section-actions">
