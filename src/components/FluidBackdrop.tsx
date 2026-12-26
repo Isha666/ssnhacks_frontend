@@ -412,7 +412,7 @@ function drawLight(canvas: HTMLCanvasElement) {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      route = createBeamRoute(centers, window.innerWidth, viewH, SECTION_PALETTES.length, measurePad(), measureDock());
+      route = createBeamRoute(centers, canvas.clientWidth, viewH, SECTION_PALETTES.length, measurePad(), measureDock());
       pxToDocY = route.map;
       ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;

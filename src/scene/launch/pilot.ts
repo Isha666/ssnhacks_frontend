@@ -1,6 +1,6 @@
 import type { Flight, Pad } from './flight';
 import { standing } from './flight';
-import { extent } from './route';
+import { extent, leanAt } from './route';
 import { BASE_ROLL } from './vehicle';
 
 export interface Pose {
@@ -23,6 +23,8 @@ export interface Pose {
   open: { pad: number; dock: number };
   /** Age of the smoke cloud: 0 none, 1 gone. */
   smoke: number;
+  /** Words or controls lie under it here. */
+  over: boolean;
 }
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -70,16 +72,18 @@ export function createPilot() {
   let mark = NaN;
   let angle = 0;
   let turning = 0;
+  /** Lean along the beam, added to the turn. */
+  let lean = 0;
   const off = { x: 0, y: 0, vx: 0, vy: 0, unit: 0 };
-  let leg = -1;
-  let last: { x: number; y: number; unit: number } | null = null;
+  let last: { y: number; unit: number } | null = null;
   let smoke = 0;
   let source: 'pad' | 'dock' = 'pad';
   let pace = 0;
   let previous: { x: number; page: number } | null = null;
   let drawn: { x: number; y: number; unit: number } | null = null;
+  let replanned = false;
 
-  const step = (dt: number, scroll: number): Pose | null => {
+  const step = (dt: number, scroll: number, time = 0): Pose | null => {
     if (!flight) return null;
     const l = flight.layout;
     const goal = flight.goal(scroll);
@@ -125,23 +129,21 @@ export function createPilot() {
       landing = wantDock > landing ? Math.min(1, landing + r) : Math.max(wantDock, landing - r);
     }
 
-    // ---- free flight: a clear spot in the window, reached smoothly after each hop ----
-    const spot = flight.route.at(scroll);
-    if (last && leg !== spot.leg) {
-      off.x += last.x - spot.x;
+    // ---- free flight: on the beam, always. Only its height in the window and its size ease. ----
+    const spot = flight.route.at(scroll, time);
+    if (last && replanned) {
       off.y += last.y - spot.y;
       off.unit += last.unit - spot.unit;
     }
+    replanned = false;
     if (fromHere && drawn) {
       const e = extent(spot.unit);
-      off.x = clamp(drawn.x, e.x, l.viewWidth - e.x) - spot.x;
       off.y = clamp(drawn.y, l.nav + e.y, l.viewHeight - e.y) - spot.y;
+      off.x = clamp(drawn.x, e.x, l.viewWidth - e.x) - l.beamAt(scroll + spot.y + off.y, time);
       off.unit = drawn.unit - spot.unit;
       off.vx = off.vy = 0;
     }
-    leg = spot.leg;
-    last = { x: spot.x, y: spot.y, unit: spot.unit };
-    // Quick enough to be off the words it crosses within half a second.
+    last = { y: spot.y, unit: spot.unit };
     const w = 10;
     for (const [p, v] of [['x', 'vx'], ['y', 'vy']] as const) {
       const a = off[v] + w * off[p];
@@ -151,7 +153,8 @@ export function createPilot() {
       off[p] = now;
     }
     off.unit *= Math.exp(-w * dt);
-    const cruise = { x: spot.x + off.x, y: spot.y + off.y, unit: Math.max(4, spot.unit + off.unit) };
+    const height = spot.y + off.y;
+    const cruise = { x: l.beamAt(scroll + height, time) + off.x, y: height, unit: Math.max(4, spot.unit + off.unit) };
 
     // ---- compose ----
     const over = (pad: Pad) => {
@@ -193,18 +196,17 @@ export function createPilot() {
 
     drawn = { x, y, unit };
 
-    // ---- nose: along the way it travels, turned by hand, never flipped ----
+    // ---- nose: along the beam, the way it travels; turned by hand, never flipped ----
     const page = y + scroll;
-    let lean = 0;
     if (previous && dt > 0) {
-      const vx = (x - previous.x) / dt;
-      const vy = (page - previous.page) / dt;
-      const speed = Math.hypot(vx, vy);
+      const speed = Math.hypot(x - previous.x, page - previous.page) / dt;
       pace += (clamp(speed / 1400) - pace) * (1 - Math.exp(-dt * 5));
-      if (free && speed > 60) lean = Math.atan2(vx * travel, Math.max(Math.abs(vy), 90)) * smooth((speed - 60) / 240);
     }
     previous = { x, page };
-    const aim = upright > 0.5 || travel === -1 ? clamp(lean, -0.9, 0.9) * (1 - upright) : Math.PI - clamp(lean, -0.9, 0.9);
+    // Down the beam the nose points at its lower end, up the beam at its upper end: the same line.
+    const along = free ? -leanAt(l.beamAt, page, time) : 0;
+    lean += (along - lean) * (1 - Math.exp(-dt * 18));
+    const aim = upright > 0.5 || travel === -1 ? 0 : Math.PI;
     // The nearest equal angle, so it turns the short way and can change its mind half way.
     const target = angle + Math.atan2(Math.sin(aim - angle), Math.cos(aim - angle));
     const k = 9;
@@ -217,6 +219,7 @@ export function createPilot() {
     if (parked) {
       angle = 0;
       turning = 0;
+      lean = 0;
     }
 
     // ---- fire and smoke ----
@@ -242,7 +245,7 @@ export function createPilot() {
       at,
       x,
       y,
-      heading: angle,
+      heading: angle + lean,
       roll: BASE_ROLL + (free ? clamp(turning * 0.12, -0.7, 0.7) : 0),
       unit,
       throttle,
@@ -250,6 +253,7 @@ export function createPilot() {
       shake: launch > 0 && launch < 1.25 ? lit * (1 - smooth((launch - 1) / 0.25)) : 0,
       open: { pad: smooth((launch - 0.75) / 0.25), dock: 1 - smooth((landing - 0.72) / 0.28) },
       smoke,
+      over: at === 'air' && !spot.clear,
     };
   };
 
@@ -257,8 +261,7 @@ export function createPilot() {
     /** A new page layout. Keeps what the rocket was doing. */
     setFlight(next: Flight) {
       flight = next;
-      leg = -1;
-      last = null;
+      replanned = true;
     },
     step,
     smokeAt: () => source,

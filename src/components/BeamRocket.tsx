@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
+import { followPointer } from '../scene/hand';
 import '../scene/launch/launch.css';
 import { measureDock, measureObstacles, measurePad } from '../scene/launch/measure';
 import { planFlight } from '../scene/launch/plan';
@@ -31,6 +32,7 @@ export function BeamRocket() {
     let planning: Generator<void, Flight> | null = null;
     let planned = false;
     let unsubscribe = () => {};
+    let letGo = () => {};
 
     const plan = (frame: BeamFrame) => {
       const pad = measurePad();
@@ -69,10 +71,12 @@ export function BeamRocket() {
       const made = await createLaunchStage(ground, sky, pickQuality());
       if (!live) return made.dispose();
       stage = made;
+      const rig = about.querySelector<HTMLElement>('.rocket-svg-rig');
+      if (rig) letGo = followPointer(rig, made.hand);
       unsubscribe = subscribeBeam((frame) => {
         if (route !== frame.route) plan(frame);
         work();
-        const drawn = stage?.frame(frame.now, frame.scrollY);
+        const drawn = stage?.frame(frame.now, frame.scrollY, frame.time);
         // Fade the still out over the first drawn frame, which shows the same pose.
         if (drawn && !root.classList.contains('launch-live')) root.classList.add('launch-live');
         const gone = stage?.away() ?? false;
@@ -113,6 +117,7 @@ export function BeamRocket() {
       window.removeEventListener('load', later);
       window.clearTimeout(idle);
       unsubscribe();
+      letGo();
       stage?.dispose();
       root.classList.remove('launch-live', 'launch-away');
     };
