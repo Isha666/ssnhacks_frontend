@@ -458,11 +458,8 @@
 }
 #timeline .timeline-scrub-track {display:block;}
 @media(max-width:680px) {
-  #timeline.timeline-scroll-section {--timeline-pin:-158px;}
+  #timeline.timeline-scroll-section {--timeline-pin:66px;min-height:calc(340dvh - var(--timeline-pin));}
   #timeline .timeline-scrub-track {height:4px;margin-top:.4rem;}
-}
-@media(max-width:680px) and (max-height:690px) {
-  #timeline.timeline-scroll-section {--timeline-pin:-128px;}
 }
 @media(prefers-reduced-motion:reduce) {
   #timeline.timeline-scroll-section {min-height:calc(100svh - var(--timeline-pin));}
@@ -714,11 +711,73 @@
   #register .register-heading {font-size:clamp(1.75rem,7vw,2.45rem);}
 }
 
-/* Tall phones give the timeline more room; compact phones keep their existing fit. */
-@media(max-width:680px) and (min-height:860px) {
-  #timeline .timeline-sticky-stage {justify-content:flex-start;gap:.8svh;padding-block:1svh;}
-  .page-main .timeline-machine .timeline-viewport {height:clamp(145px,19svh,185px);}
-  .page-main .timeline-grid {gap:.65rem;}
-  .page-main .timeline-grid .milestone-detail {padding:.8rem .95rem;}
-  .page-main .timeline-grid .milestone-detail p {font-size:.88rem;line-height:1.45;}
+/* Option 1: full-screen balanced vertical stack across all portrait phones (zero side-by-side squeeze or bottom void). */
+@media(max-width:680px) {
+  #timeline .timeline-sticky-stage {
+    min-height:calc(100dvh - var(--timeline-pin));
+    justify-content:space-evenly;
+    padding-block:clamp(.55rem,1.6dvh,1.1rem);
+    gap:clamp(.45rem,1.4dvh,.95rem);
+  }
+  .page-main .timeline-heading {padding-inline:0;}
+  .page-main .timeline-heading .section-title {font-size:clamp(1.65rem,6.5vw,2.35rem);line-height:1.05;}
+  .page-main .timeline-title-group > p {font-size:.86rem;margin-top:.18rem;}
+  .page-main .timeline-grid {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"timer" "machine" "schedule";
+    gap:clamp(.5rem,1.6dvh,1rem);
+    align-items:stretch;
+  }
+  .page-main .timeline-summary {padding-top:0;}
+  .page-main .timeline-summary .alarm-clock {max-width:100%;padding:.46rem .68rem;}
+  .page-main .alarm-clock .countdown-label {margin-bottom:.22rem;font-size:.52rem;}
+  .page-main .alarm-clock .countdown-strip {padding:.26rem .45rem;gap:.35rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:clamp(1.05rem,4.6vw,1.5rem);}
+  .page-main .alarm-clock .countdown-strip span {font-size:.52rem;}
+  .page-main .alarm-clock .ist-clock {margin-top:.22rem;padding-top:.22rem;font-size:.5rem;}
+  .page-main .timeline-summary .milestone-instruction {margin:.38rem 0 0;font-size:.73rem;text-align:center;}
+  .page-main .timeline-machine {align-items:center;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(124px,20dvh,190px);}
+  .page-main .timeline-machine .roller-control {min-height:36px;margin-top:.25rem;font-size:.74rem;}
+  .page-main .timeline-grid .milestone-dial {height:98px;margin:.15rem 0 .25rem;}
+  .page-main .timeline-grid .dial-phone-arc,.page-main .timeline-grid .milestones-rail {height:96px;}
+  .page-main .timeline-grid .milestone-detail {padding:.72rem .88rem;gap:.38rem .7rem;min-height:0;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.83rem;line-height:1.42;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:38px;}
+}
+@media(max-width:680px) and (max-height:730px) {
+  #timeline .timeline-sticky-stage {gap:.28rem;padding-block:.3rem;}
+  .page-main .timeline-grid {gap:.32rem;}
+  .page-main .timeline-heading .section-title {font-size:1.38rem;}
+  .page-main .timeline-title-group > p {font-size:.76rem;margin-top:.1rem;}
+  .page-main .timeline-summary .alarm-clock {padding:.34rem .55rem;}
+  .page-main .alarm-clock .countdown-label {margin-bottom:.12rem;font-size:.48rem;}
+  .page-main .alarm-clock .countdown-strip {padding:.18rem .35rem;}
+  .page-main .alarm-clock .countdown-strip strong {font-size:1rem;}
+  .page-main .alarm-clock .ist-clock {display:none;}
+  .page-main .timeline-summary .milestone-instruction {margin-top:.22rem;font-size:.66rem;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(94px,16dvh,122px);}
+  .page-main .timeline-machine .roller-control {min-height:30px;margin-top:.12rem;padding:.2rem .55rem;font-size:.68rem;}
+  .page-main .timeline-grid .milestone-dial {height:86px;margin:.08rem 0;}
+  .page-main .timeline-grid .dial-phone-arc,.page-main .timeline-grid .milestones-rail {height:84px;}
+  .page-main .timeline-grid .milestone-dot {width:30px;height:30px;font-size:.76rem;}
+  .page-main .timeline-grid .milestone-btn {gap:.18rem;}
+  .page-main .timeline-grid .milestone-detail {padding:.5rem .7rem;gap:.25rem .55rem;}
+  .page-main .timeline-grid .milestone-number {font-size:1.85rem;padding-right:.45rem;}
+  .page-main .timeline-grid .milestone-detail h3 {font-size:1rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.75rem;line-height:1.32;}
+  .page-main .timeline-grid .milestone-controls .btn {min-height:30px;font-size:.75rem;}
+}
+
+/* Larger phone frames for Registration, Submission and Contact 3D models. */
+@media(max-width:680px) {
+  .page-main .register-grid .register-viewport {height:clamp(195px,28svh,270px);}
+  .page-main .submit-grid {grid-template-columns:minmax(0,1fr) minmax(0,.92fr);}
+  .page-main .submit-grid .section-visual .submit-viewport {height:clamp(190px,28svh,260px);}
+  .page-main .contact-grid .signal-viewport {height:clamp(195px,28svh,270px);}
+}
+@media(max-width:680px) and (max-height:690px) {
+  .page-main .register-grid .register-viewport {height:clamp(145px,24svh,190px);}
+  .page-main .submit-grid .section-visual .submit-viewport {height:clamp(145px,24svh,190px);}
+  .page-main .contact-grid .signal-viewport {height:clamp(145px,24svh,190px);}
 }
