@@ -139,10 +139,10 @@ export async function createLaunchStage(
   const hand = createHand();
   let flight: Flight | null = null;
   const smoke = createSmoke(
-    quality.lite ? 30 : 76,
-    quality.lite ? 9 : 22,
+    quality.lite ? 60 : 76,
+    quality.lite ? 18 : 22,
     (clock) => Math.min(2.4, Math.max(0, clock - 0.3) * 12),
-    quality.lite ? 2 : 4,
+    quality.lite ? 3 : 4,
   );
   padSpace.add(smoke.mesh);
   /** Shaders are compiled off the main thread; nothing is drawn before they are ready. */
@@ -213,7 +213,7 @@ export async function createLaunchStage(
 
       // Standing on a pad with nothing burning, it needs few frames.
       const quiet = pose.throttle === 0 && pose.smoke === 0 && !hand.moving;
-      const rest = quiet ? 90 : quality.lite ? 30 : 15;
+      const rest = quiet ? 90 : quality.lite && pose.at === 'air' ? 25 : 15;
       if (now - lastDraw < rest) return true;
       if (quality.lite && !quiet && !thinned) {
         // A phone that cannot keep up gets a simpler cloud and fewer pixels.
@@ -234,7 +234,7 @@ export async function createLaunchStage(
       const near = home ? Math.exp(-pose.lift * 0.75) : 0;
 
       // ---- the vehicle ----
-      const jolt = pose.shake * 0.011 * u;
+      const jolt = pose.shake * Math.max(0.011 * u, 0.85);
       flightSpace.position.set(pose.x + Math.sin(s * 71) * jolt, -pose.y + Math.sin(s * 83 + 1) * jolt * 0.6, 0);
       const base = pose.at === 'air' ? null : l[pose.at];
       if (base) flightSpace.position.z = (VEHICLE.nozzle + VEHICLE.centre) * base.unit * Math.sin(TILT);

@@ -34,10 +34,10 @@ export const standing = (pad: Pad) => pad.y - (VEHICLE.nozzle + VEHICLE.centre) 
 export function* flightPlan(l: FlightLayout): Generator<void, Flight> {
   const vh = l.viewHeight;
   // While About is being read the rocket stands quietly. It lights and leaves on the next bit of scroll.
-  // Where the pad stands high in the window (phones), it goes before the pad slides under the bar.
-  const inSight = l.pad.y - l.nav - 4.3 * l.pad.unit;
+  // Where the pad stands high in the window (phones), it goes while the pad is still near center screen.
+  const inSight = l.pad.y - l.nav - Math.max(4.3 * l.pad.unit, 0.42 * vh);
   const release = Math.max(Math.min(l.settled - 0.04 * vh, inSight), l.pad.y - 0.78 * vh);
-  const ignite = release - 0.12 * vh;
+  const ignite = release - 0.14 * vh;
   // It comes down as soon as the dock is in the window with room above it for the landing.
   const land = Math.min(l.end - 4, l.dock.y + 0.6 * l.dock.unit - vh);
   const route = yield* routePlan({
