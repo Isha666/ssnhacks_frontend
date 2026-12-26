@@ -159,7 +159,7 @@ function TrackIcon({ id }: { id: string }) {
 }
 
 export function App() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, registered, completeRegistration } = useAuth();
   const [heroFontReady, setHeroFontReady] = useState(false);
   useEffect(() => {
     let active = true;
@@ -171,7 +171,7 @@ export function App() {
   const [activeMilestone, setActiveMilestone] = useState(0);
   const timelineSectionRef = useRef<HTMLElement>(null);
   const timelineStageRef = useRef<HTMLDivElement>(null);
-  const [regSubmitted, setRegSubmitted] = useState(false);
+  const [regSubmitted, setRegSubmitted] = useState(registered);
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
   const [submissionStep, setSubmissionStep] = useState(0);
@@ -382,6 +382,7 @@ export function App() {
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
+    completeRegistration();
     setRegSubmitted(true);
     setPrintSequence((sequence) => sequence + 1);
   };
@@ -865,7 +866,7 @@ export function App() {
                   </button>
                   {regSubmitted && (
                     <span className="mint-status" role="status">
-                      Preview slip printed for {regTeam || 'your team'}.
+                      Preview slip printed for {regTeam || 'your team'}. <a href="#submit">Go to Submission →</a>
                     </span>
                   )}
                 </div>
@@ -876,7 +877,7 @@ export function App() {
         </section>
 
         {/* 08 — Submission: The Uplink */}
-        <section id="submit" className="section">
+        {registered && <section id="submit" className="section">
           <div className="section-grid submit-grid">
             <div className="section-content">
               <div className="section-eyebrow eyebrow-turquoise">
@@ -974,7 +975,7 @@ export function App() {
               </ViewportProp>
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* 09 — FAQ: The Oracle */}
         <section id="faq" className="section">

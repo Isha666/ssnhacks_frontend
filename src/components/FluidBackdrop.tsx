@@ -7,6 +7,7 @@ import { measureDock, measurePad, measureWords } from '../scene/launch/measure';
 import { publishBeam } from '../scene/beamJourney';
 import { whenIdle } from '../scene/whenIdle';
 
+const SECTION_IDS = ['hero', 'about', 'brochure', 'prizes', 'tracks', 'timeline', 'register', 'submit', 'faq', 'contact'];
 const SECTION_PALETTES: Array<{
   a: [number, number, number];
   b: [number, number, number];
@@ -363,6 +364,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let level = 0;
     let maxScroll = 1;
     let centers: number[] = [];
+    let palettes = SECTION_PALETTES;
     let route = createBeamRoute([], window.innerWidth, viewH);
     let pxToDocY = route.map;
     let geometryDirty = true;
@@ -408,11 +410,13 @@ function drawLight(canvas: HTMLCanvasElement) {
         }
       }
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
-      centers = Array.from(document.querySelectorAll('main > section'), (section) => {
+      const sections = [...document.querySelectorAll('main > section')];
+      palettes = sections.map(section => SECTION_PALETTES[SECTION_IDS.indexOf(section.id)] ?? SECTION_PALETTES[0]);
+      centers = Array.from(sections, (section) => {
         const rect = section.getBoundingClientRect();
         return rect.top + window.scrollY + rect.height / 2;
       });
-      route = createBeamRoute(centers, canvas.clientWidth, viewH, SECTION_PALETTES.length, measurePad(), measureDock());
+      route = createBeamRoute(centers, canvas.clientWidth, viewH, palettes.length, measurePad(), measureDock());
       pxToDocY = route.map;
       ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
       geometryDirty = true;
@@ -470,7 +474,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uViewHeight, viewH);
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
-      const sectionsCount = SECTION_PALETTES.length;
+      const sectionsCount = palettes.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
         : Math.max(0.60, Math.min(sectionsCount + 0.2, route.dock.doc, docFocus + 0.22));
@@ -483,8 +487,8 @@ function drawLight(canvas: HTMLCanvasElement) {
       const rawT = shifted - i0;
       const edge = Math.max(0, Math.min(1, (rawT - 0.26) / 0.48));
       const mixT = edge * edge * (3 - 2 * edge);
-      const p0 = SECTION_PALETTES[i0];
-      const p1 = SECTION_PALETTES[i1];
+      const p0 = palettes[i0];
+      const p1 = palettes[i1];
 
       const cA = lerp3(p0.a, p1.a, mixT);
       const cB = lerp3(p0.b, p1.b, mixT);

@@ -15,7 +15,8 @@ const NAV_ITEMS = [
 ];
 
 export function Navbar() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, registered } = useAuth();
+  const navItems = NAV_ITEMS.filter(item => registered || item.href !== '#submit');
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [activeSection, setActiveSection] = useState('#hero');
@@ -51,7 +52,7 @@ export function Navbar() {
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
     };
-  }, []);
+  }, [registered]);
 
   useLayoutEffect(() => {
     const nav = desktopNav.current;
@@ -96,7 +97,7 @@ export function Navbar() {
         </a>
 
         <nav ref={desktopNav} className="nav-links" aria-label="Primary">
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}
@@ -151,7 +152,7 @@ export function Navbar() {
         <nav className="nav-mobile-drawer" aria-label="Mobile navigation">
           <a href="?next=register#login" onClick={() => setMenuOpen(false)}>Participant sign in</a>
           {user && <button onClick={signOut}>Sign out of preview</button>}
-          {NAV_ITEMS.map((item) => (
+          {navItems.map((item) => (
             <a
               key={item.href}
               href={item.href}

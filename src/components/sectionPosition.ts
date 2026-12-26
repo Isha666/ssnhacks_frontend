@@ -16,7 +16,7 @@ export function useSectionPosition(login: boolean) {
       if (value && typeof value.id === 'string' && Number.isFinite(value.offset)) saved = value;
     } catch { /* Storage may be disabled. Direct section links still work. */ }
     const hash = location.hash.slice(1);
-    const restoreSaved = navigation?.type === 'reload' && saved && (!hash || hash === saved.id);
+    const restoreSaved = navigation?.type === 'reload' && saved;
     const id = restoreSaved ? saved!.id : hash;
     const observer = new MutationObserver(schedule);
     const move = () => {
