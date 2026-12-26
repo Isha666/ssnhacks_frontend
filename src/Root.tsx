@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthProvider';
 import './auth/participant.css';
+import { useSectionPosition } from './components/sectionPosition';
 const Website = lazy(() => {
   const page = import('./App');
   if (!location.hash || location.hash === '#hero') {
@@ -20,21 +21,6 @@ export default function Root() {
     window.addEventListener('hashchange', update);
     return () => window.removeEventListener('hashchange', update);
   }, []);
-  useEffect(() => {
-    if (login) return;
-    // The site is lazy-mounted after login; wait for its target before restoring position.
-    const id = location.hash.slice(1);
-    if (!['register', 'submit', 'hero'].includes(id)) return;
-    const move = () => {
-      const target = document.getElementById(id);
-      if (!target) return false;
-      target.scrollIntoView({ block: 'start' });
-      return true;
-    };
-    if (move()) return;
-    const observer = new MutationObserver(() => { if (move()) observer.disconnect(); });
-    observer.observe(document.getElementById('root')!, { childList: true, subtree: true });
-    return () => observer.disconnect();
-  }, [login]);
+  useSectionPosition(login);
   return <AuthProvider><Suspense fallback={<div className="pass-loading" role="status">Opening SSN HACKS…</div>}>{login ? <Login/> : <Website/>}</Suspense></AuthProvider>;
 }
