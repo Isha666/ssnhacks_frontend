@@ -104,15 +104,15 @@ export function BeamRocket() {
       begin();
     };
     const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const computer = window.matchMedia('(pointer: fine)').matches && !saving;
+    const preload = !saving;
     const later = () => {
-      idle = window.setTimeout(once, 1500);
+      idle = window.setTimeout(once, 1200);
     };
     if (window.scrollY > 0) once();
     else {
       window.addEventListener('scroll', once, { passive: true, once: true });
-      if (computer && document.readyState === 'complete') later();
-      else if (computer) window.addEventListener('load', later, { once: true });
+      if (preload && document.readyState === 'complete') later();
+      else if (preload) window.addEventListener('load', later, { once: true });
     }
 
     return () => {

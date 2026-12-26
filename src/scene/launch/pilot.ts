@@ -38,7 +38,7 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 export const JITTER = 42;
 /** Seconds from the clamps to free flight, and back. */
 export const CLIMB = 1.7;
-const IGNITION = 0.9;
+const IGNITION = 0.72;
 /** How high above a pad it climbs before it turns, in pad units. */
 const HEIGHT = 2.6;
 
@@ -91,8 +91,9 @@ export function createPilot() {
     // ---- which way is the visitor going? Small wobbles do not count. ----
     if (Number.isNaN(mark)) {
       mark = scroll;
-      // Arriving somewhere in the middle: already flying, or already docked.
-      launch = goal === 'ready' ? 0 : goal === 'ignition' ? 1 : 2;
+      // Arriving mid-page starts flying/docked, but while the pad is still clearly in view let ignition run.
+      const padOnScreen = l.pad.y - scroll > l.nav + 1.5 * l.pad.unit && l.pad.y - scroll < l.viewHeight + 3 * l.pad.unit;
+      launch = goal === 'ready' || goal === 'ignition' || (goal === 'cruise' && padOnScreen) ? 0 : 2;
       landing = goal === 'docked' ? 1 : 0;
       angle = goal === 'cruise' ? Math.PI : 0;
     }
@@ -230,7 +231,7 @@ export function createPilot() {
       source = from;
       smoke = age;
     };
-    if (before === 0 && launch > 0) burst('pad', 0.02);
+    if (before === 0 && launch > 0) burst('pad', 0.08);
     if (before > 1.45 && launch <= 1.45 && want < 2) burst('pad', 0.05);
     if (wasLanding < 0.5 && landing >= 0.5) burst('dock', 0.05);
     if (wasLanding === 1 && landing < 1) burst('dock', 0.05);
