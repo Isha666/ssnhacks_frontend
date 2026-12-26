@@ -37,7 +37,6 @@ interface ViewportPropProps {
   className?: string;
   label: string;
   preload?: () => Promise<unknown>;
-  detailDpr?: number;
   /** Still image of the prop: shown while the model loads, and if it cannot. */
   poster?: string;
   /** On the first screen: its picture must not wait. */
@@ -181,7 +180,6 @@ export function ViewportProp({
   className = '',
   label,
   preload,
-  detailDpr,
   poster,
   first = false,
 }: ViewportPropProps) {
@@ -229,7 +227,6 @@ export function ViewportProp({
               cameraPosition={cameraPosition}
               fov={fov}
               inView={inView}
-              detailDpr={detailDpr}
               onShown={shown}
             >
               <PropStatus.Provider value={report}>{children}</PropStatus.Provider>

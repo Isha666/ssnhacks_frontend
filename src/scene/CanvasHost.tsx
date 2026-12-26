@@ -4,6 +4,7 @@ import { advance, Canvas, useThree } from '@react-three/fiber';
 import { LEVELS, onFrame } from './frameLoop';
 import { disposeTree } from './models/loadModel';
 import { Surface } from './sharedRenderer';
+import { pixelRatio } from './sharpness';
 import { freeLater } from './untilReady';
 import { SceneRealism } from './SceneRealism';
 
@@ -12,7 +13,6 @@ interface CanvasHostProps {
   cameraPosition: [number, number, number];
   fov: number;
   inView: boolean;
-  detailDpr?: number;
   /** The prop is drawn and ready to replace its still image. */
   onShown: () => void;
 }
@@ -47,13 +47,11 @@ export default function CanvasHost({
   cameraPosition,
   fov,
   inView,
-  detailDpr,
   onShown,
 }: CanvasHostProps) {
   const [reducedMotion, setReducedMotion] = useState(
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
-  const lowPower = navigator.hardwareConcurrency <= 4 || window.matchMedia('(pointer: coarse)').matches;
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -65,7 +63,7 @@ export default function CanvasHost({
   return (
     <Canvas
       shadows="percentage"
-      dpr={detailDpr ?? (lowPower ? 1 : [1, 1.1])}
+      dpr={pixelRatio(window.devicePixelRatio)}
       frameloop="demand"
       camera={{ position: cameraPosition, fov }}
       gl={({ canvas }) => new Surface(canvas as HTMLCanvasElement) as unknown as WebGLRenderer}

@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import * as T from 'three';
+import { pixelRatio, withinBudget } from './sharpness';
 import { createSurfaceRoom } from './surfaceRoom';
 import { untilReady, whileCompiling } from './untilReady';
 
@@ -25,10 +26,10 @@ export function sharedRenderer() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
   renderer.setClearColor(0, 0);
-  const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+  const ratio = pixelRatio(window.devicePixelRatio);
   room = createSurfaceRoom(
-    Math.ceil(Math.min(window.innerWidth, 900) * ratio),
-    Math.ceil(Math.min(window.innerHeight, 1000) * ratio),
+    Math.ceil(Math.min(window.innerWidth * ratio, 1350)),
+    Math.ceil(Math.min(window.innerHeight * ratio, 1500)),
   );
   renderer.setSize(room.size.width, room.size.height, false);
   renderer.setScissorTest(true);
@@ -140,8 +141,9 @@ export class Surface {
   render(scene: T.Scene, camera: T.Camera) {
     const canvas = this.domElement;
     const renderer = sharedRenderer();
-    const w = Math.max(1, Math.round(this.width * this.ratio * this.scale));
-    const h = Math.max(1, Math.round(this.height * this.ratio * this.scale));
+    const ratio = withinBudget(this.width, this.height, this.ratio) * this.scale;
+    const w = Math.max(1, Math.round(this.width * ratio));
+    const h = Math.max(1, Math.round(this.height * ratio));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
