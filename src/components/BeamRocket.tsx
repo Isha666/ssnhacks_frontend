@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { useLightweightRocket } from '../scene/launch/fallbackQuality';
+import { startSvgFlight } from '../scene/launch/svgFlight';
 import { subscribeBeam, type BeamFrame } from '../scene/beamJourney';
 import { followPointer } from '../scene/hand';
 import '../scene/launch/launch.css';
@@ -15,6 +17,7 @@ import type { LaunchStage } from '../scene/launch/stage';
  * still pictures stay on both pads.
  */
 export function BeamRocket() {
+  const svgRef = useRef<HTMLDivElement>(null);
   const groundRef = useRef<HTMLCanvasElement>(null);
   const skyRef = useRef<HTMLCanvasElement>(null);
 
@@ -24,6 +27,7 @@ export function BeamRocket() {
     const about = document.getElementById('about');
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!ground || !sky || !about || motion.matches) return;
+    if (useLightweightRocket() && svgRef.current) return startSvgFlight(svgRef.current, about);
     const root = document.documentElement;
     let live = true;
     let away = false;
@@ -125,6 +129,7 @@ export function BeamRocket() {
 
   return (
     <>
+      <div ref={svgRef} className="launch-svg-flight" aria-hidden="true" />
       <canvas ref={groundRef} className="launch-canvas launch-ground" aria-hidden="true" />
       <canvas ref={skyRef} className="launch-canvas launch-sky" aria-hidden="true" />
     </>

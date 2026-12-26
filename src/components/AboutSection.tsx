@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ABOUT_PILLARS, EVENT_META } from '../content/event';
+import { LightweightRocket } from './LightweightRocket';
+import { useLightweightRocket } from '../scene/launch/fallbackQuality';
 import rocketStill from '../assets/models/rocket.webp?url';
 import { BINDING_HOLES, LIT_EDGE, SHADE_EDGE, SHEET_OUTLINE, sheetOpenTop } from './manifestSheet';
 import { TETHERS } from './launchTethers';
@@ -259,7 +261,7 @@ export function AboutSection() {
 
             <div className="rocket-svg-rig">
               {/* The launch scene draws over this picture once it is ready (BeamRocket). */}
-              <img
+              {useLightweightRocket() ? <LightweightRocket /> : <img
                 className="rocket-still"
                 src={rocketStill}
                 width={460}
@@ -267,7 +269,7 @@ export function AboutSection() {
                 loading="lazy"
                 decoding="async"
                 alt="SSN HACKS rocket standing on its launch pad"
-              />
+              />}
             </div>
 
             {/* Three Synchronized Pillar Plates Orbiting Around the Rocket on ALL Viewports! */}

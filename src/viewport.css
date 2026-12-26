@@ -458,8 +458,11 @@
 }
 #timeline .timeline-scrub-track {display:block;}
 @media(max-width:680px) {
-  #timeline.timeline-scroll-section {--timeline-pin:66px;}
+  #timeline.timeline-scroll-section {--timeline-pin:-158px;}
   #timeline .timeline-scrub-track {height:4px;margin-top:.4rem;}
+}
+@media(max-width:680px) and (max-height:690px) {
+  #timeline.timeline-scroll-section {--timeline-pin:-128px;}
 }
 @media(prefers-reduced-motion:reduce) {
   #timeline.timeline-scroll-section {min-height:calc(100svh - var(--timeline-pin));}
@@ -678,4 +681,44 @@
 }
 @media(max-width:350px) {
   .about-section .orbit-plate-fill {padding-inline:6px;gap:.15rem;}
+}
+
+/* A section heading remains visible before and after participant sign-in. */
+#register {
+  flex-direction:column;
+  justify-content:center;
+  padding-block:clamp(3.5rem,8svh,5.5rem);
+  gap:clamp(1rem,2.2svh,1.75rem);
+}
+#register .register-header {
+  width:100%;
+  max-width:1360px;
+  margin:0 auto;
+}
+#register .register-header .section-eyebrow {
+  margin-bottom:.45rem;
+}
+#register .register-heading {
+  font-family:var(--font-body);
+  font-weight:700;
+  letter-spacing:-0.035em;
+  line-height:1.06;
+  width:100%;
+  margin:0;
+}
+@media(max-width:680px) {
+  #register {
+    padding-block:clamp(2.75rem,6.5svh,4.25rem);
+    gap:.95rem;
+  }
+  #register .register-heading {font-size:clamp(1.75rem,7vw,2.45rem);}
+}
+
+/* Tall phones give the timeline more room; compact phones keep their existing fit. */
+@media(max-width:680px) and (min-height:860px) {
+  #timeline .timeline-sticky-stage {justify-content:flex-start;gap:.8svh;padding-block:1svh;}
+  .page-main .timeline-machine .timeline-viewport {height:clamp(145px,19svh,185px);}
+  .page-main .timeline-grid {gap:.65rem;}
+  .page-main .timeline-grid .milestone-detail {padding:.8rem .95rem;}
+  .page-main .timeline-grid .milestone-detail p {font-size:.88rem;line-height:1.45;}
 }

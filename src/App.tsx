@@ -159,7 +159,7 @@ function TrackIcon({ id }: { id: string }) {
 }
 
 export function App() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, registered, completeRegistration } = useAuth();
   const [heroFontReady, setHeroFontReady] = useState(false);
   useEffect(() => {
     let active = true;
@@ -171,7 +171,7 @@ export function App() {
   const [activeMilestone, setActiveMilestone] = useState(0);
   const timelineSectionRef = useRef<HTMLElement>(null);
   const timelineStageRef = useRef<HTMLDivElement>(null);
-  const [regSubmitted, setRegSubmitted] = useState(false);
+  const regSubmitted = registered;
   const [printSequence, setPrintSequence] = useState(0);
   const [regTeam, setRegTeam] = useState('');
   const [submissionStep, setSubmissionStep] = useState(0);
@@ -345,7 +345,8 @@ export function App() {
       sectionTop = rect.top + window.scrollY;
       sectionHeight = rect.height;
       stageHeight = stage.offsetHeight;
-      pinTop = parseFloat(getComputedStyle(stage).top) || 64;
+      const parsedTop = parseFloat(getComputedStyle(stage).top);
+      pinTop = Number.isFinite(parsedTop) ? parsedTop : 64;
       schedule();
     };
     const observer = new ResizeObserver(measure);
@@ -371,8 +372,12 @@ export function App() {
     const section = timelineSectionRef.current;
     const stage = timelineStageRef.current;
     if (!section || !stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const pinTop = parseFloat(getComputedStyle(stage).top) || 64;
-    const travel = Math.max(0, section.offsetHeight - Math.max(stage.offsetHeight, window.innerHeight - pinTop));
+    const parsedTop = parseFloat(getComputedStyle(stage).top);
+    const pinTop = Number.isFinite(parsedTop) ? parsedTop : 64;
+    const effectiveStage = pinTop < 0
+      ? stage.offsetHeight
+      : Math.max(stage.offsetHeight, Math.max(0, window.innerHeight - pinTop));
+    const travel = Math.max(0, section.offsetHeight - effectiveStage);
     const position = (index + .5) / MILESTONES.length;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });
   };
@@ -382,7 +387,7 @@ export function App() {
   const handleRegister = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!user) return;
-    setRegSubmitted(true);
+    completeRegistration();
     setPrintSequence((sequence) => sequence + 1);
   };
 
@@ -777,6 +782,13 @@ export function App() {
 
         {/* 07 — Registration */}
         <section id="register" className="section">
+          <header className="register-header">
+            <div className="section-eyebrow eyebrow-mint">
+              <span className="eyebrow-line" aria-hidden="true" />
+              Team Entry · Registration
+            </div>
+            <h2 className="section-title register-heading">Registration</h2>
+          </header>
           <div className="section-grid register-grid">
             <div className="section-visual">
               <ViewportProp
@@ -864,7 +876,7 @@ export function App() {
                   </button>
                   {regSubmitted && (
                     <span className="mint-status" role="status">
-                      Preview slip printed for {regTeam || 'your team'}.
+                      Preview slip printed for {regTeam || 'your team'}. <a href="#submit">Go to Submission →</a>
                     </span>
                   )}
                 </div>
@@ -875,7 +887,7 @@ export function App() {
         </section>
 
         {/* 08 — Submission: The Uplink */}
-        <section id="submit" className="section">
+        {registered && <section id="submit" className="section">
           <div className="section-grid submit-grid">
             <div className="section-content">
               <div className="section-eyebrow eyebrow-turquoise">
@@ -883,7 +895,7 @@ export function App() {
                 The Uplink · Submission
               </div>
 
-              <h2 className="section-title">Transmit your build.</h2>
+              <h2 className="section-title">Submission</h2>
               <p className="section-subtitle">
                 Sign in to submit your build and proof. Preview only.
               </p>
@@ -973,7 +985,7 @@ export function App() {
               </ViewportProp>
             </div>
           </div>
-        </section>
+        </section>}
 
         {/* 09 — FAQ: The Oracle */}
         <section id="faq" className="section">
