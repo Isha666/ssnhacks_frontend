@@ -104,13 +104,34 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
         return { x: mark.left + mark.width / 2 - rect.left, y: mark.top + mark.height / 2 - rect.top };
       });
       if (points.length !== 3) return;
-      const compact = window.innerWidth <= 680;
+      const compact = window.innerWidth <= 1120;
       const exit = { x: width * (compact ? .79 : .965), y: height * (compact ? .968 : .80) };
       const [a, b, c] = points;
       const destination = map.querySelector('.map-main-face .map-destination')!.getBoundingClientRect();
       const dx = destination.left + destination.width / 2 - rect.left;
       const dy = destination.top + destination.height / 2 - rect.top;
-      const desktopPath = (ox = 0, oy = 0) => `M ${a.x + ox} ${a.y + oy} C ${a.x - width * .12 + ox} ${a.y + height * .15 + oy}, ${b.x - width * .18 + ox} ${b.y - height * .13 + oy}, ${b.x + ox} ${b.y + oy} C ${b.x + width * .20 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y + height * .06 + oy} C ${width * .94 + ox} ${c.y + height * .02 + oy}, ${c.x + width * .42 + ox} ${c.y + height * .03 + oy}, ${c.x + ox} ${c.y + oy} C ${c.x + width * .15 + ox} ${c.y - height * .08 + oy}, ${dx - width * .20 + ox} ${dy - height * .06 + oy}, ${dx + ox} ${dy + oy} L ${exit.x + ox} ${exit.y + oy}`;
+      const stops = [...map.querySelectorAll('.map-main-face .map-stop')].map(node => node.getBoundingClientRect());
+      const desktopPath = (ox = 0, oy = 0) => {
+        const rightLane = width * .965 + ox;
+        const leftLane = width * .055 + ox;
+        const middleLane = (stops[0].right + stops[1].left) / 2 - rect.left + ox;
+        const bottomLane = Math.min(height - 22, stops[2].bottom - rect.top + 20) + oy;
+        return `M ${a.x + ox} ${a.y + oy}
+          C ${a.x + ox + 24} ${a.y + oy - 15}, ${rightLane} ${a.y + oy - 15}, ${rightLane} ${a.y + oy + 16}
+          L ${rightLane} ${b.y + oy - 15}
+          Q ${rightLane} ${b.y + oy} ${b.x + ox} ${b.y + oy}
+          Q ${middleLane} ${b.y + oy} ${middleLane} ${b.y + oy + 16}
+          L ${middleLane} ${c.y + oy - 16}
+          Q ${middleLane} ${c.y + oy} ${c.x + ox} ${c.y + oy}
+          C ${c.x + ox - 24} ${c.y + oy - 15}, ${leftLane} ${c.y + oy - 15}, ${leftLane} ${c.y + oy + 16}
+          L ${leftLane} ${bottomLane - 12}
+          Q ${leftLane} ${bottomLane} ${leftLane + 12} ${bottomLane}
+          L ${rightLane - 12} ${bottomLane}
+          Q ${rightLane} ${bottomLane} ${rightLane} ${bottomLane - 12}
+          L ${rightLane} ${dy + oy}
+          L ${dx + ox} ${dy + oy}
+          L ${exit.x + ox} ${exit.y + oy}`;
+      };
       const path = (ox = 0, oy = 0) => {
         if (!compact) return desktopPath(ox, oy);
         const leftLane = width * .06 + ox;
