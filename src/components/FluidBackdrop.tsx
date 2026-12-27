@@ -1,3 +1,4 @@
+import { deviceQuality } from '../scene/deviceQuality';
 import { heroLight } from '../scene/heroLight';
 import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
@@ -98,6 +99,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform vec3 uColorB;
     uniform vec3 uBase;
     uniform float uPhone;
+    uniform bool uSimple;
     uniform float uDesktopHero;
     uniform vec2 uPad;
     varying float vPageY;
@@ -139,7 +141,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       float bgSilk = 0.0;
       float bgCloud = 0.0;
       vec3 col = uBase;
-      if (phone > .5) {
+      if (phone > .5 || uSimple) {
         // One low-frequency gradient outside the hero keeps the beam prominent.
         f = .5 + .22 * sin(docY * 2.4 + vUv.x * 4.0 + t);
         float ambient = .5 + .5 * cos(vUv.x * 3.14159 - docY * 1.6);
@@ -179,10 +181,10 @@ function drawLight(canvas: HTMLCanvasElement) {
         vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
         float radius = abs(p.x) * 2.;
         float incoming = smoothstep(-.09,.11,radius + uCue.x - 1.);
-        float pulse = 1. - smoothstep(.0,.16,abs(radius-uCue.y));
+        float pulse = uSimple ? 0. : 1. - smoothstep(.0,.16,abs(radius-uCue.y));
         // Compress the folds at the rim of the glass and keep their origin fixed.
         vec2 glass = p * vec2(aspect.x, 1.);
-        float lens = exp(-dot(glass,glass)*49.);
+        float lens = uSimple ? 0. : exp(-dot(glass,glass)*49.);
         float drift = smoothstep(.08,.46,radius)*(1.-smoothstep(.72,1.,radius));
         p.y += p.y*lens*(.48+.22*uCue.z);
         p.y += drift*(uDrift.y + uDrift.x*p.x);
@@ -211,11 +213,17 @@ function drawLight(canvas: HTMLCanvasElement) {
           }
           float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
           float d = (p.y-path)/width;
+          vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
+                   : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
+          if (uSimple) {
+            // Keep the same paths and edge colors with a soft double strand.
+            float band = 1. / (1. + d*d*3.);
+            col += hue * band * (.72+.24*cos(d*7.)) * fade * smoothstep(.02,.31,radius);
+            continue;
+          }
           float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
           float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
                       + .65*exp(-d*d*37.);
-          vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
-                   : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
           float underfold = exp(-d*d*.095)*(.5+.5*cos(d*2.+flow*.5));
           vec3 tint = mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius));
           tint = mix(tint,vec3(1.),pulse*.12);
@@ -333,6 +341,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uColorA = gl.getUniformLocation(program, 'uColorA');
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
+    const uSimple = gl.getUniformLocation(program, 'uSimple');
+    const constrained = deviceQuality(navigator) !== 'full';
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
     const uPad = gl.getUniformLocation(program, 'uPad');
@@ -395,9 +405,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     };
 
     const sizeCanvas = () => {
-      const lowPower =
-        (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
-        window.innerWidth < 768;
+      const lowPower = constrained || window.innerWidth < 768;
       viewW = window.innerWidth;
       const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
       canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
@@ -426,7 +434,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     const start = performance.now();
     let lastScrollY = -1;
     let lastDraw = -Infinity;
-    const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
+    const lowPower = constrained || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
 
     const pointer = matchMedia('(hover: hover) and (pointer: fine)');
     let targetX = 0, targetY = 0, driftX = 0, driftY = 0;
@@ -436,14 +444,27 @@ function drawLight(canvas: HTMLCanvasElement) {
       targetY = (event.clientY / viewH - .5) * .045;
     };
     const reset = () => { targetX = targetY = 0; };
-    if (!reducedMotion) {
+    if (!reducedMotion && !constrained) {
       window.addEventListener('pointermove', follow, { passive: true });
       document.addEventListener('pointerleave', reset);
     }
 
+    // The resolution governor can accept a stable 30 Hz display. Track
+    // expensive frames separately so effects can back off without resizing.
+    let lastTick = 0;
+    let lateFrames = 0;
+    let simplifyUntil = 0;
     const render = ({ now, scrollY, level: wanted }: Frame) => {
+      const gap = now - lastTick;
+      lastTick = now;
+      if (gap > 250) lateFrames = 0;
+      else lateFrames = Math.max(0, Math.min(12, lateFrames + (gap > 35 ? 1 : -1)));
+      if (lateFrames === 12) simplifyUntil = now + 10000;
       // Standing still, the light only drifts: 60 frames a second are plenty.
-      if (now - lastDraw < (lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
+      const simple = constrained || wanted >= 2 || now < simplifyUntil;
+      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
+      gl.uniform1i(uSimple, simple ? 1 : 0);
+      heroLight.simple = simple;
       if (scrollY < coreY + viewH) {
         const ease = 1 - Math.exp(-Math.max(0, now-lastDraw)/240);
         driftX += (targetX-driftX)*ease;
@@ -451,7 +472,7 @@ function drawLight(canvas: HTMLCanvasElement) {
         gl.uniform2f(uDrift, driftX, driftY);
         const elapsed = Math.max(0, now-start)*.001;
         const sweep = reducedMotion ? 2 : elapsed*1.35;
-        const pulse = reducedMotion ? -1 : 1.12 - (elapsed % 4.8)*1.35;
+        const pulse = reducedMotion || simple ? -1 : 1.12 - (elapsed % 4.8)*1.35;
         heroLight.arrival = Math.max(0, 1 - Math.abs(pulse)/.42) ** 2;
         gl.uniform3f(uCue, Math.min(1.2,sweep), pulse, heroLight.arrival);
       }
@@ -538,6 +559,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       window.removeEventListener('pointermove', follow);
       document.removeEventListener('pointerleave', reset);
       heroLight.arrival = 0;
+      heroLight.simple = false;
       gl.deleteTexture(wordsTexture);
       gl.deleteBuffer(buf);
       ro.disconnect();
