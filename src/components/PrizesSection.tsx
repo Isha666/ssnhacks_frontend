@@ -104,13 +104,39 @@ export function PrizesSection({ visualSlot }: { visualSlot: ReactNode }) {
         return { x: mark.left + mark.width / 2 - rect.left, y: mark.top + mark.height / 2 - rect.top };
       });
       if (points.length !== 3) return;
-      const compact = width < 500;
+      const compact = window.innerWidth <= 680;
       const exit = { x: width * (compact ? .79 : .965), y: height * (compact ? .968 : .80) };
       const [a, b, c] = points;
       const destination = map.querySelector('.map-main-face .map-destination')!.getBoundingClientRect();
       const dx = destination.left + destination.width / 2 - rect.left;
       const dy = destination.top + destination.height / 2 - rect.top;
-      const path = (ox = 0, oy = 0) => `M ${a.x + ox} ${a.y + oy} C ${a.x - width * .12 + ox} ${a.y + height * .15 + oy}, ${b.x - width * .18 + ox} ${b.y - height * .13 + oy}, ${b.x + ox} ${b.y + oy} C ${b.x + width * .20 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y + height * .06 + oy} C ${width * .94 + ox} ${c.y + height * .02 + oy}, ${c.x + width * .42 + ox} ${c.y + height * .03 + oy}, ${c.x + ox} ${c.y + oy} C ${c.x + width * .15 + ox} ${c.y - height * .08 + oy}, ${dx - width * .20 + ox} ${dy - height * .06 + oy}, ${dx + ox} ${dy + oy} L ${exit.x + ox} ${exit.y + oy}`;
+      const desktopPath = (ox = 0, oy = 0) => `M ${a.x + ox} ${a.y + oy} C ${a.x - width * .12 + ox} ${a.y + height * .15 + oy}, ${b.x - width * .18 + ox} ${b.y - height * .13 + oy}, ${b.x + ox} ${b.y + oy} C ${b.x + width * .20 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y - height * .08 + oy}, ${width * .94 + ox} ${b.y + height * .06 + oy} C ${width * .94 + ox} ${c.y + height * .02 + oy}, ${c.x + width * .42 + ox} ${c.y + height * .03 + oy}, ${c.x + ox} ${c.y + oy} C ${c.x + width * .15 + ox} ${c.y - height * .08 + oy}, ${dx - width * .20 + ox} ${dy - height * .06 + oy}, ${dx + ox} ${dy + oy} L ${exit.x + ox} ${exit.y + oy}`;
+      const path = (ox = 0, oy = 0) => {
+        if (!compact) return desktopPath(ox, oy);
+        const leftLane = width * .06 + ox;
+        const rightLane = width * .94 + ox;
+        const ax = a.x + ox, ay = a.y + oy;
+        const bx = b.x + ox, by = b.y + oy;
+        const cx = c.x + ox, cy = c.y + oy;
+        // Cross each stop above its copy; travel in the outside gutters beside it.
+        return `M ${ax} ${ay}
+          C ${ax + 25} ${ay - 15}, ${rightLane} ${ay - 15}, ${rightLane} ${ay + 15}
+          L ${rightLane} ${by - 18}
+          Q ${rightLane} ${by} ${bx} ${by}
+          C ${bx - 25} ${by - 16}, ${leftLane} ${by - 16}, ${leftLane} ${by + 15}
+          L ${leftLane} ${cy - 18}
+          Q ${leftLane} ${cy} ${cx} ${cy}
+          C ${cx + 25} ${cy - 15}, ${rightLane} ${cy - 15}, ${rightLane} ${cy + 15}
+          L ${rightLane} ${dy + oy - 15}
+          Q ${rightLane} ${dy + oy} ${dx + ox} ${dy + oy}
+          L ${exit.x + ox} ${exit.y + oy}`;
+      };
+      if (compact) {
+        points.forEach((point, index) => {
+          map.style.setProperty(`--map-art-${index}-y`, `${point.y + 24}px`);
+          enlarged.style.setProperty(`--map-art-${index}-y`, `${point.y + 24}px`);
+        });
+      }
       setRoute(path());
       const target = visual.querySelector('.prop-viewport')?.getBoundingClientRect() ?? visual.getBoundingClientRect();
       const sx = rect.left - bounds.left + exit.x, sy = rect.top - bounds.top + exit.y;

@@ -107,3 +107,46 @@
   .map-stop-2 {top:65%;}
   .map-instruction {display:none;}
 }
+
+/* Phone map copy determines the paper height, so larger text never leaves its edge. */
+@media(max-width:680px) {
+  .treasure-map {height:auto;min-height:0;aspect-ratio:auto;}
+  .map-main-face {position:relative;}
+  .treasure-map-face {
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:1.25rem;
+    padding:2rem 11% 3.4rem;
+  }
+  .treasure-map-heading {
+    position:relative;
+    inset:auto;
+    width:72%;
+    min-width:0;
+    padding-bottom:.3rem;
+  }
+  .treasure-map-heading h2 {font-size:clamp(1.65rem,7.5vw,2.5rem);line-height:1.04;}
+  .treasure-map-heading p {font-size:.58rem;line-height:1.5;}
+  .map-compass {right:10%;top:2rem;width:19%;}
+  .map-stop {
+    position:relative;
+    inset:auto;
+    transform:none;
+    width:60%;
+    min-width:0;
+    gap:.35rem;
+    padding:0;
+    justify-self:start;
+  }
+  .map-stop-1 {justify-self:end;}
+  .map-stop strong {font-size:clamp(1.05rem,4.2vw,1.35rem);line-height:1.15;}
+  .map-stop-description {max-width:none;font-size:.83rem;line-height:1.45;overflow-wrap:break-word;}
+  .map-cross {height:24px;}
+  .map-instruction {left:11%;bottom:1.25rem;}
+  .map-destination {top:auto;left:82%;bottom:1.2rem;}
+  .map-ship {left:auto;right:9%;top:var(--map-art-0-y,25%);width:26%;}
+  .map-island-large {left:7%;top:var(--map-art-1-y,49%);width:26%;}
+  .map-chest {right:8%;top:var(--map-art-2-y,72%);bottom:auto;width:25%;}
+  .map-island-small,.map-ocean-marks {display:none;}
+}
