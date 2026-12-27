@@ -56,6 +56,10 @@ body {
   opacity: 0;
   transition: opacity .6s ease;
 }
+/* Keep a stable drawing surface while mobile browser controls slide away. */
+@media (max-width: 680px) {
+  .fluid-backdrop { height: 100lvh; }
+}
 .fluid-backdrop.lit { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .fluid-backdrop { transition: none; }
 }
