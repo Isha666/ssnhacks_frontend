@@ -159,39 +159,6 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       }
 
-      // The hero currents fade into the purple continuation.
-      float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
-      col = mix(col, vec3(.009, .006, .012), heroSpectrum);
-      vec3 spectrum = vec3(.65,.4,1.);
-      if (docY < 1.08) {
-        // Fold two pairs of silk ribbons into the glass city, mirrored about its centre.
-        vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
-        float radius = abs(p.x) * 2.;
-        float spread = mix(.15, .33, uDesktopHero);
-        float fade = 1. - smoothstep(.76, 1.05,docY);
-        vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
-        col += glow * exp(-dot(p,p)*22.) * .56 * fade;
-        for(int i=0;i<4;i++){
-          float lane = float(i);
-          float side = mod(lane,2.)*2.-1.;
-          float phase = lane*2.3 + p.x*5. - uTime*.48;
-          float flow = radius*14.-uTime*1.4+lane;
-          float fold = sin(radius*6.+phase)*.18 + .09*sin(flow*.6);
-          float path = side*spread*(smoothstep(0.,.55,radius)*(.75+fold) +
-                       radius*(lane*.15-.18));
-          float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
-          float d = (p.y-path)/width;
-          float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
-          float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
-                      + .65*exp(-d*d*37.);
-          vec3 hue = i==0 ? vec3(.08,.88,.77) : i==1 ? vec3(.29,.26,.98)
-                   : i==2 ? vec3(.94,.19,.59) : vec3(.49,.21,1.);
-          col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
-                 *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
-        }
-      }
-
-      // --- MAIN LIQUID-SILK STREAM ---
       float cx = streamCenterX(docY);
       float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
       float dx = (vUv.x - cx + warp) * aspect.x;
@@ -199,6 +166,61 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       float reveal = 1.0 - smoothstep(uHeadDocY - 0.28, uHeadDocY + 0.08, docY);
 
+      // Both return paths settle onto the exact warped beam before it takes over.
+      float joined = smoothstep(1.01,1.13,docY);
+      float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
+      col = mix(col, vec3(.009, .006, .012), heroSpectrum);
+      vec3 spectrum = vec3(.65,.4,1.);
+      if (docY < 1.13) {
+        // Fold two pairs of silk ribbons into the glass city, mirrored about its centre.
+        vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
+        float radius = abs(p.x) * 2.;
+        float spread = mix(.15, .33, uDesktopHero);
+        float fade = 1. - smoothstep(.76, 1.05,docY);
+        vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
+        col += glow * exp(-dot(p,p)*22.) * .56 * fade;
+        for(int i=0;i<2;i++){
+          float lane = float(i)*2.;
+
+          float phase = lane*2.3 + p.x*5. - uTime*.48;
+          float flow = radius*14.-uTime*1.4+lane;
+          float fold = sin(radius*6.+phase)*.18 + .09*sin(flow*.6);
+          float path = -spread*(smoothstep(0.,.55,radius)*(.75+fold) +
+                       radius*(lane*.15-.18));
+          float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
+          float d = (p.y-path)/width;
+          float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
+          float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
+                      + .65*exp(-d*d*37.);
+          vec3 hue = i==0 ? vec3(.08,.88,.77) : vec3(.94,.19,.59);
+          col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
+                 *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
+        }
+        if (p.y > 0.) {
+          float fan = 1. - exp(-p.y*mix(10.,5.8,uDesktopHero));
+          float turn = clamp((docY-.88)/.185,0.,1.);
+          float gather = smoothstep(0.,1.,turn);
+          float center = mix(.5,cx-warp,gather);
+          float separation = (.47 + .023*sin(p.y*20.-uTime*.7))*fan*(1.-gather);
+          float width = mix(.024+.012*fan,.058,gather);
+          float travel = p.y*24.-uTime*1.65;
+          for(int i=0;i<2;i++) {
+            float signX = i==0 ? -1. : 1.;
+            // Compensate for the slope of the smoothstep so steep turns retain thickness.
+            float slope = 6.*turn*(1.-turn)*aspect.x*(cx-warp-.5-signX*.47)/.185;
+            float thickness = width*sqrt(1.+.36*slope*slope);
+            float d = (vUv.x-center-signX*separation)*aspect.x/thickness;
+            float ripple = sin(d*3.+travel+signX);
+            float silk = .5+.5*cos(d*7.+travel+ripple);
+            float energy = exp(-d*d)*(.36+.43*silk*silk)+.22*exp(-d*d*.12);
+            vec3 violet = mix(vec3(.32,.18,.91),spectrum,fan);
+            col += violet*energy*smoothstep(0.,.065,p.y)*(1.-joined)
+                   *mix(1.,.48,gather)*mix(1.,reveal,smoothstep(.72,.94,docY));
+          }
+        }
+      }
+
+      // --- MAIN LIQUID-SILK STREAM ---
       float veil = exp(-dist * dist * 18.0);
       float silkRibbon = exp(-dist * dist * 135.0);
       float strands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0 + f * 6.0 - uTime * 1.15)), 2.8);
@@ -209,14 +231,13 @@ function drawLight(canvas: HTMLCanvasElement) {
                      + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
       streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-      float phoneStream = smoothstep(.68,1.04,docY);
-      col += streamCol * reveal * mix(1.0 - heroSpectrum * .86, phoneStream, phone);
+      col += streamCol * reveal * joined;
 
       float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
       vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
       float headDist = length(headDelta);
       float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * mix(1.0 - heroSpectrum * .92, phoneStream, phone);
+      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * smoothstep(.96,1.12,docY);
 
       float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
       col *= (0.78 + 0.22 * vig);
