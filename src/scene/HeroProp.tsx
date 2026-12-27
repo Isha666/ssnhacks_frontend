@@ -1,3 +1,4 @@
+import { heroLight } from './heroLight';
 import { useRef } from 'react';
 import type * as T from 'three';
 import modelUrl from '../assets/models/hero.glb?url';
@@ -29,6 +30,7 @@ export function HeroProp() {
     hero.setWeave(pose.weave);
     hero.setCity(pose.city);
     hero.setPulse(pose.pulse);
+    hero.setLevel(1 + heroLight.arrival * .85);
     yaw.current = approach(yaw.current, state.pointer.x * HERO_LIMITS.yaw, 3, dt);
     hero.setYaw(yaw.current);
   });

@@ -1,3 +1,4 @@
+import { heroLight } from '../scene/heroLight';
 import { silkNoise } from '../scene/silkNoise';
 import { useEffect, useRef } from 'react';
 import { createBeamRoute, createPageMesh, PAD_BEND } from '../scene/beamPath';
@@ -106,6 +107,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform float uTrackSlide;
     uniform vec2 uDock;
     uniform float uCoreY;
+    uniform vec2 uDrift;
+    uniform vec3 uCue; // entrance, inward pulse radius, arrival intensity
 
     ${silkNoise}
 
@@ -175,10 +178,20 @@ function drawLight(canvas: HTMLCanvasElement) {
         // Fold two pairs of silk ribbons into the glass city, mirrored about its centre.
         vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
         float radius = abs(p.x) * 2.;
+        float incoming = smoothstep(-.09,.11,radius + uCue.x - 1.);
+        float pulse = 1. - smoothstep(.0,.16,abs(radius-uCue.y));
+        // Compress the folds at the rim of the glass and keep their origin fixed.
+        vec2 glass = p * vec2(aspect.x, 1.);
+        float lens = exp(-dot(glass,glass)*49.);
+        float drift = smoothstep(.08,.46,radius)*(1.-smoothstep(.72,1.,radius));
+        p.y += p.y*lens*(.48+.22*uCue.z);
+        p.y += drift*(uDrift.y + uDrift.x*p.x);
+        radius *= 1.+.26*lens;
         float spread = mix(.15, .33, uDesktopHero);
         float fade = 1. - smoothstep(.76, 1.05,docY);
         vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
-        col += glow * exp(-dot(p,p)*22.) * .56 * fade;
+        col += glow * exp(-dot(p,p)*22.) * (.56 + uCue.z*.4) * fade * incoming;
+        col += vec3(.54,.47,.72)*lens*uCue.z*.35*fade;
         // Use the same silk field on both sides of the city. The lower lanes
         // split vertically so the violet fold has room to move independently.
         for(int i=0;i<4;i++){
@@ -203,8 +216,11 @@ function drawLight(canvas: HTMLCanvasElement) {
                       + .65*exp(-d*d*37.);
           vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
                    : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
-          col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
-                 *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
+          float underfold = exp(-d*d*.095)*(.5+.5*cos(d*2.+flow*.5));
+          vec3 tint = mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius));
+          tint = mix(tint,vec3(1.),pulse*.38);
+          col += tint*(light*(.75+.25*cos(flow)+pulse*.95)+underfold*.105)
+                 *fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
         }
         if (docY > .88) {
           float turn = clamp((docY-.88)/.185,0.,1.);
@@ -321,6 +337,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
     const uPad = gl.getUniformLocation(program, 'uPad');
     const uDock = gl.getUniformLocation(program, 'uDock');
+    const uDrift = gl.getUniformLocation(program, 'uDrift');
+    const uCue = gl.getUniformLocation(program, 'uCue');
     const uCoreY = gl.getUniformLocation(program, 'uCoreY');
 
     let viewH = window.innerHeight;
@@ -410,9 +428,33 @@ function drawLight(canvas: HTMLCanvasElement) {
     let lastDraw = -Infinity;
     const lowPower = navigator.hardwareConcurrency <= 4 || matchMedia('(pointer: coarse)').matches || window.innerWidth <= 680;
 
+    const pointer = matchMedia('(hover: hover) and (pointer: fine)');
+    let targetX = 0, targetY = 0, driftX = 0, driftY = 0;
+    const follow = (event: PointerEvent) => {
+      if (!pointer.matches || window.scrollY > viewH) return;
+      targetX = (event.clientX / window.innerWidth - .5) * .08;
+      targetY = (event.clientY / viewH - .5) * .045;
+    };
+    const reset = () => { targetX = targetY = 0; };
+    if (!reducedMotion) {
+      window.addEventListener('pointermove', follow, { passive: true });
+      document.addEventListener('pointerleave', reset);
+    }
+
     const render = ({ now, scrollY, level: wanted }: Frame) => {
       // Standing still, the light only drifts: 60 frames a second are plenty.
       if (now - lastDraw < (lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
+      if (scrollY < coreY + viewH) {
+        const ease = 1 - Math.exp(-Math.max(0, now-lastDraw)/240);
+        driftX += (targetX-driftX)*ease;
+        driftY += (targetY-driftY)*ease;
+        gl.uniform2f(uDrift, driftX, driftY);
+        const elapsed = Math.max(0, now-start)*.001;
+        const sweep = reducedMotion ? 2 : elapsed*1.35;
+        const pulse = reducedMotion ? -1 : 1.12 - (elapsed % 4.8)*1.35;
+        heroLight.arrival = Math.max(0, 1 - Math.abs(pulse)/.42) ** 2;
+        gl.uniform3f(uCue, Math.min(1.2,sweep), pulse, heroLight.arrival);
+      }
       lastDraw = now;
       if (wanted !== level) {
         level = wanted;
@@ -493,6 +535,9 @@ function drawLight(canvas: HTMLCanvasElement) {
     return () => {
       cancelAnimationFrame(raf);
       stop();
+      window.removeEventListener('pointermove', follow);
+      document.removeEventListener('pointerleave', reset);
+      heroLight.arrival = 0;
       gl.deleteTexture(wordsTexture);
       gl.deleteBuffer(buf);
       ro.disconnect();
