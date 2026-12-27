@@ -105,14 +105,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform float uSlide;
     uniform float uTrackSlide;
     uniform vec2 uDock;
-    uniform vec4 uHeroTitleBounds;
-    uniform vec4 uHeroInfoBounds;
-
-    float readingMask(vec2 p, vec4 bounds) {
-      vec2 enter = smoothstep(bounds.xy - vec2(.025,.025), bounds.xy, p);
-      vec2 leave = 1.0 - smoothstep(bounds.zw, bounds.zw + vec2(.025,.025), p);
-      return enter.x * enter.y * leave.x * leave.y;
-    }
+    uniform float uCoreY;
 
     ${silkNoise}
 
@@ -166,95 +159,35 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       }
 
-      // Six distinct light trajectories converge into the purple continuation.
+      // The hero currents fade into the purple continuation.
       float heroSpectrum = 1.0 - smoothstep(.78, 1.10, docY);
       col = mix(col, vec3(.009, .006, .012), heroSpectrum);
       vec3 spectrum = vec3(.65,.4,1.);
       if (docY < 1.08) {
-        float travel = min(docY, 1.);
-        float convergence = mix(smoothstep(.48, 1., travel), smoothstep(.64,1.,travel), phone);
-        float edgeLight = smoothstep(.24, .47, abs(vUv.x - .5));
-        float topLight = 1.0 - smoothstep(.05, .28, travel);
-        float bottomLight = smoothstep(.78, 1., travel);
-        float quiet = max(edgeLight, max(topLight, bottomLight));
-        quiet = mix(.32, 1., quiet);
-        quiet *= mix(1., mix(.32, 1., smoothstep(.16,.45,abs(vUv.x-.5))), phone);
-        quiet = max(quiet, smoothstep(.64, .95, vUv.x) * .9);
-        quiet = mix(quiet, .68, phone);
-        vec2 screenPoint = vec2(vUv.x, 1.0 - vUv.y);
-        float contentRight = mix(uHeroTitleBounds.z, uHeroInfoBounds.z,
-          smoothstep(uHeroTitleBounds.w - .02, uHeroTitleBounds.w + .06, screenPoint.y));
-        float middleGap = smoothstep(contentRight + .005, contentRight + .085, vUv.x)
-                        * (1.0 - smoothstep(.84,.95,vUv.x)) * uDesktopHero;
-        float reading = max(readingMask(screenPoint, uHeroTitleBounds),
-                            readingMask(screenPoint, uHeroInfoBounds));
-        float aboveTitle = 1.0 - smoothstep(uHeroTitleBounds.y - .10,
-                                           uHeroTitleBounds.y, screenPoint.y);
-        float outerEdges = max(1.0 - smoothstep(.0,.045,vUv.x),
-                               smoothstep(.86,1.0,vUv.x));
-        float placement = max(aboveTitle * .78, outerEdges * .68);
-        float modelSurround = smoothstep(.63,.76,vUv.x)
-                            * (1.0 - smoothstep(.95,1.0,vUv.x));
-        placement = max(placement, modelSurround * .72);
-        placement = max(placement, middleGap * .50);
-        placement = max(placement, .075) * (1.0 - reading * .97);
-        quiet = mix(quiet, placement, uDesktopHero);
-        // The centered phone hero uses its edges for vivid silk and a quiet reading area.
-        float phoneEdge = smoothstep(.24,.49,abs(vUv.x-.5));
-        float phoneEnd = max(1.0-smoothstep(.04,.20,travel),smoothstep(.82,.98,travel));
-        float phoneQuiet = max(.20, max(phoneEdge*.86,phoneEnd*.85));
-        // Feather the reading area radially so it blends into the live silk.
-        float centerOffset = (vUv.x-.5)*3.7;
-        float centerRead = exp(-centerOffset*centerOffset);
-        float contentY = smoothstep(.08,.23,travel)*(1.0-smoothstep(.72,.93,travel));
-        quiet = mix(quiet, phoneQuiet*(1.0-centerRead*contentY*.48),phone);
-        // A low, moving silk texture keeps the open gap alive between brighter folds.
-        col += (uColorA * bgSilk * .075 + uColorB * bgCloud * .035)
-             * middleGap * (1.0 - reading) * heroSpectrum;
-        col += (uColorA * bgSilk * .10 + uColorB * bgCloud * .04)
-             * modelSurround * uDesktopHero * (1.0 - reading) * heroSpectrum;
-        // Bend the sampling field so strands fold back and bunch like marbled ink.
-        vec2 field = vec2(vUv.x, travel * mix(1., .7, phone));
-        vec2 phoneField = vec2(vUv.x*.95, travel*1.12 + .13*sin(vUv.x*4.1+travel*5.0));
-        field = mix(field, phoneField, phone);
-        // The phone folds gather back onto the same screen-space beam.
-
-        float folds = 1.0 - convergence;
-        // Rotate the field locally around two eddies to wrap the colored bands.
-        vec2 upper = field - vec2(.71, .26);
-        vec2 lower = field - vec2(.27, .64);
-        float twist = folds * mix(1., .86, phone) * (3.8 * exp(-dot(upper, upper) * 13.0)
-                             - 3.2 * exp(-dot(lower, lower) * 17.0));
-        vec2 pivot = mix(vec2(.27, .64), vec2(.71, .26), smoothstep(.25, .75, field.x));
-        field = pivot + mat2(cos(twist), sin(twist), -sin(twist), cos(twist)) * (field - pivot);
-        field.x += folds * (.14 * sin(field.y * mix(15.,9.,phone) + field.x * mix(9.,6.,phone) + t)
-                          + .055 * sin(field.y * mix(32.,18.,phone) - field.x * mix(16.,10.,phone) - t));
-        field.y += folds * .09 * sin(vUv.x * mix(17.,10.,phone) + travel * mix(8.,5.,phone) - t);
-
-        for (int i=0; i<6; i++) {
+        // Fold two pairs of silk ribbons into the glass city, mirrored about its centre.
+        vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
+        float radius = abs(p.x) * 2.;
+        float spread = mix(.15, .33, uDesktopHero);
+        float fade = 1. - smoothstep(.76, 1.05,docY);
+        vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
+        col += glow * exp(-dot(p,p)*22.) * .56 * fade;
+        for(int i=0;i<4;i++){
           float lane = float(i);
-          vec3 hue = vec3(.18,.95,.72);
-          if(i==1) hue=vec3(1.,.29,.69);
-          if(i==2) hue=vec3(1.,.83,.22);
-          if(i==3) hue=vec3(.25,.65,1.);
-          if(i==4) hue=vec3(.95,.3,.18);
-          if(i==5) hue=vec3(.63,.32,1.);
-          float origin = -.08 + lane*.26;
-          float sway = sin(field.y*8. + lane*1.7 + uTime*.24)*.15;
-          float crossing = origin + sin(field.y*6. + lane)*.19 + sway;
-          float target = streamCenterX(docY);
-          float rayX = mix(crossing, target, convergence);
-          float sampleX = mix(field.x, vUv.x, phone * convergence);
-          float d = abs(sampleX-rayX)*mix(aspect.x, .85, phone);
-          float width = (.021 + .011*sin(field.y*9.+lane)) * (1.0 + middleGap * .22);
-          float core = exp(-d*d/(width*width));
-          float rim = abs(d - width * 1.55) / (width * .38);
-          float grain = .5 + .5 * cos(d / width * 10.0 + lane);
-          float filamentEdges = (exp(-rim * rim) + grain * core * .65) * folds;
-          float halo = exp(-d*d/(width*width*18.));
-          float filament = .8+.2*sin(travel*22.-uTime*.6+lane);
-          vec3 tint = mix(hue, vec3(.64,.38,1.), convergence);
-          col += tint*(core*.82+halo*.20+filamentEdges*.58)*filament*quiet*heroSpectrum*mix(1.0,1.0-convergence*.96,phone);
+          float side = mod(lane,2.)*2.-1.;
+          float phase = lane*2.3 + p.x*5. - uTime*.48;
+          float flow = radius*14.-uTime*1.4+lane;
+          float fold = sin(radius*6.+phase)*.18 + .09*sin(flow*.6);
+          float path = side*spread*(smoothstep(0.,.55,radius)*(.75+fold) +
+                       radius*(lane*.15-.18));
+          float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
+          float d = (p.y-path)/width;
+          float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
+          float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
+                      + .65*exp(-d*d*37.);
+          vec3 hue = i==0 ? vec3(.08,.88,.77) : i==1 ? vec3(.29,.26,.98)
+                   : i==2 ? vec3(.94,.19,.59) : vec3(.49,.21,1.);
+          col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
+                 *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
         }
       }
 
@@ -358,8 +291,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
     const uPad = gl.getUniformLocation(program, 'uPad');
     const uDock = gl.getUniformLocation(program, 'uDock');
-    const uHeroTitleBounds = gl.getUniformLocation(program, 'uHeroTitleBounds');
-    const uHeroInfoBounds = gl.getUniformLocation(program, 'uHeroInfoBounds');
+    const uCoreY = gl.getUniformLocation(program, 'uCoreY');
 
     let viewH = window.innerHeight;
     let viewW = window.innerWidth;
@@ -370,8 +302,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let route = createBeamRoute([], window.innerWidth, viewH);
     let pxToDocY = route.map;
     let geometryDirty = true;
-    let titleBounds = [0, 0, 0, 0];
-    let infoBounds = [0, 0, 0, 0];
+    let coreY = 0;
 
     const wordsTexture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, wordsTexture);
@@ -399,21 +330,8 @@ function drawLight(canvas: HTMLCanvasElement) {
 
     const measureLayout = () => {
       viewH = Math.max(1, window.innerHeight);
-      const title = document.querySelector('#hero h1')?.getBoundingClientRect();
-      const content = document.querySelector('#hero .section-content')?.getBoundingClientRect();
-      const heroJourney = document.querySelector('#hero .hero-journey')?.getBoundingClientRect();
-      const heroActions = document.querySelector('#hero .section-actions')?.getBoundingClientRect();
-      if (title && content) {
-        titleBounds = [title.left - 16, title.top + window.scrollY - 12,
-                       title.right + 16, title.bottom + window.scrollY + 12];
-        if (content.width === 0 && heroJourney && heroActions) {
-          infoBounds = [heroJourney.left - 16, heroJourney.top + window.scrollY,
-                        heroActions.right + 16, heroActions.bottom + window.scrollY + 16];
-        } else {
-          infoBounds = [content.left - 16, title.bottom + window.scrollY,
-                        content.right + 16, content.bottom + window.scrollY + 16];
-        }
-      }
+      const core = document.querySelector('#hero .current-core')?.getBoundingClientRect();
+      if (core) coreY = core.top + window.scrollY + core.height / 2;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       const sections = [...document.querySelectorAll('main > section')];
       palettes = sections.map(section => SECTION_PALETTES[SECTION_IDS.indexOf(section.id)] ?? SECTION_PALETTES[0]);
@@ -504,13 +422,8 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uTrackSlide, trackPin ? Math.max(0, Math.min(trackPin.travel, scrollY - trackPin.from)) : 0);
       gl.uniform2f(uDock, route.dock.doc, route.dock.shift);
       gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
-      gl.uniform1f(uDesktopHero, viewW >= 901 ? 1 : 0);
-      gl.uniform4f(uHeroTitleBounds, titleBounds[0] / viewW,
-        (titleBounds[1] - scrollY) / viewH, titleBounds[2] / viewW,
-        (titleBounds[3] - scrollY) / viewH);
-      gl.uniform4f(uHeroInfoBounds, infoBounds[0] / viewW,
-        (infoBounds[1] - scrollY) / viewH, infoBounds[2] / viewW,
-        (infoBounds[3] - scrollY) / viewH);
+      gl.uniform1f(uDesktopHero, viewW > 900 || viewW > viewH ? 1 : 0);
+      gl.uniform1f(uCoreY, 1 - (coreY - scrollY) / viewH);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);

@@ -17,6 +17,7 @@ import {
   TRACKS,
 } from './content/event';
 import './components/materials.css';
+import './components/CurrentHero.css';
 import './components/cards/brochure.css';
 import './components/cards/prizes.css';
 import './components/cards/tracks.css';
@@ -185,21 +186,6 @@ export function App() {
 
   const registrationForm = useRef<HTMLFormElement>(null);
   const brochureFolio = useRef<HTMLDivElement>(null);
-  const heroFacts = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = heroFacts.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        element.classList.add('facts-visible');
-        observer.disconnect();
-      }
-    }, { threshold: .2, rootMargin: '0px 0px -8% 0px' });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   useLayoutEffect(() => {
     const book = brochureFolio.current;
     if (!book) return;
@@ -420,61 +406,25 @@ export function App() {
       <main className="page-main">
         <BeamRocket />
 
-        {/* 01 — Hero: The Impossible Factory */}
         <section id="hero" className="section section-hero">
-          <div className="section-grid hero-grid">
-            <div className="section-content">
-              <h1 className={`hero-title hero-title-kinetic hero-title-stacked ${heroFontReady ? 'hero-font-ready' : ''}`} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
-                <span className="hero-title-top" aria-hidden="true">
-                  <span className="hero-title-word">SSN</span>
-                  <span className="hero-event-version">{EVENT_META.version}</span>
-                </span>
-                <span className="hero-title-main" aria-hidden="true">
-                  <span className="hero-letter hero-hacks-word">HACKS</span>
-                </span>
-              </h1>
-
-              <div className="hero-journey">
-                <p className="hero-journey-heading">A national student hackathon.</p>
-                <div className="hero-journey-stages">
-                  <div className="hero-journey-stage">
-                    <span className="hero-journey-tag">Online</span>
-                    <strong>Pitch your idea</strong>
-                  </div>
-                  <svg className="hero-journey-link" viewBox="0 0 240 64" aria-hidden="true">
-                    <path className="journey-track" d="M 4 46 C 80 60 140 0 230 24" />
-                    <path className="journey-light" pathLength="1" d="M 4 46 C 80 60 140 0 230 24" />
-                    <path className="journey-arrow" d="m 220 14 12 10-15 5" />
-                    <path className="journey-arrow-phone" d="m 201 5 31 19-36 17" />
-                  </svg>
-                  <div className="hero-journey-stage">
-                    <span className="hero-journey-tag">At SSN</span>
-                    <strong>Build it in 24 hours</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div ref={heroFacts} className="hero-event-ribbon" aria-label="Event details">
-                <span className="hero-event-fact"><small>JANUARY 2027</small><strong>09—10</strong></span>
-                <span className="hero-event-fact"><small>BUILD WINDOW</small><strong>24 <em>hours</em></strong></span>
-                <span className="hero-event-fact"><small>SSN COLLEGE OF ENGINEERING</small><strong>Chennai</strong></span>
-              </div>
-
-              <div className="section-actions">
-                <a href="#register" className="btn btn-lavender">
-                  Register Now <span aria-hidden="true">↗</span>
-                </a>
-                <a href="#about" className="btn btn-ghost">
-                  Explore the Event
-                </a>
-              </div>
-            </div>
-
-            <div className="hero-logo-stage">
-              <div className="hero-construction-frame" aria-hidden="true" />
+          <div className="current-stage">
+            <p className="current-kicker">National student hackathon</p>
+            <h1 className={heroFontReady ? 'current-ready' : ''} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
+              <span aria-hidden="true">SSN</span>
+              <span aria-hidden="true">HACKS<sup>{EVENT_META.version}</sup></span>
+            </h1>
+            <div className="current-core">
               <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
                 <HeroProp />
               </ViewportProp>
+            </div>
+            <div className="current-details">
+              <p>Pitch online. <strong>Build in 24 hours.</strong></p>
+              <div>9–10 January 2027 <i aria-hidden="true">✦</i> SSN College of Engineering, Chennai</div>
+              <nav aria-label="Event actions">
+                <a href="#register">Register now <span aria-hidden="true">↗</span></a>
+                <a href="#about">Explore the event <span aria-hidden="true">↓</span></a>
+              </nav>
             </div>
           </div>
         </section>
