@@ -190,8 +190,8 @@ function drawLight(canvas: HTMLCanvasElement) {
         float spread = mix(.15, .33, uDesktopHero);
         float fade = 1. - smoothstep(.76, 1.05,docY);
         vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
-        col += glow * exp(-dot(p,p)*22.) * (.56 + uCue.z*.4) * fade * incoming;
-        col += vec3(.54,.47,.72)*lens*uCue.z*.35*fade;
+        col += glow * exp(-dot(p,p)*22.) * (.48 + uCue.z*.15) * fade * incoming;
+        col += vec3(.54,.47,.72)*lens*uCue.z*.10*fade;
         // Use the same silk field on both sides of the city. The lower lanes
         // split vertically so the violet fold has room to move independently.
         for(int i=0;i<4;i++){
@@ -218,8 +218,8 @@ function drawLight(canvas: HTMLCanvasElement) {
                    : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
           float underfold = exp(-d*d*.095)*(.5+.5*cos(d*2.+flow*.5));
           vec3 tint = mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius));
-          tint = mix(tint,vec3(1.),pulse*.38);
-          col += tint*(light*(.75+.25*cos(flow)+pulse*.95)+underfold*.105)
+          tint = mix(tint,vec3(1.),pulse*.12);
+          col += tint*(light*(.75+.25*cos(flow)+pulse*.32)+underfold*.105)
                  *fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
         }
         if (docY > .88) {

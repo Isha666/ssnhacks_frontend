@@ -30,7 +30,7 @@ export function HeroProp() {
     hero.setWeave(pose.weave);
     hero.setCity(pose.city);
     hero.setPulse(pose.pulse);
-    hero.setLevel(1 + heroLight.arrival * .85);
+    hero.setLevel(1 + heroLight.arrival * .25);
     yaw.current = approach(yaw.current, state.pointer.x * HERO_LIMITS.yaw, 3, dt);
     hero.setYaw(yaw.current);
   });
