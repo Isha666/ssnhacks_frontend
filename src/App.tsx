@@ -411,8 +411,17 @@ export function App() {
               </ViewportProp>
             </div>
             <div className="current-details">
-              <p>Pitch online. <strong>Build in 24 hours.</strong></p>
-              <div>9–10 January 2027 <i aria-hidden="true">✦</i> SSN College of Engineering, Chennai</div>
+              <p className="current-race">
+                <span>Pitch online</span>
+                <svg viewBox="0 0 70 28" aria-hidden="true">
+                  {[0, 20, 40].map(x => <path key={x} transform={`translate(${x})`} d="M0 1H12L25 14L12 27H0L13 14Z" />)}
+                </svg>
+                <span>Build in 24h</span>
+              </p>
+              <div className="current-venue">
+                <time dateTime="2027-01-09">09–10 Jan 2027</time>
+                <span>SSN College of Engineering, Chennai</span>
+              </div>
               <nav aria-label="Event actions">
                 <a href="#register">Register now <span aria-hidden="true">↗</span></a>
                 <a href="#about">Explore the event <span aria-hidden="true">↓</span></a>

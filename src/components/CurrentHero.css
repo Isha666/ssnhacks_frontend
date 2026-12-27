@@ -20,40 +20,67 @@
 .current-stage h1 span {
   position:relative;transform:skew(-10deg);width:39%;
 }
-.current-stage h1 span:first-child {width:34%;}
-.current-stage h1 svg {width:100%;height:6vw;display:block}
-.current-stage h1 span:first-child svg {height:8.7vw}
+.current-stage h1 span:first-child {width:calc(39% * 316 / 532);margin-left:10%;}
+.current-stage h1 svg {width:100%;height:auto;display:block}
+
 .current-stage sup {
   position:absolute;right:0;bottom:115%;top:auto;font:800 1.5vw/1 'Hero Syne';
   letter-spacing:0;color:#d8caff;
 }
 .current-core {grid-area:2/1;width:30vw;position:relative}
 #hero .current-core .hero-chandelier {height:min(54svh,43vw)}
-.current-details p {font-size:clamp(20px,2.1vw,36px);margin:0 0 .3em;letter-spacing:-.035em}
-.current-details strong {color:#a3f8ed}
-.current-details div {font-size:clamp(14px,1.2vw,19px);color:#e1dfee}
-.current-details i {color:#b998ff;margin:0 .7em}
-.current-details nav {display:flex;gap:2em;align-items:center;justify-content:center;margin-top:3svh}
-.current-details a {font-weight:600;display:flex;gap:.7em;align-items:center;color:white;text-decoration:none}
-.current-details a:first-child {
-  padding:.83em 1.55em;border-radius:3em;background:linear-gradient(110deg,#acfff0,#d5baff);color:#101120;
-  box-shadow:0 0 30px #9980fa33;
+.current-race {
+  display:flex;align-items:center;justify-content:center;gap:.52em;margin:0;
+  font:800 clamp(16px,1.85vw,34px)/1.15 'Hero Syne';
+  text-transform:uppercase;letter-spacing:-.045em;transform:skew(-9deg);
 }
+.current-race span:first-child {color:#adfff2}
+.current-race span:last-child {color:#e1caff}
+.current-race svg {width:2em;fill:#fff}
+.current-race path:first-child {fill:#57e7e1}
+.current-race path:last-child {fill:#b887ff}
+.current-venue {
+  display:flex;align-items:center;justify-content:center;gap:1em;margin-top:1.35svh;
+  font-size:clamp(14px,1.18vw,20px);color:#e4e2f3;
+}
+.current-venue time {
+  font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  padding-right:1em;border-right:1px solid #c6b1ff91;
+}
+.current-details nav {
+  display:flex;justify-content:center;gap:.55em;margin-top:2.6svh;
+  font-size:clamp(14px,1.18vw,19px);
+}
+.current-details a {
+  display:flex;align-items:center;justify-content:center;gap:.85em;
+  position:relative;isolation:isolate;padding:.8em 1.6em;min-height:44px;
+  color:white;text-decoration:none;font-weight:650;
+}
+.current-details a::before {
+  content:'';position:absolute;inset:0;transform:skew(-14deg);z-index:-1;
+  background:#151124df;border:1px solid #ba9ee4;
+}
+.current-details a:first-child {color:#090d17}
+.current-details a:first-child::before {
+  background:linear-gradient(115deg,#cafff8,#85eada 72%,#abfffa);border-color:#ccffff;
+}
+.current-details a:hover::before,.current-details a:focus-visible::before {box-shadow:0 0 18px #c2a5ff66}
 .current-details a span {transition:transform .25s}
 .current-details a:hover span,.current-details a:focus-visible span {transform:translateY(3px)}
 .current-details a:first-child:hover span {transform:translate(3px,-3px)}
 @media(max-width:900px) and (orientation:portrait) {
   #hero .current-stage h1 {width:84%;gap:2.5vw;padding-right:5vw}
-  .current-stage h1 span:first-child {width:37%}
-  .current-stage h1 span:last-child {width:63%}
+  .current-stage h1 span:first-child {width:calc(100% * 316 / 848);margin-left:0}
+  .current-stage h1 span:last-child {width:calc(100% * 532 / 848)}
   .current-stage h1 svg,.current-stage h1 span:first-child svg {height:auto}
   .current-stage sup {font-size:3vw;right:-8vw;bottom:56%}
   .current-core {grid-area:3/1;width:85vw}
   #hero .current-core .hero-chandelier {height:42svh}
-  .current-details div {padding:0 .4em;line-height:1.55}
-  .current-details i {display:block;height:0;overflow:hidden}
-  .current-details nav {font-size:clamp(13px,3.6vw,16px);gap:1.3em}
-  .current-details p {font-size:clamp(17px,5vw,26px)}
+  .current-race {font-size:clamp(14px,4.2vw,26px);font-weight:710;gap:.38em}
+  .current-venue {flex-direction:column;gap:.2em;font-size:clamp(13px,3.45vw,17px)}
+  .current-venue time {padding:0;border:0}
+  .current-details nav {font-size:clamp(13px,3.6vw,16px)}
+  .current-details a {padding:.65em 1.05em;gap:.45em}
   .current-kicker {font-size:clamp(9px,2.6vw,13px)}
 }
 @media(max-height:620px) {
@@ -61,6 +88,10 @@
   .current-details nav {margin-top:1.5svh;font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference) {
+  .current-race path {animation:relay 1.8s ease-in-out infinite}
+  .current-race path:nth-child(2) {animation-delay:.16s}
+  .current-race path:last-child {animation-delay:.32s}
+  @keyframes relay {0%,60%,100% {opacity:.45} 28% {opacity:1}}
   .current-core::before {
     content:'';position:absolute;inset:0;pointer-events:none;
     background:radial-gradient(ellipse,#ae93ff55,transparent 65%);
