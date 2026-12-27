@@ -215,13 +215,13 @@ function drawLight(canvas: HTMLCanvasElement) {
             path = spread*reach*(depth+wave)*clearance;
           }
           float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
-          float d = (p.y-path)/(width*(1.-.16*phone));
+          float d = (p.y-path)/width;
           vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
                    : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
           if (uSimple) {
             // Keep the same paths and edge colors with a soft double strand.
             float band = 1. / (1. + d*d*3.);
-            col += hue * band * (1.-.18*phone) * (.72+.24*cos(d*7.)) * fade * smoothstep(.02,.31,radius);
+            col += hue * band * (1.-.06*phone) * (.72+.24*cos(d*7.)) * fade * smoothstep(.02,.31,radius);
             continue;
           }
           float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
@@ -231,7 +231,7 @@ function drawLight(canvas: HTMLCanvasElement) {
           vec3 tint = mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius));
           tint = mix(tint,vec3(1.),pulse*.12);
           col += tint*(light*(.75+.25*cos(flow)+pulse*(.32-.17*phone))+underfold*(.105-.065*phone))
-                 *(1.-.22*phone)*fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
+                 *(1.-.10*phone)*fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
         }
         if (docY > .88) {
           float turn = clamp((docY-.88)/.185,0.,1.);
