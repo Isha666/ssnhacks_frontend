@@ -472,7 +472,7 @@ function drawLight(canvas: HTMLCanvasElement) {
         gl.uniform2f(uDrift, driftX, driftY);
         const elapsed = Math.max(0, now-start)*.001;
         const sweep = reducedMotion ? 2 : elapsed*1.35;
-        const pulse = reducedMotion || simple ? -1 : 1.12 - (elapsed % 4.2)*1.35;
+        const pulse = reducedMotion || simple ? -1 : 1.12 - (elapsed % 3)*1.35;
         heroLight.arrival = Math.max(0, 1 - Math.abs(pulse)/.42) ** 2;
         gl.uniform3f(uCue, Math.min(1.2,sweep), pulse, heroLight.arrival);
       }
