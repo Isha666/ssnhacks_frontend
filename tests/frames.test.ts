@@ -47,6 +47,12 @@ describe('drawing quality follows the frame rate', () => {
     expect(LEVELS[1].backdrop).toBe(1);
     expect(read('components/FluidBackdrop.tsx')).toContain('(lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop');
   });
+  it('recovers from slow frames without exceeding the hardware budget', () => {
+    const limited = createGovernor(2, 2);
+    expect(run(limited, 40, 40)).toBe(3);
+    expect(run(limited, 16.7, 1500, 3000)).toBe(2);
+    expect(run(createGovernor(1), 16.7, 1500)).toBe(0);
+  });
   it('one freeze or a hidden tab is not a slow machine', () => {
     const g = createGovernor();
     for (let i = 0; i < 50; i++) g(i % 10 ? 16.7 : 900, i * 100);
@@ -165,9 +171,19 @@ describe('cheap frames', () => {
 });
 
 describe('words on the beam', () => {
+  it('keeps each pinned stage in an independent channel as it slides', () => {
+    const line = (top: number) => ({ left: 100, right: 300, top, bottom: top + 30 });
+    const { mask, width, height } = drawReadingMask([line(1000)], [line(2000)], 390, 9000, [line(3000)]);
+    const cell = (y: number) => (Math.floor(y / 9000 * height) * width + Math.floor(200 / 390 * width)) * 4;
+    for (const [y, channel] of [[1015, 0], [2015, 1], [3015, 2]]) {
+      const values = [...mask.slice(cell(y), cell(y) + 3)];
+      expect(values[channel]).toBe(255);
+      expect(values.filter((_, index) => index !== channel)).toEqual([0, 0]);
+    }
+  });
   it('the mask is full over a line of words, soft beside it and empty away from it', () => {
     const { mask, width, height } = drawReadingMask([{ left: 100, right: 300, top: 1000, bottom: 1040 }], [], 390, 9000);
-    const at = (x: number, y: number) => mask[(Math.floor((y / 9000) * height) * width + Math.floor((x / 390) * width)) * 2];
+    const at = (x: number, y: number) => mask[(Math.floor((y / 9000) * height) * width + Math.floor((x / 390) * width)) * 4];
     for (const [x, y] of [[100, 1002], [200, 1020], [299, 1038]]) expect(at(x, y)).toBe(255);
     expect(at(200, 1075)).toBeGreaterThan(0);
     expect(at(200, 1075)).toBeLessThan(255);

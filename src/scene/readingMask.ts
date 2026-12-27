@@ -11,8 +11,8 @@ export const MASK_WIDTH = 64;
 export const MASK_ROW = 14;
 
 /**
- * Two bytes per cell, soft at the edges: words that scroll with the page, and words of a
- * pinned stage. Kept small on purpose: the backdrop is soft
+ * Four bytes per cell, soft at the edges: page text and the two independently
+ * pinned stages. Kept small on purpose: the backdrop is soft
  * light, and one texture read per pixel costs nothing.
  */
 export function drawReadingMask(
@@ -20,16 +20,17 @@ export function drawReadingMask(
   pinned: readonly Words[],
   pageWidth: number,
   pageHeight: number,
+  tracks: readonly Words[] = [],
 ) {
   const width = MASK_WIDTH;
   const height = Math.max(1, Math.min(2048, Math.ceil(pageHeight / MASK_ROW)));
   const row = pageHeight / height;
   const cell = pageWidth / width;
-  const mask = new Uint8Array(width * height * 2);
+  const mask = new Uint8Array(width * height * 4);
   // Full strength over the words and a little beyond, then fading out.
   const [fx, fy] = [Math.max(120, cell * 3), 110];
   const pad = 10;
-  for (const [w, layer] of [...fixed.map((x) => [x, 0] as const), ...pinned.map((x) => [x, 1] as const)]) {
+  for (const [w, layer] of [...fixed.map((x) => [x, 0] as const), ...pinned.map((x) => [x, 1] as const), ...tracks.map((x) => [x, 2] as const)]) {
     const c1 = Math.max(0, Math.floor((w.left - pad - fx) / cell));
     const c2 = Math.min(width - 1, Math.ceil((w.right + pad + fx) / cell));
     const r1 = Math.max(0, Math.floor((w.top - pad - fy) / row));
@@ -43,7 +44,7 @@ export function drawReadingMask(
         const dx = Math.max(w.left - pad - x - cell / 2, x - cell / 2 - w.right - pad, 0) / fx;
         const t = Math.max(0, 1 - Math.hypot(dx, dy));
         const v = Math.round(255 * t * t * (3 - 2 * t));
-        const i = (r * width + c) * 2 + layer;
+        const i = (r * width + c) * 4 + layer;
         if (v > mask[i]) mask[i] = v;
       }
     }

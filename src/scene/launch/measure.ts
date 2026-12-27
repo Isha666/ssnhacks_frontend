@@ -33,19 +33,18 @@ const CONTROLS = 'a,button,input,select,textarea,[role="button"],[role="tab"]';
 /** Things that fold or turn as the page scrolls: keep clear of all of them. */
 const SOLID = '.brochure-book,.interactive-brochure,.magnifier,.treasure-lens';
 
-/** The Timeline's stage stays in the window while its section scrolls by. */
-function measurePin() {
+/** Both interactive stages stay in the window while their sections scroll by. */
+function measurePins() {
   const scroll = window.scrollY;
-  const stage = document.querySelector<HTMLElement>('.timeline-sticky-stage');
-  if (stage?.parentElement && getComputedStyle(stage).position === 'sticky') {
+  return [...document.querySelectorAll<HTMLElement>('.timeline-sticky-stage,.tracks-sticky-stage')].flatMap(stage => {
+    if (!stage.parentElement || getComputedStyle(stage).position !== 'sticky') return [];
     const area = stage.parentElement.getBoundingClientRect();
     const style = getComputedStyle(stage.parentElement);
     const top = area.top + scroll + parseFloat(style.paddingTop);
     const shift = stage.getBoundingClientRect().top + scroll - top;
     const travel = area.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - stage.offsetHeight;
-    return { stage, shift, from: top - (parseFloat(getComputedStyle(stage).top) || 0), travel: Math.max(0, travel) };
-  }
-  return null;
+    return [{ stage, shift, from: top - (parseFloat(getComputedStyle(stage).top) || 0), travel: Math.max(0, travel) }];
+  });
 }
 
 /**
@@ -56,10 +55,11 @@ function measurePin() {
 export function measureObstacles(): Box[] {
   const boxes: Box[] = [];
   const scroll = window.scrollY;
-  const pin = measurePin();
+  const pins = measurePins();
   const add = (el: Element, r: DOMRect, inset = 0) => {
     if (r.width < 3 || r.height < 3) return;
-    const pinned = pin?.stage.contains(el);
+    const pin = pins.find(item => item.stage.contains(el));
+    const pinned = Boolean(pin);
     const shift = scroll - (pinned && pin ? pin.shift : 0);
     boxes.push({
       left: r.left + r.width * inset,
@@ -100,7 +100,10 @@ export function measureObstacles(): Box[] {
 export function measureWords() {
   const fixed: Box[] = [];
   const pinned: Box[] = [];
-  const pin = measurePin();
+  const tracks: Box[] = [];
+  const pins = measurePins();
+  const pin = pins.find(item => item.stage.classList.contains('timeline-sticky-stage'));
+  const trackPin = pins.find(item => item.stage.classList.contains('tracks-sticky-stage'));
   const range = document.createRange();
   for (const area of document.querySelectorAll<HTMLElement>('main > section, .site-footer')) {
     if (area.id === 'hero') continue;
@@ -110,12 +113,17 @@ export function measureWords() {
       const parent = node.parentElement;
       if (!node.nodeValue?.trim() || !parent || parent.closest('.prop-viewport,script,style')) continue;
       range.selectNodeContents(node);
-      const slides = pin?.stage.contains(parent) ?? false;
-      const shift = window.scrollY - (slides && pin ? pin.shift : 0);
+      const owner = pins.find(item => item.stage.contains(parent));
+      const layer = owner === trackPin && owner ? tracks : owner ? pinned : fixed;
+      const shift = window.scrollY - (owner?.shift ?? 0);
       const button = parent.closest('a,button');
       for (const r of button ? [button.getBoundingClientRect()] : range.getClientRects())
-        if (r.width > 2) (slides ? pinned : fixed).push({ left: r.left, right: r.right, top: r.top + shift, bottom: r.bottom + shift });
+        if (r.width > 2) layer.push({ left: r.left, right: r.right, top: r.top + shift, bottom: r.bottom + shift });
     }
   }
-  return { fixed, pinned, pin: pin && { from: pin.from, travel: pin.travel } };
+  return {
+    fixed, pinned, tracks,
+    pin: pin ? { from: pin.from, travel: pin.travel } : null,
+    trackPin: trackPin ? { from: trackPin.from, travel: trackPin.travel } : null,
+  };
 }

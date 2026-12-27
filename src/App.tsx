@@ -1,5 +1,7 @@
+import { HeroMark } from './components/HeroMark';
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AuthGate } from './auth/AuthGate';
+import { useTrackScroll } from './motion/useTrackScroll';
 import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
@@ -16,6 +18,7 @@ import {
   TRACKS,
 } from './content/event';
 import './components/materials.css';
+import './components/CurrentHero.css';
 import './components/cards/brochure.css';
 import './components/cards/prizes.css';
 import './components/cards/tracks.css';
@@ -160,13 +163,10 @@ function TrackIcon({ id }: { id: string }) {
 
 export function App() {
   const { user, signOut, registered, completeRegistration } = useAuth();
-  const [heroFontReady, setHeroFontReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void document.fonts.load('800 1em "Hero Syne"').then(() => { if (active) setHeroFontReady(true); }, () => { if (active) setHeroFontReady(true); });
-    return () => { active = false; };
-  }, []);
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
+  const tracksSectionRef = useRef<HTMLElement>(null);
+  const tracksStageRef = useRef<HTMLDivElement>(null);
+  const selectTrack = useTrackScroll(tracksSectionRef, tracksStageRef, TRACKS.length, setSelectedTrackIndex);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
   const timelineSectionRef = useRef<HTMLElement>(null);
@@ -181,21 +181,6 @@ export function App() {
 
   const registrationForm = useRef<HTMLFormElement>(null);
   const brochureFolio = useRef<HTMLDivElement>(null);
-  const heroFacts = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const element = heroFacts.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        element.classList.add('facts-visible');
-        observer.disconnect();
-      }
-    }, { threshold: .2, rootMargin: '0px 0px -8% 0px' });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
   useLayoutEffect(() => {
     const book = brochureFolio.current;
     if (!book) return;
@@ -416,61 +401,34 @@ export function App() {
       <main className="page-main">
         <BeamRocket />
 
-        {/* 01 — Hero: The Impossible Factory */}
         <section id="hero" className="section section-hero">
-          <div className="section-grid hero-grid">
-            <div className="section-content">
-              <h1 className={`hero-title hero-title-kinetic hero-title-stacked ${heroFontReady ? 'hero-font-ready' : ''}`} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
-                <span className="hero-title-top" aria-hidden="true">
-                  <span className="hero-title-word">SSN</span>
-                  <span className="hero-event-version">{EVENT_META.version}</span>
-                </span>
-                <span className="hero-title-main" aria-hidden="true">
-                  <span className="hero-letter hero-hacks-word">HACKS</span>
-                </span>
-              </h1>
-
-              <div className="hero-journey">
-                <p className="hero-journey-heading">A national student hackathon.</p>
-                <div className="hero-journey-stages">
-                  <div className="hero-journey-stage">
-                    <span className="hero-journey-tag">Online</span>
-                    <strong>Pitch your idea</strong>
-                  </div>
-                  <svg className="hero-journey-link" viewBox="0 0 240 64" aria-hidden="true">
-                    <path className="journey-track" d="M 4 46 C 80 60 140 0 230 24" />
-                    <path className="journey-light" pathLength="1" d="M 4 46 C 80 60 140 0 230 24" />
-                    <path className="journey-arrow" d="m 220 14 12 10-15 5" />
-                    <path className="journey-arrow-phone" d="m 201 5 31 19-36 17" />
-                  </svg>
-                  <div className="hero-journey-stage">
-                    <span className="hero-journey-tag">At SSN</span>
-                    <strong>Build it in 24 hours</strong>
-                  </div>
-                </div>
-              </div>
-
-              <div ref={heroFacts} className="hero-event-ribbon" aria-label="Event details">
-                <span className="hero-event-fact"><small>JANUARY 2027</small><strong>09—10</strong></span>
-                <span className="hero-event-fact"><small>BUILD WINDOW</small><strong>24 <em>hours</em></strong></span>
-                <span className="hero-event-fact"><small>SSN COLLEGE OF ENGINEERING</small><strong>Chennai</strong></span>
-              </div>
-
-              <div className="section-actions">
-                <a href="#register" className="btn btn-lavender">
-                  Register Now <span aria-hidden="true">↗</span>
-                </a>
-                <a href="#about" className="btn btn-ghost">
-                  Explore the Event
-                </a>
-              </div>
-            </div>
-
-            <div className="hero-logo-stage">
-              <div className="hero-construction-frame" aria-hidden="true" />
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
+          <div className="current-stage">
+            <p className="current-kicker">National student hackathon</p>
+            <HeroMark version={EVENT_META.version} />
+            <div className="current-core">
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first posterOnMinimal>
                 <HeroProp />
               </ViewportProp>
+            </div>
+            <div className="current-details">
+              <p className="current-race">
+                <span>Pitch online</span>
+                <svg viewBox="0 0 70 28" aria-hidden="true">
+                  {[0, 20, 40].map(x => <path key={x} transform={`translate(${x})`} d="M0 1H12L25 14L12 27H0L13 14Z" />)}
+                </svg>
+                <span>Build in <svg className="race-digits" viewBox="0 0 222 80" role="img" aria-label="24">
+                  <path d="M0 0H88L102 14V36L90 48L26 55V60H102V80H0V48L12 36L76 29V20H0Z" />
+                  <path fillRule="evenodd" d="M110 40L166 0H205V43H222V63H205V80H180V63H110ZM140 43H180V15Z" />
+                </svg>h</span>
+              </p>
+              <div className="current-venue">
+                <time dateTime="2027-01-09">09–10 Jan 2027</time>
+                <span>SSN College of Engineering, Chennai</span>
+              </div>
+              <nav aria-label="Event actions">
+                <a href="#register">Register now <span aria-hidden="true">↗</span></a>
+                <a href="#about">Explore the event <span aria-hidden="true">↓</span></a>
+              </nav>
             </div>
           </div>
         </section>
@@ -569,7 +527,8 @@ export function App() {
         />
 
         {/* 05 — Tracks: The Next Frontier */}
-        <section id="tracks" className="section">
+        <section id="tracks" ref={tracksSectionRef} className="section tracks-scroll-section">
+          <div ref={tracksStageRef} className="tracks-sticky-stage">
           <div className="section-grid tracks-grid">
             <div className="section-visual tracks-left-col">
               <div className="section-eyebrow eyebrow-cyan">
@@ -594,13 +553,13 @@ export function App() {
                 label="3D five-capsule laboratory gallery"
                 poster={tracksStill}
               >
-                <TracksProp activeIndex={selectedTrackIndex} onPick={setSelectedTrackIndex} />
+                <TracksProp activeIndex={selectedTrackIndex} onPick={selectTrack} />
               </ViewportProp>
 
               <div className="section-actions">
-                <a href="#timeline" className="btn btn-cyan">
+                <button type="button" className="btn btn-cyan" onClick={() => selectTrack(0)}>
                   Explore All Tracks <span aria-hidden="true">↗</span>
-                </a>
+                </button>
                 <button type="button" className="btn btn-ghost">
                   Track Guidelines
                 </button>
@@ -619,7 +578,7 @@ export function App() {
                     key={track.id}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => setSelectedTrackIndex(idx)}
+                    onClick={() => selectTrack(idx)}
                     className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
                       idx >= 3 ? 'track-card-wide' : ''
                     }`}
@@ -636,6 +595,7 @@ export function App() {
                 );
               })}
             </div>
+          </div>
           </div>
         </section>
 

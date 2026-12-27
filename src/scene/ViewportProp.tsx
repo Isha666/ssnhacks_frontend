@@ -1,3 +1,4 @@
+import { deviceQuality } from './deviceQuality';
 import {
   Component,
   lazy,
@@ -41,6 +42,7 @@ interface ViewportPropProps {
   poster?: string;
   /** On the first screen: its picture must not wait. */
   first?: boolean;
+  posterOnMinimal?: boolean;
 }
 
 interface Slot {
@@ -182,7 +184,9 @@ export function ViewportProp({
   preload,
   poster,
   first = false,
+  posterOnMinimal = false,
 }: ViewportPropProps) {
+  const posterOnly = posterOnMinimal && !!poster && deviceQuality(navigator) === 'minimal';
   const hostRef = useRef<HTMLDivElement>(null);
   const [shouldMount, setShouldMount] = useState(false);
   const [inView, setInView] = useState(false);
@@ -192,7 +196,7 @@ export function ViewportProp({
 
   useEffect(() => {
     const el = hostRef.current;
-    if (!el) return;
+    if (!el || posterOnly) return;
     const unregister = registerSlot(el, mounted => {
       setShouldMount(mounted);
       if (!mounted) setState('loading');
@@ -207,7 +211,7 @@ export function ViewportProp({
       unregister();
       activeObserver.disconnect();
     };
-  }, []);
+  }, [posterOnly]);
 
   return (
     <div
@@ -215,7 +219,7 @@ export function ViewportProp({
       className={`prop-viewport ${className}`}
       role="img"
       aria-label={label}
-      data-prop-state={state}
+      data-prop-state={posterOnly ? 'poster' : state}
     >
       {poster && (
         <img className="prop-poster" src={poster} alt="" loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : 'auto'} decoding="async" />

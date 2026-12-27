@@ -2,6 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { computeTimelineStep } from '../src/motion/timelineScroll';
 
 describe('computeTimelineStep', () => {
+  it('visits all five tracks when the stage is taller than the phone viewport', () => {
+    const travel = 2400 - 750;
+    const indices = Array.from({ length: 5 }, (_, index) => computeTimelineStep({
+      sectionTop: -122 - travel * (index + .5) / 5,
+      sectionHeight: 2400, stageHeight: 750, viewportHeight: 640,
+      pinTop: -122, count: 5,
+    }).index);
+    expect(indices).toEqual([0, 1, 2, 3, 4]);
+  });
   const base = {
     sectionHeight: 2400,
     stageHeight: 800,

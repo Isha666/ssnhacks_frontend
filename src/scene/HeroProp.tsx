@@ -1,3 +1,4 @@
+import { heroLight } from './heroLight';
 import { useRef } from 'react';
 import type * as T from 'three';
 import modelUrl from '../assets/models/hero.glb?url';
@@ -26,9 +27,10 @@ export function HeroProp() {
     if (!hero || prefersReducedMotion()) return;
     const pose = heroPose(time);
     hero.setPixelRatio(state.gl.getPixelRatio());
-    hero.setWeave(pose.weave);
+    hero.setWeave(heroLight.simple ? 1 : pose.weave);
     hero.setCity(pose.city);
-    hero.setPulse(pose.pulse);
+    hero.setPulse(heroLight.simple ? 0 : pose.pulse);
+    hero.setLevel(1 + heroLight.arrival * .25);
     yaw.current = approach(yaw.current, state.pointer.x * HERO_LIMITS.yaw, 3, dt);
     hero.setYaw(yaw.current);
   });

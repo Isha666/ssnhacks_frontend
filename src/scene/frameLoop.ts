@@ -1,3 +1,5 @@
+import { deviceQuality } from './deviceQuality';
+
 /**
  * The page's one animation clock. The backdrop, the rocket and the props all step
  * here, in this order, once per screen refresh, so nothing on the page runs out of
@@ -27,7 +29,7 @@ export const LEVELS = [
  * frames faster is given back: then the browser or the screen sets the pace (a battery
  * saver runs at 30), and blurring the page would buy nothing.
  */
-export function createGovernor(start = 0) {
+export function createGovernor(start = 0, floor = 0) {
   const WINDOW = 40;
   let level = start;
   let sum = 0;
@@ -64,7 +66,7 @@ export function createGovernor(start = 0) {
         clean = 0;
       } else before = 0;
     }
-    if (clean > patience && level > 0) {
+    if (clean > patience && level > floor) {
       level--;
       raised = now;
       clean = 0;
@@ -103,8 +105,10 @@ function start() {
 export function onFrame(step: Step, order: number) {
   if (!steps.size) {
     document.addEventListener('visibilitychange', start);
-    const lite = navigator.hardwareConcurrency <= 4 || window.matchMedia('(pointer: coarse)').matches;
-    govern = createGovernor(lite ? 1 : 0);
+    const quality = deviceQuality(navigator);
+    const floor = quality === 'minimal' ? 2 : quality === 'light' ? 1 : 0;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    govern = createGovernor(Math.max(floor, touch ? 1 : 0), floor);
   }
   steps.set(step, order);
   ordered = [...steps].sort((a, b) => a[1] - b[1]).map(([s]) => s);
