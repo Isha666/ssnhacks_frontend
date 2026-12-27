@@ -416,7 +416,10 @@ export function App() {
                 <svg viewBox="0 0 70 28" aria-hidden="true">
                   {[0, 20, 40].map(x => <path key={x} transform={`translate(${x})`} d="M0 1H12L25 14L12 27H0L13 14Z" />)}
                 </svg>
-                <span>Build in 24h</span>
+                <span>Build in <svg className="race-digits" viewBox="0 0 222 80" role="img" aria-label="24">
+                  <path d="M0 0H88L102 14V36L90 48L26 55V60H102V80H0V48L12 36L76 29V20H0Z" />
+                  <path fillRule="evenodd" d="M110 40L166 0H205V43H222V63H205V80H180V63H110ZM140 43H180V15Z" />
+                </svg>h</span>
               </p>
               <div className="current-venue">
                 <time dateTime="2027-01-09">09–10 Jan 2027</time>

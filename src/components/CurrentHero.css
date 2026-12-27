@@ -36,9 +36,10 @@
 }
 .current-race span:first-child {color:#adfff2}
 .current-race span:last-child {color:#e1caff}
-.current-race svg {width:2em;fill:#fff}
-.current-race path:first-child {fill:#57e7e1}
-.current-race path:last-child {fill:#b887ff}
+.current-race > svg {width:2em;fill:#fff}
+.current-race > svg path:first-child {fill:#57e7e1}
+.current-race > svg path:last-child {fill:#b887ff}
+.current-race .race-digits {display:inline-block;height:1cap;width:auto;vertical-align:baseline;fill:currentColor;margin-right:.06em}
 .current-venue {
   display:flex;align-items:center;justify-content:center;gap:1em;margin-top:1.35svh;
   font-size:clamp(14px,1.18vw,20px);color:#e4e2f3;
@@ -48,26 +49,46 @@
   padding-right:1em;border-right:1px solid #c6b1ff91;
 }
 .current-details nav {
-  display:flex;justify-content:center;gap:.55em;margin-top:2.6svh;
-  font-size:clamp(14px,1.18vw,19px);
+  display:flex;justify-content:center;align-items:center;gap:1.8em;margin-top:2.6svh;
+  font-size:clamp(15px,1.25vw,20px);
 }
 .current-details a {
-  display:flex;align-items:center;justify-content:center;gap:.85em;
-  position:relative;isolation:isolate;padding:.8em 1.6em;min-height:44px;
-  color:white;text-decoration:none;font-weight:650;
+  display:flex;align-items:center;gap:.85em;min-height:44px;
+  position:relative;color:white;text-decoration:none;font-weight:650;
 }
-.current-details a::before {
-  content:'';position:absolute;inset:0;transform:skew(-14deg);z-index:-1;
-  background:#151124df;border:1px solid #ba9ee4;
+.current-details a:focus-visible {outline:2px solid white;outline-offset:5px}
+.current-details a span {display:grid;place-items:center;font-size:1.3em;line-height:1}
+.current-details a:first-child {
+  padding:0 1em 0 1.45em;height:3.15em;color:#0b1020;isolation:isolate;
+  filter:drop-shadow(0 4px 13px #58ffe833);
 }
-.current-details a:first-child {color:#090d17}
+/* A punched pass with a detachable arrow stub. */
 .current-details a:first-child::before {
-  background:linear-gradient(115deg,#cafff8,#85eada 72%,#abfffa);border-color:#ccffff;
+  content:'';position:absolute;inset:0;z-index:-1;border-radius:.65em;
+  background:linear-gradient(115deg,#7aeadc,#e2fff8 27%,#8befe2 48%,#b8caff 82%,#eed6ff);
+  box-shadow:inset 0 1px 1px white,inset 0 -3px 2px #29246a4a;
+  mask:radial-gradient(circle at calc(100% - 3em) 0,transparent .32em,#000 .38em) top/100% 51% no-repeat,
+       radial-gradient(circle at calc(100% - 3em) 100%,transparent .32em,#000 .38em) bottom/100% 51% no-repeat;
 }
-.current-details a:hover::before,.current-details a:focus-visible::before {box-shadow:0 0 18px #c2a5ff66}
-.current-details a span {transition:transform .25s}
-.current-details a:hover span,.current-details a:focus-visible span {transform:translateY(3px)}
-.current-details a:first-child:hover span {transform:translate(3px,-3px)}
+.current-details a:first-child span {width:1em;margin-left:.65em}
+.current-details a:first-child::after {
+  content:'';position:absolute;right:3em;height:65%;border-right:1px dashed #16183788;
+}
+.current-details a:last-child span {
+  position:relative;width:1.8em;aspect-ratio:1;border-radius:50%;color:#e7d6ff;
+  background:radial-gradient(ellipse at 25% 10%,#705499,#201437 70%);border:1px solid #c7acff;
+}
+.current-details a:last-child span::after {
+  content:'';position:absolute;inset:22% -24%;border:1px solid #cfa3ff;
+  border-radius:50%;transform:rotate(-32deg);z-index:-1;
+}
+@media(prefers-reduced-motion:no-preference) {
+  .current-details a span,.current-details a span::after,.current-details a::before {transition:transform .35s,filter .35s}
+  .current-details a:first-child:is(:hover,:focus-visible)::before {filter:brightness(1.14)}
+  .current-details a:first-child:is(:hover,:focus-visible) span {transform:translate(2px,-2px) rotate(12deg)}
+  .current-details a:last-child:is(:hover,:focus-visible) span {transform:translateY(3px)}
+  .current-details a:last-child:is(:hover,:focus-visible) span::after {transform:rotate(148deg)}
+}
 @media(max-width:900px) and (orientation:portrait) {
   #hero .current-stage h1 {width:84%;gap:2.5vw;padding-right:5vw}
   .current-stage h1 span:first-child {width:calc(100% * 316 / 848);margin-left:0}
@@ -79,8 +100,9 @@
   .current-race {font-size:clamp(14px,4.2vw,26px);font-weight:710;gap:.38em}
   .current-venue {flex-direction:column;gap:.2em;font-size:clamp(13px,3.45vw,17px)}
   .current-venue time {padding:0;border:0}
-  .current-details nav {font-size:clamp(13px,3.6vw,16px)}
-  .current-details a {padding:.65em 1.05em;gap:.45em}
+  .current-details nav {font-size:clamp(12px,3.5vw,16px);gap:1em}
+  .current-details a {gap:.6em}
+  .current-details a:first-child {padding-left:.85em}
   .current-kicker {font-size:clamp(9px,2.6vw,13px)}
 }
 @media(max-height:620px) {
@@ -88,9 +110,9 @@
   .current-details nav {margin-top:1.5svh;font-size:13px}
 }
 @media(prefers-reduced-motion:no-preference) {
-  .current-race path {animation:relay 1.8s ease-in-out infinite}
-  .current-race path:nth-child(2) {animation-delay:.16s}
-  .current-race path:last-child {animation-delay:.32s}
+  .current-race > svg path {animation:relay 1.8s ease-in-out infinite}
+  .current-race > svg path:nth-child(2) {animation-delay:.16s}
+  .current-race > svg path:last-child {animation-delay:.32s}
   @keyframes relay {0%,60%,100% {opacity:.45} 28% {opacity:1}}
   .current-core::before {
     content:'';position:absolute;inset:0;pointer-events:none;
