@@ -22,7 +22,8 @@ export function HeroMark({ version }: { version: string }) {
               </linearGradient>
             </defs>
             {[...word].map((letter, i) => (
-              <path key={i} transform={`translate(${108*i})`} fillRule="evenodd"
+              <path key={i} style={{ animationDelay: `${(index * 3 + i) * 220}ms` }}
+                transform={`translate(${108*i})`} fillRule="evenodd"
                 fill={`url(#${word})`} d={glyphs[letter as keyof typeof glyphs]} />
             ))}
           </svg>
