@@ -27,8 +27,9 @@ export function useTrackScroll(
     };
     const measure = () => {
       const nav = document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64;
+      section.style.setProperty('--tracks-nav', `${nav}px`);
       stageHeight = stage.offsetHeight;
-      pin = Math.min(nav, innerHeight - stageHeight - 12);
+      pin = Math.min(nav, innerHeight - stageHeight);
       section.style.setProperty('--tracks-pin', `${pin}px`);
       top = section.getBoundingClientRect().top + scrollY;
       height = section.offsetHeight;
