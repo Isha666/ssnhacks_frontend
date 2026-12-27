@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import * as T from 'three';
 import modelUrl from '../assets/models/prize.glb?url';
 import { createPendulums, stepPendulums } from '../motion/pendulums';
@@ -17,6 +17,14 @@ void preloadModel(modelUrl);
  * knock into each other over the open pedestal and its laurel.
  */
 export function PrizeProp() {
+  const [phone, setPhone] = useState(() => window.matchMedia('(max-width: 680px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 680px)');
+    const update = () => setPhone(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
   const hostRef = useRef<T.Group>(null);
   const prize = useProp(modelUrl, createPrize, hostRef);
   const pendulums = useMemo(() => (prize ? createPendulums(prize.colliders) : null), [prize]);
@@ -46,7 +54,7 @@ export function PrizeProp() {
       <directionalLight position={[-4, 2, 4]} intensity={1.1} color="#e6b35b" />
       <pointLight position={[0, 0.9, 0.9]} intensity={1.6} color="#ffd199" />
       <Fit width={4.3}>
-        <group ref={hostRef} position={[0, -0.02, 0]} scale={0.33} />
+        <group ref={hostRef} position={[0, -0.02, 0]} scale={phone ? 0.38 : 0.33} />
       </Fit>
     </>
   );
