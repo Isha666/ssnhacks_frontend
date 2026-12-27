@@ -34,6 +34,8 @@ export function TimelineProp({ activeMilestone = 0 }: { activeMilestone?: number
     if (!engine) return;
     const still = prefersReducedMotion();
     engine.setMilestone(activeMilestone, still);
+    // Selection must schedule a frame even when a viewport has just resumed.
+    invalidate();
     if (!still) return;
     // Nothing glides, but a clock has to stay right: one tick a second.
     const tick = () => {
