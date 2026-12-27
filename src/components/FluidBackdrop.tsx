@@ -179,30 +179,39 @@ function drawLight(canvas: HTMLCanvasElement) {
         float fade = 1. - smoothstep(.76, 1.05,docY);
         vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
         col += glow * exp(-dot(p,p)*22.) * .56 * fade;
-        for(int i=0;i<2;i++){
-          float lane = float(i)*2.;
+        // Use the same silk field on both sides of the city. The lower lanes
+        // split vertically so the red fold has room to move independently.
+        for(int i=0;i<4;i++){
+          float lane = float(i);
 
           float phase = lane*2.3 + p.x*5. - uTime*.48;
           float flow = radius*14.-uTime*1.4+lane;
           float fold = sin(radius*6.+phase)*.18 + .09*sin(flow*.6);
           float path = -spread*(smoothstep(0.,.55,radius)*(.75+fold) +
                        radius*(lane*.15-.18));
+          if (i==1 || i==3) {
+            float reach = smoothstep(0.,mix(.64,.78,uDesktopHero),radius);
+            float wave = .15*sin(8.*radius+phase)+.065*sin(flow*.76);
+            float depth = i==1 ? .56 : .98;
+            float clearance = 1. - .28*uDesktopHero*(1.-smoothstep(.46,.72,radius));
+            path = spread*reach*(depth+wave)*clearance;
+          }
           float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
           float d = (p.y-path)/width;
           float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
           float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
                       + .65*exp(-d*d*37.);
-          vec3 hue = i==0 ? vec3(.08,.88,.77) : vec3(.94,.19,.59);
+          vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
+                   : i==1 ? vec3(.61,.22,1.) : vec3(1.,.065,.045);
           col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
                  *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
         }
-        if (p.y > 0.) {
-          float fan = 1. - exp(-p.y*mix(10.,5.8,uDesktopHero));
+        if (docY > .88) {
           float turn = clamp((docY-.88)/.185,0.,1.);
           float gather = smoothstep(0.,1.,turn);
           float center = mix(.5,cx-warp,gather);
-          float separation = (.59 + .027*sin(p.y*20.-uTime*.7))*fan*(1.-gather);
-          float width = mix(.024+.012*fan,.058,gather);
+          float separation = .59*(1.-gather);
+          float width = mix(.036,.058,gather);
           float travel = p.y*24.-uTime*1.65;
           for(int i=0;i<2;i++) {
             float signX = i==0 ? -1. : 1.;
@@ -218,7 +227,7 @@ function drawLight(canvas: HTMLCanvasElement) {
             float red = d-offset;
             float thread = exp(-red*red*2.)*(.6+.3*cos(red*8.-travel));
             vec3 pair = vec3(.58,.21,1.)*energy + vec3(1.,.055,.045)*thread;
-            col += mix(pair,spectrum*energy,gather)*smoothstep(0.,.065,p.y)*(1.-joined)
+            col += mix(pair,spectrum*energy,gather)*smoothstep(.88,.902,docY)*(1.-joined)
                    *mix(1.,.48,gather)*mix(1.,reveal,smoothstep(.72,.94,docY));
           }
         }
