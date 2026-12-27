@@ -180,7 +180,7 @@ function drawLight(canvas: HTMLCanvasElement) {
         vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
         col += glow * exp(-dot(p,p)*22.) * .56 * fade;
         // Use the same silk field on both sides of the city. The lower lanes
-        // split vertically so the red fold has room to move independently.
+        // split vertically so the violet fold has room to move independently.
         for(int i=0;i<4;i++){
           float lane = float(i);
 
@@ -202,7 +202,7 @@ function drawLight(canvas: HTMLCanvasElement) {
           float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
                       + .65*exp(-d*d*37.);
           vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
-                   : i==1 ? vec3(.61,.22,1.) : vec3(1.,.065,.045);
+                   : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
           col += mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius))
                  *light*fade*mix(.32,1.,smoothstep(.03,.29,radius))*(.75+.25*cos(flow));
         }
@@ -222,12 +222,8 @@ function drawLight(canvas: HTMLCanvasElement) {
             float ripple = sin(d*3.+travel+signX);
             float silk = .5+.5*cos(d*7.+travel+ripple);
             float energy = exp(-d*d)*(.36+.43*silk*silk)+.22*exp(-d*d*.12);
-            // A second, red strand twists around each violet return before the merge.
-            float offset = 1.65*sin(travel*.55+signX*.6)*(1.-gather);
-            float red = d-offset;
-            float thread = exp(-red*red*2.)*(.6+.3*cos(red*8.-travel));
-            vec3 pair = vec3(.58,.21,1.)*energy + vec3(1.,.055,.045)*thread;
-            col += mix(pair,spectrum*energy,gather)*smoothstep(.88,.902,docY)*(1.-joined)
+            vec3 violet = mix(vec3(.61,.22,1.),spectrum,gather);
+            col += violet*energy*smoothstep(.88,.902,docY)*(1.-joined)
                    *mix(1.,.48,gather)*mix(1.,reveal,smoothstep(.72,.94,docY));
           }
         }
