@@ -22,12 +22,12 @@ float weaveThread(float a) { return abs(fract(a) - .5) * 2.; }
 /** Cuts the surface down to two sets of crossing threads near the light; returns the glow. */
 float weaveCut() {
   if (uWeave < .001) return 0.;
-  float near = uWeave * smoothstep(1., .3, abs(vWeave.y - uWeaveY) / uWeaveBand);
+  float near = uWeave * (1. - smoothstep(.3, 1., abs(vWeave.y - uWeaveY) / uWeaveBand));
   if (near < .001) return 0.;
   float turn = atan(vWeave.z, vWeave.x) * 4.7746; // 30 threads round
   float thread = max(weaveThread(turn + vWeave.y * 9.), weaveThread(turn - vWeave.y * 9.));
-  if (thread < near * .8) discard;
-  return near * near;
+  // Trace the weave over the surface so the silhouette stays solid.
+  return near * near * (.08 + .46 * smoothstep(.74, .96, thread));
 }
 `;
 

@@ -119,10 +119,10 @@ export function createHero(model: T.Object3D) {
       const y = T.MathUtils.lerp(HERO_LIMITS.bottom, HERO_LIMITS.top, at);
       const turn = at * Math.PI * 4 + 0.6;
       spark.position.set(Math.cos(turn) * 2.05, y, Math.sin(turn) * 2.05);
-      spark.intensity = lit * 6;
+      spark.intensity = lit * 3;
       trail.points.visible = lit > 0;
       trail.uniforms.uAt.value = at;
-      trail.uniforms.uGlow.value = lit;
+      trail.uniforms.uGlow.value = lit * .64;
       root.updateWorldMatrix(true, false);
       weave.uWeaveY.value = root.localToWorld(p.set(0, y, 0)).y;
       weave.uWeave.value = lit;
