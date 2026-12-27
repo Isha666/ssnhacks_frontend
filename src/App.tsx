@@ -1,3 +1,4 @@
+import { HeroMark } from './components/HeroMark';
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AuthGate } from './auth/AuthGate';
 import { useTrackScroll } from './motion/useTrackScroll';
@@ -162,12 +163,6 @@ function TrackIcon({ id }: { id: string }) {
 
 export function App() {
   const { user, signOut, registered, completeRegistration } = useAuth();
-  const [heroFontReady, setHeroFontReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    void document.fonts.load('800 1em "Hero Syne"').then(() => { if (active) setHeroFontReady(true); }, () => { if (active) setHeroFontReady(true); });
-    return () => { active = false; };
-  }, []);
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
   const tracksSectionRef = useRef<HTMLElement>(null);
   const tracksStageRef = useRef<HTMLDivElement>(null);
@@ -409,10 +404,7 @@ export function App() {
         <section id="hero" className="section section-hero">
           <div className="current-stage">
             <p className="current-kicker">National student hackathon</p>
-            <h1 className={heroFontReady ? 'current-ready' : ''} aria-label={`${EVENT_META.name} ${EVENT_META.version}`}>
-              <span aria-hidden="true">SSN</span>
-              <span aria-hidden="true">HACKS<sup>{EVENT_META.version}</sup></span>
-            </h1>
+            <HeroMark version={EVENT_META.version} />
             <div className="current-core">
               <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
                 <HeroProp />
