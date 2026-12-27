@@ -120,13 +120,18 @@
     opacity:0;transition:opacity .45s;
   }
   .current-core:hover::before {opacity:1}
+  .current-core {animation:city-arrive 1s .25s ease-out backwards}
+  @keyframes city-arrive {
+    from {opacity:0;transform:scale(.92)}
+    to {opacity:1;transform:scale(1)}
+  }
   .current-stage h1 path {
     transform-box:fill-box;
     stroke:white;
     stroke-width:1;stroke-opacity:0;
     animation:mark-enter .64s ease-out backwards;
   }
-  .current-stage sup {animation:edition-enter .4s 1.8s ease-out backwards}
+  .current-stage sup {animation:edition-enter .4s 2.65s ease-out backwards}
   @keyframes mark-enter {
     0% {opacity:0;clip-path:inset(-5% 100% -5% -5%)}
     32% {opacity:1;clip-path:inset(-5% -5%);stroke-opacity:1;filter:brightness(1.65)}
@@ -140,7 +145,7 @@
     content:"";position:absolute;pointer-events:none;bottom:2%;left:12%;right:12%;height:6%;
     background:radial-gradient(ellipse,#fff 0%,#d8b1ff99 7%,#9a63ff55 26%,transparent 66%);
     transform:scaleY(.42);opacity:.62;
-    animation:city-flare 1.1s 1.54s ease-out backwards;
+    animation:city-flare 1.1s 2.39s ease-out backwards;
   }
   @keyframes city-flare {
     from {opacity:0;transform:scale(.05)}
