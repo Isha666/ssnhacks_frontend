@@ -184,15 +184,16 @@ function drawLight(canvas: HTMLCanvasElement) {
         float pulse = uSimple ? 0. : 1. - smoothstep(.0,.16,abs(radius-uCue.y));
         // Compress the folds at the rim of the glass and keep their origin fixed.
         vec2 glass = p * vec2(aspect.x, 1.);
-        float lens = uSimple ? 0. : exp(-dot(glass,glass)*49.);
+        // Quality changes must leave the phone ribbon paths in place.
+        float lens = uSimple && phone < .5 ? 0. : exp(-dot(glass,glass)*49.);
         float drift = smoothstep(.08,.46,radius)*(1.-smoothstep(.72,1.,radius));
-        p.y += p.y*lens*(.48+.22*uCue.z);
+        p.y += p.y*lens*(.48+.22*uCue.z*(1.-phone));
         p.y += drift*(uDrift.y + uDrift.x*p.x);
         radius *= 1.+.26*lens;
         float spread = mix(.15, .33, uDesktopHero);
         float fade = 1. - smoothstep(.76, 1.05,docY);
         vec3 glow = mix(vec3(.02,.46,.46),vec3(.43,.13,.74),smoothstep(-.25,.25,p.x));
-        col += glow * exp(-dot(p,p)*22.) * (.48 + uCue.z*.15) * fade * incoming;
+        col += glow * exp(-dot(p,p)*22.) * (.48 + uCue.z*.15) * (1.-.55*phone) * fade * incoming;
         col += vec3(.54,.47,.72)*lens*uCue.z*.10*fade;
         // Use the same silk field on both sides of the city. The lower lanes
         // split vertically so the violet fold has room to move independently.
@@ -212,23 +213,23 @@ function drawLight(canvas: HTMLCanvasElement) {
             path = spread*reach*(depth+wave)*clearance;
           }
           float width = .014 + spread*.14*(.5+.5*cos(phase+radius*8.));
-          float d = (p.y-path)/width;
+          float d = (p.y-path)/(width*(1.-.16*phone));
           vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
                    : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
           if (uSimple) {
             // Keep the same paths and edge colors with a soft double strand.
             float band = 1. / (1. + d*d*3.);
-            col += hue * band * (.72+.24*cos(d*7.)) * fade * smoothstep(.02,.31,radius);
+            col += hue * band * (1.-.18*phone) * (.72+.24*cos(d*7.)) * fade * smoothstep(.02,.31,radius);
             continue;
           }
           float silk = .5+.5*cos(d*mix(9.,17.,uDesktopHero)+flow+sin(d*4.+phase)*2.);
-          float light = exp(-d*d)*(.29+.48*silk*silk) + .21*exp(-d*d*.12)
+          float light = exp(-d*d)*(.29+.48*silk*silk) + (.21-.14*phone)*exp(-d*d*.12)
                       + .65*exp(-d*d*37.);
           float underfold = exp(-d*d*.095)*(.5+.5*cos(d*2.+flow*.5));
           vec3 tint = mix(vec3(.64,.49,1.),hue,smoothstep(.04,.41,radius));
           tint = mix(tint,vec3(1.),pulse*.12);
-          col += tint*(light*(.75+.25*cos(flow)+pulse*.32)+underfold*.105)
-                 *fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
+          col += tint*(light*(.75+.25*cos(flow)+pulse*(.32-.17*phone))+underfold*(.105-.065*phone))
+                 *(1.-.22*phone)*fade*incoming*mix(.32,1.,smoothstep(.03,.29,radius));
         }
         if (docY > .88) {
           float turn = clamp((docY-.88)/.185,0.,1.);
