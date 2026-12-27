@@ -1,10 +1,11 @@
+import { deviceQuality } from './scene/deviceQuality';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AuthProvider } from './auth/AuthProvider';
 import './auth/participant.css';
 import { useSectionPosition } from './components/sectionPosition';
 const Website = lazy(() => {
   const page = import('./App');
-  if (!location.hash || location.hash === '#hero') {
+  if ((!location.hash || location.hash === '#hero') && deviceQuality(navigator) !== 'minimal') {
     // Words and the first picture come before the 3D code.
     void page.then(() => {
       void import('./scene/CanvasHost').catch(() => {});

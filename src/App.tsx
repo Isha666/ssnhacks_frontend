@@ -406,7 +406,7 @@ export function App() {
             <p className="current-kicker">National student hackathon</p>
             <HeroMark version={EVENT_META.version} />
             <div className="current-core">
-              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first>
+              <ViewportProp cameraPosition={[0, .1, 5.1]} fov={36} className="hero-chandelier" preload={() => import('./scene/HeroProp')} label="Chandelier and glass city woven into shape by a trail of light" poster={heroStill} first posterOnMinimal>
                 <HeroProp />
               </ViewportProp>
             </div>
