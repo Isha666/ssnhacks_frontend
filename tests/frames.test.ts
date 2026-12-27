@@ -47,6 +47,12 @@ describe('drawing quality follows the frame rate', () => {
     expect(LEVELS[1].backdrop).toBe(1);
     expect(read('components/FluidBackdrop.tsx')).toContain('(lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop');
   });
+  it('recovers from slow frames without exceeding the hardware budget', () => {
+    const limited = createGovernor(2, 2);
+    expect(run(limited, 40, 40)).toBe(3);
+    expect(run(limited, 16.7, 1500, 3000)).toBe(2);
+    expect(run(createGovernor(1), 16.7, 1500)).toBe(0);
+  });
   it('one freeze or a hidden tab is not a slow machine', () => {
     const g = createGovernor();
     for (let i = 0; i < 50; i++) g(i % 10 ? 16.7 : 900, i * 100);
