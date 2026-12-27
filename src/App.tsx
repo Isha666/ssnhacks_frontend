@@ -1,5 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AuthGate } from './auth/AuthGate';
+import { useTrackScroll } from './motion/useTrackScroll';
 import { useAuth } from './auth/AuthProvider';
 import { Navbar } from './components/Navbar';
 import { FluidBackdrop } from './components/FluidBackdrop';
@@ -167,6 +168,9 @@ export function App() {
     return () => { active = false; };
   }, []);
   const [selectedTrackIndex, setSelectedTrackIndex] = useState(0);
+  const tracksSectionRef = useRef<HTMLElement>(null);
+  const tracksStageRef = useRef<HTMLDivElement>(null);
+  const selectTrack = useTrackScroll(tracksSectionRef, tracksStageRef, TRACKS.length, setSelectedTrackIndex);
   const [brochureOpen, setBrochureOpen] = useState(false);
   const [activeMilestone, setActiveMilestone] = useState(0);
   const timelineSectionRef = useRef<HTMLElement>(null);
@@ -569,7 +573,8 @@ export function App() {
         />
 
         {/* 05 — Tracks: The Next Frontier */}
-        <section id="tracks" className="section">
+        <section id="tracks" ref={tracksSectionRef} className="section tracks-scroll-section">
+          <div ref={tracksStageRef} className="tracks-sticky-stage">
           <div className="section-grid tracks-grid">
             <div className="section-visual tracks-left-col">
               <div className="section-eyebrow eyebrow-cyan">
@@ -594,13 +599,13 @@ export function App() {
                 label="3D five-capsule laboratory gallery"
                 poster={tracksStill}
               >
-                <TracksProp activeIndex={selectedTrackIndex} onPick={setSelectedTrackIndex} />
+                <TracksProp activeIndex={selectedTrackIndex} onPick={selectTrack} />
               </ViewportProp>
 
               <div className="section-actions">
-                <a href="#timeline" className="btn btn-cyan">
+                <button type="button" className="btn btn-cyan" onClick={() => selectTrack(0)}>
                   Explore All Tracks <span aria-hidden="true">↗</span>
-                </a>
+                </button>
                 <button type="button" className="btn btn-ghost">
                   Track Guidelines
                 </button>
@@ -619,7 +624,7 @@ export function App() {
                     key={track.id}
                     type="button"
                     aria-pressed={isActive}
-                    onClick={() => setSelectedTrackIndex(idx)}
+                    onClick={() => selectTrack(idx)}
                     className={`glass-card track-card ${isActive ? 'is-active' : ''} ${
                       idx >= 3 ? 'track-card-wide' : ''
                     }`}
@@ -636,6 +641,7 @@ export function App() {
                 );
               })}
             </div>
+          </div>
           </div>
         </section>
 

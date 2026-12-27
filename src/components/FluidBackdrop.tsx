@@ -103,6 +103,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform sampler2D uWords;
     uniform float uPageHeight;
     uniform float uSlide;
+    uniform float uTrackSlide;
     uniform vec2 uDock;
     uniform vec4 uHeroTitleBounds;
     uniform vec4 uHeroInfoBounds;
@@ -289,7 +290,8 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Words stay readable: the light behind them is held down softly, hue and shape kept.
       float words = max(texture2D(uWords, vec2(vUv.x, vPageY / uPageHeight)).r,
-        texture2D(uWords, vec2(vUv.x, (vPageY - uSlide) / uPageHeight)).a) * (1.0 - heroSpectrum);
+        max(texture2D(uWords, vec2(vUv.x, (vPageY - uSlide) / uPageHeight)).g,
+          texture2D(uWords, vec2(vUv.x, (vPageY - uTrackSlide) / uPageHeight)).b)) * (1.0 - heroSpectrum);
       float bright = max(dot(col, vec3(.30, .52, .18)), .0001);
       float held = bright < .13 ? bright : .13 + .055 * (1.0 - exp(-(bright - .13) * 2.6));
       col *= mix(1.0, held / bright, words);
@@ -381,14 +383,17 @@ function drawLight(canvas: HTMLCanvasElement) {
     gl.uniform1i(gl.getUniformLocation(program, 'uWords'), 0);
     const uPageHeight = gl.getUniformLocation(program, 'uPageHeight');
     const uSlide = gl.getUniformLocation(program, 'uSlide');
+    const uTrackSlide = gl.getUniformLocation(program, 'uTrackSlide');
     /** The pinned stage slides over the page from this scroll position, this far. */
     let pin: { from: number; travel: number } | null = null;
+    let trackPin: { from: number; travel: number } | null = null;
     const drawWords = () => {
       const pageHeight = document.documentElement.scrollHeight;
       const words = measureWords();
       pin = words.pin;
-      const { mask, width, height } = drawReadingMask(words.fixed, words.pinned, window.innerWidth, pageHeight);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE_ALPHA, width, height, 0, gl.LUMINANCE_ALPHA, gl.UNSIGNED_BYTE, mask);
+      trackPin = words.trackPin;
+      const { mask, width, height } = drawReadingMask(words.fixed, words.pinned, window.innerWidth, pageHeight, words.tracks);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, mask);
       gl.uniform1f(uPageHeight, pageHeight);
     };
 
@@ -496,6 +501,7 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       gl.uniform2f(uPad, route.pad.doc, route.pad.shift);
       gl.uniform1f(uSlide, pin ? Math.max(0, Math.min(pin.travel, scrollY - pin.from)) : 0);
+      gl.uniform1f(uTrackSlide, trackPin ? Math.max(0, Math.min(trackPin.travel, scrollY - trackPin.from)) : 0);
       gl.uniform2f(uDock, route.dock.doc, route.dock.shift);
       gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, viewW >= 901 ? 1 : 0);
