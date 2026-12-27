@@ -201,23 +201,23 @@ function drawLight(canvas: HTMLCanvasElement) {
           float turn = clamp((docY-.88)/.185,0.,1.);
           float gather = smoothstep(0.,1.,turn);
           float center = mix(.5,cx-warp,gather);
-          float separation = (.47 + .023*sin(p.y*20.-uTime*.7))*fan*(1.-gather);
+          float separation = (.59 + .027*sin(p.y*20.-uTime*.7))*fan*(1.-gather);
           float width = mix(.024+.012*fan,.058,gather);
           float travel = p.y*24.-uTime*1.65;
           for(int i=0;i<2;i++) {
             float signX = i==0 ? -1. : 1.;
             // Compensate for the slope of the smoothstep so steep turns retain thickness.
-            float slope = 6.*turn*(1.-turn)*aspect.x*(cx-warp-.5-signX*.47)/.185;
+            float slope = 6.*turn*(1.-turn)*aspect.x*(cx-warp-.5-signX*.59)/.185;
             float thickness = width*sqrt(1.+.36*slope*slope);
             float d = (vUv.x-center-signX*separation)*aspect.x/thickness;
             float ripple = sin(d*3.+travel+signX);
             float silk = .5+.5*cos(d*7.+travel+ripple);
             float energy = exp(-d*d)*(.36+.43*silk*silk)+.22*exp(-d*d*.12);
-            // A second, blue strand twists around each violet return before the merge.
+            // A second, red strand twists around each violet return before the merge.
             float offset = 1.65*sin(travel*.55+signX*.6)*(1.-gather);
-            float blue = d-offset;
-            float thread = exp(-blue*blue*2.)*(.6+.3*cos(blue*8.-travel));
-            vec3 pair = vec3(.58,.21,1.)*energy + vec3(.05,.48,1.)*thread;
+            float red = d-offset;
+            float thread = exp(-red*red*2.)*(.6+.3*cos(red*8.-travel));
+            vec3 pair = vec3(.58,.21,1.)*energy + vec3(1.,.055,.045)*thread;
             col += mix(pair,spectrum*energy,gather)*smoothstep(0.,.065,p.y)*(1.-joined)
                    *mix(1.,.48,gather)*mix(1.,reveal,smoothstep(.72,.94,docY));
           }
