@@ -150,3 +150,10 @@
   .map-chest {right:8%;top:var(--map-art-2-y,72%);bottom:auto;width:25%;}
   .map-island-small,.map-ocean-marks {display:none;}
 }
+
+@media(max-width:680px) {
+  .page-main .treasure-visual .prize-viewport {height:clamp(190px,32svh,290px);}
+}
+@media(max-width:680px) and (max-height:680px) {
+  .page-main .treasure-visual .prize-viewport {height:clamp(165px,28svh,220px);}
+}
