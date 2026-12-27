@@ -213,8 +213,12 @@ function drawLight(canvas: HTMLCanvasElement) {
             float ripple = sin(d*3.+travel+signX);
             float silk = .5+.5*cos(d*7.+travel+ripple);
             float energy = exp(-d*d)*(.36+.43*silk*silk)+.22*exp(-d*d*.12);
-            vec3 violet = mix(vec3(.32,.18,.91),spectrum,fan);
-            col += violet*energy*smoothstep(0.,.065,p.y)*(1.-joined)
+            // A second, blue strand twists around each violet return before the merge.
+            float offset = 1.65*sin(travel*.55+signX*.6)*(1.-gather);
+            float blue = d-offset;
+            float thread = exp(-blue*blue*2.)*(.6+.3*cos(blue*8.-travel));
+            vec3 pair = vec3(.58,.21,1.)*energy + vec3(.05,.48,1.)*thread;
+            col += mix(pair,spectrum*energy,gather)*smoothstep(0.,.065,p.y)*(1.-joined)
                    *mix(1.,.48,gather)*mix(1.,reveal,smoothstep(.72,.94,docY));
           }
         }
