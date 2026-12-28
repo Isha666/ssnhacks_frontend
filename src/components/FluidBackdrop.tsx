@@ -476,7 +476,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let simplifyUntil = 0;
     let lastPressureChange = 0;
     let healthySince = 0;
-    const render = ({ now, scrollY, scrolling, level: wanted }: Frame) => {
+    const render = ({ now, scrollY, level: wanted }: Frame) => {
       const gap = now - lastTick;
       lastTick = now;
       if (gap > 250) lateFrames = 0;
@@ -502,8 +502,9 @@ function drawLight(canvas: HTMLCanvasElement) {
       } else healthySince = 0;
       // Standing still, the light only drifts: 60 frames a second are plenty.
       const simple = constrained || wanted >= 2 || now < simplifyUntil;
-      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && (lastScrollY === scrollY || (viewW <= 680 && scrolling &&
-          Math.abs(lastScrollY - scrollY) < overscan * .65))) return;
+      // Native scrolling moves the canvas, but pinned reading masks stay on screen.
+      // Every scroll frame must update them together, including pin entry and exit.
+      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
       gl.uniform1i(uSimple, simple ? 1 : 0);
       heroLight.simple = simple;
       if (scrollY < coreY + viewH) {
