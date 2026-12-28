@@ -8,7 +8,7 @@ import { printed } from './models/printed';
 import { PRODUCT_STUDIO } from './realism';
 
 /** Moving parts of tracks.glb. The stand under the table never moves. */
-export const TRACKS_PARTS = ['carousel', 'rotor', 'chain'] as const;
+export const TRACKS_PARTS = ['carousel', 'rotor', 'chain', 'pulse', 'crop', 'hat'] as const;
 
 const TURN = Math.PI * 2;
 const BAYS = TRACKS.length;
@@ -115,11 +115,22 @@ export function createTracks(model: T.Object3D) {
   let rotor = 0;
   let chain = 0;
   let time = 0;
+  const hatRest = n.hat.position.y;
+  const swayAxis = new T.Vector3(Math.sin(4 * STEP), 0, Math.cos(4 * STEP));
 
   const apply = () => {
     n.carousel.rotation.y = -table.at * STEP;
     n.rotor.quaternion.setFromAxisAngle(ROTOR_AXIS, -rotor);
     n.chain.rotation.y = -chain;
+    // Two short beats followed by a rest.
+    const beat = time % 1.45;
+    const pulse = (t: number) => Math.exp(-180 * t * t);
+    n.pulse.scale.setScalar(1 + focus[0] * (0.42 * pulse(beat - 0.25) + 0.28 * pulse(beat - 0.49)));
+    const lift = focus[1] * (0.5 - 0.5 * Math.cos(time * 2));
+    n.hat.position.y = hatRest + 0.21 * lift;
+    n.hat.rotation.y = 0.65 * lift;
+    const wind = Math.sin(time * 1.9) + 0.35 * Math.sin(time * 3.2);
+    n.crop.quaternion.setFromAxisAngle(swayAxis, wind * (0.025 + 0.065 * focus[4]));
     // Seen only while a bell stands under the lamps.
     const off = Math.abs(table.at - Math.round(table.at));
     shine.material.opacity = 0.2 * (1 - T.MathUtils.smoothstep(off, 0.02, 0.2));

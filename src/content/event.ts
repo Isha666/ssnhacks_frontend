@@ -60,43 +60,39 @@ export const PRIZE_CARDS = [
 
 export const TRACKS: TrackItem[] = [
   {
-    id: 'ai-ml',
+    id: 'healthcare',
     number: '01',
-    title: 'AI & ML',
-    description:
-      'Intelligent systems, applied machine learning, and autonomous workflows.',
-    accent: '#42c9dc',
+    title: 'Healthcare',
+    description: 'Help patients find care, monitor their health or stay connected to clinicians.',
+    accent: '#48e3df',
   },
   {
-    id: 'dev-tools',
+    id: 'edtech',
     number: '02',
-    title: 'Developer Tools',
-    description:
-      'Tools, frameworks, and platforms that make building faster and better.',
+    title: 'EdTech',
+    description: 'Build tools for teaching, practice and accessible learning.',
     accent: '#69bedf',
   },
   {
-    id: 'web3',
+    id: 'fintech',
     number: '03',
-    title: 'Web3 & Blockchain',
-    description:
-      'Decentralized solutions, verifiable systems, and on-chain innovations.',
+    title: 'FinTech',
+    description: 'Make payments, savings and access to credit simpler and safer.',
     accent: '#8aefdf',
   },
   {
     id: 'sustainability',
     number: '04',
-    title: 'Sustainability',
-    description: 'Tech for a greener, more resilient, and inclusive future.',
+    title: 'Environmental Sustainability',
+    description: 'Cut waste, conserve resources or improve clean energy use.',
     accent: '#5ce1b8',
   },
   {
-    id: 'gaming-xr',
+    id: 'agritech',
     number: '05',
-    title: 'Gaming & XR',
-    description:
-      'Immersive experiences, interactive worlds, and next-gen realities.',
-    accent: '#7cd4ff',
+    title: 'AgriTech',
+    description: 'Help farmers track soil health, plan irrigation or protect crops.',
+    accent: '#9bef70',
   },
 ];
 
