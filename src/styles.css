@@ -58,7 +58,13 @@ body {
 }
 /* Keep a stable drawing surface while mobile browser controls slide away. */
 @media (max-width: 680px) {
-  .fluid-backdrop { height: 100lvh; }
+  .fluid-backdrop-clip { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
+  .fluid-backdrop {
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100lvh + 384px);
+    will-change: transform;
+  }
 }
 .fluid-backdrop.lit { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .fluid-backdrop { transition: none; }

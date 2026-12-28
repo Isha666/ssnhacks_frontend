@@ -6,6 +6,7 @@ export function useSectionPosition(login: boolean) {
   useEffect(() => {
     if (login) return;
     let live = true;
+    let interacted = false;
     let frame = 0;
     const previousRestoration = history.scrollRestoration;
     history.scrollRestoration = 'manual';
@@ -20,15 +21,15 @@ export function useSectionPosition(login: boolean) {
     const id = restoreSaved ? saved!.id : hash;
     const observer = new MutationObserver(schedule);
     const move = () => {
-      if (!live || !id) return;
+      if (!live || interacted || !id) return;
       const target = document.getElementById(id) ?? (id === 'submit' ? document.getElementById('register') : null);
       if (!target) return;
       observer.disconnect();
       void document.fonts.ready.then(() => {
-        if (!live) return;
+        if (!live || interacted) return;
         frame = requestAnimationFrame(() => {
           frame = requestAnimationFrame(() => {
-            if (!live) return;
+            if (!live || interacted) return;
             const offset = restoreSaved && target.id === saved!.id ? saved!.offset : 0;
             const nav = document.querySelector('.site-nav')?.getBoundingClientRect().height ?? 64;
             window.scrollTo({ top: target.getBoundingClientRect().top + scrollY - nav + offset, behavior: 'instant' });
@@ -54,12 +55,24 @@ export function useSectionPosition(login: boolean) {
       observer.observe(document.getElementById('root')!, { childList: true, subtree: true });
       schedule();
     }
+    // A late font or lazy mount must never restore over an active gesture.
+    const cancelRestore = () => {
+      interacted = true;
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+    window.addEventListener('touchstart', cancelRestore, { passive: true });
+    window.addEventListener('wheel', cancelRestore, { passive: true });
+    window.addEventListener('pointerdown', cancelRestore, { passive: true });
     window.addEventListener('pagehide', save);
     return () => {
       live = false;
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('pagehide', save);
+      window.removeEventListener('touchstart', cancelRestore);
+      window.removeEventListener('wheel', cancelRestore);
+      window.removeEventListener('pointerdown', cancelRestore);
       history.scrollRestoration = previousRestoration;
     };
   }, [login]);

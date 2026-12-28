@@ -23,9 +23,11 @@ function PageClock({ active }: { active: boolean }) {
   useEffect(() => {
     if (!active) return;
     let previous = -Infinity;
-    return onFrame(({ now, level }) => {
+    return onFrame(({ now, level, scrolling }) => {
       const { propGap, prop } = LEVELS[level];
-      if (now - previous < propGap - 1) return;
+      // The native scroll compositor has priority during a phone gesture.
+      const gap = scrolling && window.innerWidth <= 680 ? Math.max(propGap, 32) : propGap;
+      if (now - previous < gap - 1) return;
       previous = now;
       const state = get();
       (state.gl as unknown as Surface).scale = prop;

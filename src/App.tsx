@@ -1,3 +1,4 @@
+import { layoutViewportHeight } from './motion/stableViewport';
 import { HeroMark } from './components/HeroMark';
 import { lazy, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { AuthGate } from './auth/AuthGate';
@@ -318,7 +319,7 @@ export function App() {
       if (motion.matches) return;
       const { index } = computeTimelineStep({
         sectionTop: sectionTop - window.scrollY, sectionHeight, stageHeight,
-        viewportHeight: window.innerHeight, pinTop, count: MILESTONES.length,
+        viewportHeight: layoutViewportHeight(), pinTop, count: MILESTONES.length,
       });
       setActiveMilestone(previous => previous === index ? previous : index);
     };
@@ -361,7 +362,7 @@ export function App() {
     const pinTop = Number.isFinite(parsedTop) ? parsedTop : 64;
     const effectiveStage = pinTop < 0
       ? stage.offsetHeight
-      : Math.max(stage.offsetHeight, Math.max(0, window.innerHeight - pinTop));
+      : Math.max(stage.offsetHeight, Math.max(0, layoutViewportHeight() - pinTop));
     const travel = Math.max(0, section.offsetHeight - effectiveStage);
     const position = (index + .5) / MILESTONES.length;
     window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY - pinTop + travel * position, behavior: 'instant' });

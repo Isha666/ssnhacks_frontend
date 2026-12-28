@@ -113,9 +113,11 @@
   .current-details a:first-child {padding-left:.85em}
   .current-kicker {font-size:clamp(9px,2.6vw,13px)}
 }
-@media(max-height:620px) {
+@media(min-width:681px) and (max-height:620px), (max-width:680px) {
+  :where(html[data-short-620]) {
   #hero .current-core .hero-chandelier {height:34svh}
   .current-details nav {margin-top:1.5svh;font-size:13px}
+  }
 }
 @media(prefers-reduced-motion:no-preference) {
   .current-race > svg path {animation:relay 1.8s ease-in-out infinite}

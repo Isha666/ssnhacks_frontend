@@ -1,3 +1,4 @@
+import { layoutViewportHeight } from '../motion/stableViewport';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -9,6 +10,7 @@ import { BINDING_HOLES, LIT_EDGE, SHADE_EDGE, SHEET_OUTLINE, sheetOpenTop } from
 import { TETHERS } from './launchTethers';
 
 gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 type StageId = (typeof ABOUT_PILLARS)[number]['id'];
 
@@ -150,7 +152,7 @@ export function AboutSection() {
         scrollTrigger: {
           trigger: stage,
           start: 'top 90%',
-          end: () => `top ${sheetOpenTop(window.innerHeight, stage.offsetHeight)}px`,
+          end: () => `top ${sheetOpenTop(layoutViewportHeight(), stage.offsetHeight)}px`,
           scrub: 0.4,
           invalidateOnRefresh: true,
           onUpdate: (self) => stage.classList.toggle('is-open', self.progress > 0.995),
