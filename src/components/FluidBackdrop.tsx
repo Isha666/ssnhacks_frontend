@@ -103,7 +103,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform vec3 uBase;
     uniform float uPhone;
     uniform bool uSimple;
-    uniform vec3 uPinnedLight; // weight, section coordinate, viewport center
+    uniform float uPinnedLight; // stable strand intensity during pinned phone stages
     uniform float uDesktopHero;
     uniform vec2 uPad;
     varying float vPageY;
@@ -131,10 +131,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     }
 
     void main() {
-      // During a phone's pinned stage, the beam is attached to the same viewport
-      // as the controls. Keep document coordinates for the reading mask.
-      float stageY = uPinnedLight.y + (uPinnedLight.z - vUv.y) * uRibbonScale * .72;
-      float docY = mix(vDocY, stageY, uPinnedLight.x);
+      float docY = vDocY;
 
       vec2 aspect = vec2(uRes.x / max(1.0, uRes.y), 1.0);
       float phone = uPhone;
@@ -144,8 +141,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       phoneUv = mat2(.91, .41, -.41, .91) * phoneUv;
       bgUv = mix(bgUv, phoneUv, phone);
 
-      float beamTime = mix(uTime, 1.5, uPinnedLight.x);
-      float t = beamTime * 0.09;
+      float t = uTime * 0.09;
       float f;
       float bgSilk = 0.0;
       float bgCloud = 0.0;
@@ -269,7 +265,10 @@ function drawLight(canvas: HTMLCanvasElement) {
       // --- MAIN LIQUID-SILK STREAM ---
       float veil = exp(-dist * dist * 18.0);
       float silkRibbon = exp(-dist * dist * 135.0);
-      float strands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0 + f * 6.0 - beamTime * 1.15)), 2.8);
+      float strands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0 + f * 6.0 - uTime * 1.15)), 2.8);
+      // Move the entire profile with the curve, without modulating its brightness.
+      float steadyStrands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0)), 2.8);
+      strands = mix(strands, steadyStrands, uPinnedLight);
       float fineCore = exp(-dist * dist * 850.0) * 0.82;
 
       vec3 streamCol = uColorA * (veil * 0.27 + silkRibbon * 0.33)
@@ -541,11 +540,11 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uPageScroll, drawTop);
       gl.uniform1f(uViewHeight, drawH);
       gl.uniform1f(uRibbonScale, drawH / viewH);
-      let docFocus = pxToDocY(scrollY + viewH * 0.5);
+      const docFocus = pxToDocY(scrollY + viewH * 0.5);
+      let paletteFocus = docFocus;
       let pinnedWeight = 0;
-      let pinnedCenter = docFocus;
       // A pinned phone stage stays in one section while its milestones advance.
-      // Hold its light palette and tip steady too, easing into and out of the hold.
+      // Hold its palette and strand intensity while the tip travels along the route.
       if (viewW <= 680) {
         for (const [stage, id] of [[trackPin, 'tracks'], [pin, 'timeline']] as const) {
           if (!stage) continue;
@@ -554,15 +553,12 @@ function drawLight(canvas: HTMLCanvasElement) {
           const distance = Math.max(stage.from - scrollY, scrollY - stage.from - stage.travel, 0);
           const t = Math.min(1, distance / 120);
           const hold = 1 - t * t * (3 - 2 * t);
-          docFocus += (index + .5 - docFocus) * hold;
-          if (hold > pinnedWeight) {
-            pinnedWeight = hold;
-            pinnedCenter = index + .5;
-          }
+          paletteFocus += (index + .5 - paletteFocus) * hold;
+          pinnedWeight = Math.max(pinnedWeight, hold);
         }
       }
 
-      gl.uniform3f(uPinnedLight, pinnedWeight, pinnedCenter, 1 - (scrollY + viewH * .5 - drawTop) / drawH);
+      gl.uniform1f(uPinnedLight, pinnedWeight);
       const sectionsCount = palettes.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
@@ -570,7 +566,7 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
-      const shifted = Math.max(0, Math.min(sectionsCount - 1, docFocus - 0.5));
+      const shifted = Math.max(0, Math.min(sectionsCount - 1, paletteFocus - 0.5));
       const i0 = Math.floor(shifted);
       const i1 = Math.min(sectionsCount - 1, i0 + 1);
       const rawT = shifted - i0;
