@@ -103,7 +103,6 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform vec3 uBase;
     uniform float uPhone;
     uniform bool uSimple;
-    uniform float uPinnedPhone;
     uniform float uDesktopHero;
     uniform vec2 uPad;
     varying float vPageY;
@@ -176,7 +175,7 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Reveal both violet branches by page position before illuminating the joined tip.
       float entry = phone * (1. - smoothstep(1.13, 1.5, docY));
-      float reveal = mix(1.0 - smoothstep(-.28 + .16*entry, .08 - .04*entry, docY-uHeadDocY), 1.0, uPinnedPhone);
+      float reveal = 1.0 - smoothstep(-.28 + .16*entry, .08 - .04*entry, docY-uHeadDocY);
 
       // Both return paths settle onto the exact warped beam before it takes over.
       float joined = smoothstep(1.01,1.13,docY);
@@ -279,7 +278,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
       float headDist = length(headDelta);
       float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - uPinnedPhone) * smoothstep(.96,1.12,docY)
+      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * smoothstep(.96,1.12,docY)
            * mix(1., smoothstep(1.01,1.13,uHeadDocY), phone);
 
       float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
@@ -352,7 +351,6 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uSimple = gl.getUniformLocation(program, 'uSimple');
-    const uPinnedPhone = gl.getUniformLocation(program, 'uPinnedPhone');
     const quality = deviceQuality(navigator);
     const constrained = quality !== 'full';
     let pressureScale = quality === 'minimal' ? 0.65 : 1;
@@ -537,10 +535,10 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uPageScroll, drawTop);
       gl.uniform1f(uViewHeight, drawH);
       gl.uniform1f(uRibbonScale, drawH / viewH);
-      let docFocus = pxToDocY(scrollY + viewH * 0.5);
-      let pinnedPhone = 0;
+      const docFocus = pxToDocY(scrollY + viewH * 0.5);
+      let paletteFocus = docFocus;
       // A pinned phone stage stays in one section while its milestones advance.
-      // Hold its light palette and tip steady too, easing into and out of the hold.
+      // Keep the palette steady, while the beam tip continues along the document route.
       if (viewW <= 680) {
         for (const [stage, id] of [[trackPin, 'tracks'], [pin, 'timeline']] as const) {
           if (!stage) continue;
@@ -549,12 +547,10 @@ function drawLight(canvas: HTMLCanvasElement) {
           const distance = Math.max(stage.from - scrollY, scrollY - stage.from - stage.travel, 0);
           const t = Math.min(1, distance / 120);
           const hold = 1 - t * t * (3 - 2 * t);
-          pinnedPhone = Math.max(pinnedPhone, hold);
-          docFocus += (index + .5 - docFocus) * hold;
+          paletteFocus += (index + .5 - paletteFocus) * hold;
         }
       }
 
-      gl.uniform1f(uPinnedPhone, pinnedPhone);
       const sectionsCount = palettes.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
@@ -562,7 +558,7 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
-      const shifted = Math.max(0, Math.min(sectionsCount - 1, docFocus - 0.5));
+      const shifted = Math.max(0, Math.min(sectionsCount - 1, paletteFocus - 0.5));
       const i0 = Math.floor(shifted);
       const i1 = Math.min(sectionsCount - 1, i0 + 1);
       const rawT = shifted - i0;
