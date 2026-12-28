@@ -288,8 +288,9 @@ describe('planning the trip', () => {
     expect(slices).toBeGreaterThan(20);
     for (let s = 0; s <= raw.end; s += 25) expect(sliced.route.at(s)).toEqual(flight.route.at(s));
   });
-  it('the first plan is sliced, so the first scroll does not stop; a changed page is planned at once', () => {
+  it('initial and subsequent flight plans use time slices', () => {
     const code = readFileSync(join(__dirname, '../src/components/BeamRocket.tsx'), 'utf8');
-    expect(code).toContain('planned ? finish(planning) : workFor(planning, 4)');
+    expect(code).toContain('const flight = workFor(planning, 4)');
+    expect(code).not.toContain('finish(planning)');
   });
 });

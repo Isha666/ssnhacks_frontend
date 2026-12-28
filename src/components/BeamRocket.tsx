@@ -7,7 +7,7 @@ import '../scene/launch/launch.css';
 import { measureDock, measureObstacles, measurePad } from '../scene/launch/measure';
 import { planFlight } from '../scene/launch/plan';
 import type { Flight } from '../scene/launch/flight';
-import { finish, workFor } from '../scene/launch/route';
+import { workFor } from '../scene/launch/route';
 import type { LaunchStage } from '../scene/launch/stage';
 
 /**
@@ -34,7 +34,6 @@ export function BeamRocket() {
     let stage: LaunchStage | null = null;
     let route: BeamFrame['route'] | null = null;
     let planning: Generator<void, Flight> | null = null;
-    let planned = false;
     let unsubscribe = () => {};
     let letGo = () => {};
 
@@ -59,15 +58,14 @@ export function BeamRocket() {
     };
     /**
      * The first plan is made a few milliseconds per frame, while the still pictures stand on
-     * the pads, so the first scroll does not stop. A new page layout is planned at once.
+     * the pads, so the first scroll does not stop. Layout changes use the same bounded work budget.
      */
     const work = () => {
       if (!planning || !stage) return;
-      const flight = planned ? finish(planning) : workFor(planning, 4);
+      const flight = workFor(planning, 4);
       if (!flight) return;
       stage.setFlight(flight);
       planning = null;
-      planned = true;
     };
 
     const start = async () => {
