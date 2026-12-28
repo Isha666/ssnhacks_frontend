@@ -109,6 +109,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform float uTrackSlide;
     uniform vec2 uDock;
     uniform float uCoreY;
+    uniform float uRibbonScale;
     uniform vec2 uDrift;
     uniform vec3 uCue; // entrance, inward pulse radius, arrival intensity
 
@@ -180,7 +181,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       vec3 spectrum = vec3(.65,.4,1.);
       if (docY < 1.13) {
         // Fold two pairs of silk ribbons into the glass city, mirrored about its centre.
-        vec2 p = vec2(vUv.x - .5, uCoreY - vUv.y);
+        vec2 p = vec2(vUv.x - .5, (uCoreY - vUv.y) * uRibbonScale);
         float radius = abs(p.x) * 2.;
         float incoming = smoothstep(-.09,.11,radius + uCue.x - 1.);
         float pulse = uSimple ? 0. : 1. - smoothstep(.0,.16,abs(radius-uCue.y));
@@ -354,8 +355,14 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uDrift = gl.getUniformLocation(program, 'uDrift');
     const uCue = gl.getUniformLocation(program, 'uCue');
     const uCoreY = gl.getUniformLocation(program, 'uCoreY');
+    const uRibbonScale = gl.getUniformLocation(program, 'uRibbonScale');
 
     let viewH = window.innerHeight;
+    // A document-positioned strip moves with native compositor scrolling even
+    // when the next shader frame is late. Reserve room above and below it.
+    const overscan = 192;
+    const padding = () => window.innerWidth <= 680 ? overscan : 0;
+    let drawH = viewH;
     let viewW = window.innerWidth;
     let level = 0;
     let maxScroll = 1;
@@ -391,7 +398,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     };
 
     const measureLayout = () => {
-      viewH = Math.max(1, canvas.clientHeight);
+      drawH = Math.max(1, canvas.clientHeight);
+      viewH = Math.max(1, drawH - 2 * padding());
       const core = document.querySelector('#hero .current-core')?.getBoundingClientRect();
       if (core) coreY = core.top + window.scrollY + core.height / 2;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
@@ -403,7 +411,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       });
       route = createBeamRoute(centers, canvas.clientWidth, viewH, palettes.length, measurePad(), measureDock());
       pxToDocY = route.map;
-      ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + viewH, meshStep));
+      ({ rows, vertices } = createPageMesh(pxToDocY, document.documentElement.scrollHeight + drawH, meshStep));
       geometryDirty = true;
       drawWords();
     };
@@ -412,13 +420,13 @@ function drawLight(canvas: HTMLCanvasElement) {
       const lowPower = constrained || window.innerWidth < 768;
       viewW = window.innerWidth;
       const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
-      canvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
-      canvas.height = Math.max(220, Math.floor(viewH * scale));
+      canvas.width = Math.max(viewW <= 680 ? 192 : 320, Math.floor(window.innerWidth * scale));
+      canvas.height = Math.max(220, Math.floor(drawH * scale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const resize = () => {
       if (viewW <= 680 && !geometryDirty &&
-          viewW === window.innerWidth && viewH === canvas.clientHeight) return;
+          viewW === window.innerWidth && drawH === canvas.clientHeight) return;
       measureLayout();
       sizeCanvas();
     };
@@ -460,7 +468,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let lastTick = 0;
     let lateFrames = 0;
     let simplifyUntil = 0;
-    const render = ({ now, scrollY, level: wanted }: Frame) => {
+    const render = ({ now, scrollY, scrolling, level: wanted }: Frame) => {
       const gap = now - lastTick;
       lastTick = now;
       if (gap > 250) lateFrames = 0;
@@ -468,7 +476,8 @@ function drawLight(canvas: HTMLCanvasElement) {
       if (lateFrames === 12) simplifyUntil = now + 10000;
       // Standing still, the light only drifts: 60 frames a second are plenty.
       const simple = constrained || wanted >= 2 || now < simplifyUntil;
-      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
+      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && (lastScrollY === scrollY || (viewW <= 680 && scrolling &&
+          Math.abs(lastScrollY - scrollY) < overscan * .65))) return;
       gl.uniform1i(uSimple, simple ? 1 : 0);
       heroLight.simple = simple;
       if (scrollY < coreY + viewH) {
@@ -492,8 +501,11 @@ function drawLight(canvas: HTMLCanvasElement) {
         geometryDirty = false;
       }
       lastScrollY = scrollY;
-      gl.uniform1f(uPageScroll, scrollY);
-      gl.uniform1f(uViewHeight, viewH);
+      const drawTop = Math.max(0, scrollY - padding());
+      canvas.style.transform = viewW <= 680 ? `translate3d(0, ${drawTop}px, 0)` : '';
+      gl.uniform1f(uPageScroll, drawTop);
+      gl.uniform1f(uViewHeight, drawH);
+      gl.uniform1f(uRibbonScale, drawH / viewH);
       const docFocus = pxToDocY(scrollY + viewH * 0.5);
 
       const sectionsCount = palettes.length;
@@ -522,7 +534,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform2f(uDock, route.dock.doc, route.dock.shift);
       gl.uniform1f(uPhone, viewW <= 680 ? 1 : 0);
       gl.uniform1f(uDesktopHero, viewW > 900 || viewW > viewH ? 1 : 0);
-      gl.uniform1f(uCoreY, 1 - (coreY - scrollY) / viewH);
+      gl.uniform1f(uCoreY, 1 - (coreY - drawTop) / drawH);
       gl.uniform1f(uTime, reducedMotion ? 1.5 : (now - start) * 0.001);
       gl.uniform1f(uScroll, (scrollY / Math.max(1, maxScroll)) * 2.6);
       gl.uniform1f(uHeadDocY, headDocY);
@@ -535,8 +547,8 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Draw only the visible slice of the fixed document mesh. Scrolling never
       // resamples or uploads geometry, so a strand cannot shift at section joins.
-      const firstRow = Math.max(0, Math.floor(scrollY / meshStep));
-      const lastRow = Math.min(rows, Math.ceil((scrollY + viewH) / meshStep));
+      const firstRow = Math.max(0, Math.floor(drawTop / meshStep));
+      const lastRow = Math.min(rows, Math.ceil((drawTop + drawH) / meshStep));
       gl.drawArrays(gl.TRIANGLE_STRIP, firstRow * 2, (lastRow - firstRow + 1) * 2);
 
       if (!lit) {
@@ -596,5 +608,5 @@ export function FluidBackdrop() {
     return whenIdle(() => drawLight(canvas));
   }, []);
 
-  return <canvas ref={canvasRef} className="fluid-backdrop" aria-hidden="true" />;
+  return <div className="fluid-backdrop-clip" aria-hidden="true"><canvas ref={canvasRef} className="fluid-backdrop" /></div>;
 }
