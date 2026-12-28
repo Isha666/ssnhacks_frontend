@@ -117,49 +117,18 @@ function TimelineCountdown() {
 }
 
 function TrackIcon({ id }: { id: string }) {
-  switch (id) {
-    case 'ai-ml':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Z" />
-          <path d="m3 12 9 4.5 9-4.5" />
-          <path d="m3 17.5 9 4.5 9-4.5" />
-        </svg>
-      );
-    case 'dev-tools':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <polyline points="16 18 22 12 16 6" />
-          <polyline points="8 6 2 12 8 18" />
-          <line x1="14" x2="10" y1="4" y2="20" />
-        </svg>
-      );
-    case 'web3':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M12 2 4 7v10l8 5 8-5V7l-8-5Z" />
-          <path d="m4 7 8 5 8-5" />
-          <path d="M12 22V12" />
-        </svg>
-      );
-    case 'sustainability':
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-          <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-        </svg>
-      );
-    default:
-      return (
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-          <rect width="20" height="12" x="2" y="6" rx="6" />
-          <path d="M6 12h4" />
-          <path d="M8 10v4" />
-          <circle cx="15" cy="13" r="1" />
-          <circle cx="18" cy="11" r="1" />
-        </svg>
-      );
-  }
+  const paths: Record<string, string> = {
+    healthcare: 'M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z',
+    edtech: 'M2 9 12 4l10 5-10 5ZM6 11v6q6 5 12 0v-6M22 9v8',
+    fintech: 'M3 8l9-5 9 5ZM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18',
+    sustainability: 'M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10ZM2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12',
+    agritech: 'M12 21v-8Q12 4 22 4q0 9-10 9Zm0 3Q2 16 2 7q10 0 10 9ZM5 21h14',
+  };
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+      <path d={paths[id]} />
+    </svg>
+  );
 }
 
 export function App() {

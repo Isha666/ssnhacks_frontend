@@ -48,3 +48,10 @@
   .page-main :is(.track-card,.compact-track-details) {--bolt:linear-gradient(transparent,transparent);}
   .page-main .track-card .card-icon svg {width:62%;height:62%;}
 }
+
+/* Give the two longer second-row choices half the available width each. */
+@media(max-width:680px) {
+  #tracks .tracks-cards-wrap {grid-template-columns:repeat(6,minmax(0,1fr));}
+  #tracks .track-card {grid-column:span 2;}
+  #tracks .track-card-wide {grid-column:span 3;}
+}
