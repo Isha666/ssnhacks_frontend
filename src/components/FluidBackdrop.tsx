@@ -62,6 +62,9 @@ function drawLight(canvas: HTMLCanvasElement) {
     alpha: false,
     antialias: false,
     powerPreference: 'default',
+    depth: false,
+    stencil: false,
+    preserveDrawingBuffer: false,
   });
   if (!gl) return () => {};
 
@@ -219,6 +222,7 @@ function drawLight(canvas: HTMLCanvasElement) {
           float d = (p.y-path)/width;
           vec3 hue = i==0 ? vec3(.08,.88,.77) : i==2 ? vec3(.94,.19,.59)
                    : i==1 ? vec3(1.,.065,.045) : vec3(.61,.22,1.);
+          if (uSimple && abs(d) > 12.) continue;
           if (uSimple) {
             // Keep the same paths and edge colors with a soft double strand.
             float band = 1. / (1. + d*d*3.);
@@ -347,7 +351,9 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uSimple = gl.getUniformLocation(program, 'uSimple');
-    const constrained = deviceQuality(navigator) !== 'full';
+    const quality = deviceQuality(navigator);
+    const constrained = quality !== 'full';
+    let pressureScale = quality === 'minimal' ? 0.65 : 1;
     const uPhone = gl.getUniformLocation(program, 'uPhone');
     const uDesktopHero = gl.getUniformLocation(program, 'uDesktopHero');
     const uPad = gl.getUniformLocation(program, 'uPad');
@@ -368,6 +374,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let maxScroll = 1;
     let centers: number[] = [];
     let palettes = SECTION_PALETTES;
+    let sectionsForLight: string[] = [];
     let route = createBeamRoute([], window.innerWidth, viewH);
     let pxToDocY = route.map;
     let geometryDirty = true;
@@ -404,6 +411,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       if (core) coreY = core.top + window.scrollY + core.height / 2;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       const sections = [...document.querySelectorAll('main > section')];
+      sectionsForLight = sections.map(section => section.id);
       palettes = sections.map(section => SECTION_PALETTES[SECTION_IDS.indexOf(section.id)] ?? SECTION_PALETTES[0]);
       centers = Array.from(sections, (section) => {
         const rect = section.getBoundingClientRect();
@@ -420,8 +428,8 @@ function drawLight(canvas: HTMLCanvasElement) {
       const lowPower = constrained || window.innerWidth < 768;
       viewW = window.innerWidth;
       const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
-      canvas.width = Math.max(viewW <= 680 ? 192 : 320, Math.floor(window.innerWidth * scale));
-      canvas.height = Math.max(220, Math.floor(drawH * scale));
+      canvas.width = Math.max(viewW <= 680 ? 128 : 192, Math.floor(window.innerWidth * scale * pressureScale));
+      canvas.height = Math.max(160, Math.floor(drawH * scale * pressureScale));
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const resize = () => {
@@ -468,16 +476,37 @@ function drawLight(canvas: HTMLCanvasElement) {
     let lastTick = 0;
     let lateFrames = 0;
     let simplifyUntil = 0;
-    const render = ({ now, scrollY, scrolling, level: wanted }: Frame) => {
+    let lastPressureChange = 0;
+    let healthySince = 0;
+    const render = ({ now, scrollY, level: wanted }: Frame) => {
       const gap = now - lastTick;
       lastTick = now;
       if (gap > 250) lateFrames = 0;
       else lateFrames = Math.max(0, Math.min(12, lateFrames + (gap > 35 ? 1 : -1)));
-      if (lateFrames === 12) simplifyUntil = now + 10000;
+      if (lateFrames === 12) {
+        simplifyUntil = now + 10000;
+        healthySince = 0;
+        if (now - lastPressureChange > 2000 && pressureScale > 0.45) {
+          pressureScale = Math.max(0.45, pressureScale * 0.8);
+          lastPressureChange = now;
+          sizeCanvas();
+          lastDraw = -Infinity;
+        }
+      } else if (gap > 0 && gap < 24) {
+        if (!healthySince) healthySince = now;
+        if (now - healthySince > 20000 && pressureScale < (quality === 'minimal' ? 0.65 : 1)) {
+          pressureScale = Math.min(quality === 'minimal' ? 0.65 : 1, pressureScale + 0.1);
+          healthySince = now;
+          lastPressureChange = now;
+          sizeCanvas();
+          lastDraw = -Infinity;
+        }
+      } else healthySince = 0;
       // Standing still, the light only drifts: 60 frames a second are plenty.
       const simple = constrained || wanted >= 2 || now < simplifyUntil;
-      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && (lastScrollY === scrollY || (viewW <= 680 && scrolling &&
-          Math.abs(lastScrollY - scrollY) < overscan * .65))) return;
+      // Native scrolling moves the canvas, but pinned reading masks stay on screen.
+      // Every scroll frame must update them together, including pin entry and exit.
+      if (now - lastDraw < (simple ? 40 : lowPower ? 31 : 15) && !geometryDirty && lastScrollY === scrollY) return;
       gl.uniform1i(uSimple, simple ? 1 : 0);
       heroLight.simple = simple;
       if (scrollY < coreY + viewH) {
@@ -506,7 +535,20 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uPageScroll, drawTop);
       gl.uniform1f(uViewHeight, drawH);
       gl.uniform1f(uRibbonScale, drawH / viewH);
-      const docFocus = pxToDocY(scrollY + viewH * 0.5);
+      let docFocus = pxToDocY(scrollY + viewH * 0.5);
+      // A pinned phone stage stays in one section while its milestones advance.
+      // Hold its light palette and tip steady too, easing into and out of the hold.
+      if (viewW <= 680) {
+        for (const [stage, id] of [[trackPin, 'tracks'], [pin, 'timeline']] as const) {
+          if (!stage) continue;
+          const index = sectionsForLight.indexOf(id);
+          if (index < 0) continue;
+          const distance = Math.max(stage.from - scrollY, scrollY - stage.from - stage.travel, 0);
+          const t = Math.min(1, distance / 120);
+          const hold = 1 - t * t * (3 - 2 * t);
+          docFocus += (index + .5 - docFocus) * hold;
+        }
+      }
 
       const sectionsCount = palettes.length;
       const headDocY = reducedMotion
