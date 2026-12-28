@@ -103,6 +103,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     uniform vec3 uBase;
     uniform float uPhone;
     uniform bool uSimple;
+    uniform float uPinnedLight; // stable strand intensity during pinned phone stages
+    uniform float uStageGain; // scroll-driven illumination of the whole beam
     uniform float uDesktopHero;
     uniform vec2 uPad;
     varying float vPageY;
@@ -147,7 +149,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       vec3 col = uBase;
       if (phone > .5 || uSimple) {
         // One low-frequency gradient outside the hero keeps the beam prominent.
-        f = .5 + .22 * sin(docY * 2.4 + vUv.x * 4.0 + t);
+        f = .5 + .22 * mix(sin(docY * 2.4 + vUv.x * 4.0 + t), sin(docY * 2.4 + vUv.x * 4.0), uPinnedLight);
         float ambient = .5 + .5 * cos(vUv.x * 3.14159 - docY * 1.6);
         col += uColorA * ambient * .055;
       } else {
@@ -169,7 +171,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       }
 
       float cx = streamCenterX(docY);
-      float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
+      float warp = 0.018 * sin(docY * 4.0) + 0.008 * mix(sin(docY * 8.0 + t), sin(docY * 8.0), uPinnedLight);
       float dx = (vUv.x - cx + warp) * aspect.x;
       float dist = abs(dx);
 
@@ -265,6 +267,9 @@ function drawLight(canvas: HTMLCanvasElement) {
       float veil = exp(-dist * dist * 18.0);
       float silkRibbon = exp(-dist * dist * 135.0);
       float strands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0 + f * 6.0 - uTime * 1.15)), 2.8);
+      // Move the entire profile with the curve, without modulating its brightness.
+      float steadyStrands = pow(max(0.0001, 0.5 + 0.5 * cos(dx * 50.0)), 2.8);
+      strands = mix(strands, steadyStrands, uPinnedLight);
       float fineCore = exp(-dist * dist * 850.0) * 0.82;
 
       vec3 streamCol = uColorA * (veil * 0.27 + silkRibbon * 0.33)
@@ -272,13 +277,15 @@ function drawLight(canvas: HTMLCanvasElement) {
                      + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
       streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-      col += streamCol * reveal * joined;
+      // During pinned scrolling the entire moving curve stays lit. The rocket
+      // supplies the moving highlight; the background does not pulse with it.
+      col += streamCol * mix(reveal, uStageGain, uPinnedLight) * joined;
 
       float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
       vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
       float headDist = length(headDelta);
       float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * smoothstep(.96,1.12,docY)
+      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - uPinnedLight) * smoothstep(.96,1.12,docY)
            * mix(1., smoothstep(1.01,1.13,uHeadDocY), phone);
 
       float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
@@ -351,6 +358,8 @@ function drawLight(canvas: HTMLCanvasElement) {
     const uColorB = gl.getUniformLocation(program, 'uColorB');
     const uBase = gl.getUniformLocation(program, 'uBase');
     const uSimple = gl.getUniformLocation(program, 'uSimple');
+    const uPinnedLight = gl.getUniformLocation(program, 'uPinnedLight');
+    const uStageGain = gl.getUniformLocation(program, 'uStageGain');
     const quality = deviceQuality(navigator);
     const constrained = quality !== 'full';
     let pressureScale = quality === 'minimal' ? 0.65 : 1;
@@ -428,8 +437,10 @@ function drawLight(canvas: HTMLCanvasElement) {
       const lowPower = constrained || window.innerWidth < 768;
       viewW = window.innerWidth;
       const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
-      canvas.width = Math.max(viewW <= 680 ? 128 : 192, Math.floor(window.innerWidth * scale * pressureScale));
-      canvas.height = Math.max(160, Math.floor(drawH * scale * pressureScale));
+      const width = Math.max(viewW <= 680 ? 128 : 192, Math.floor(window.innerWidth * scale * pressureScale));
+      const height = Math.max(160, Math.floor(drawH * scale * pressureScale));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const resize = () => {
@@ -535,9 +546,12 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uPageScroll, drawTop);
       gl.uniform1f(uViewHeight, drawH);
       gl.uniform1f(uRibbonScale, drawH / viewH);
-      let docFocus = pxToDocY(scrollY + viewH * 0.5);
+      const docFocus = pxToDocY(scrollY + viewH * 0.5);
+      let paletteFocus = docFocus;
+      let pinnedWeight = 0;
+      let stageGain = 1;
       // A pinned phone stage stays in one section while its milestones advance.
-      // Hold its light palette and tip steady too, easing into and out of the hold.
+      // Hold its palette and strand intensity while the tip travels along the route.
       if (viewW <= 680) {
         for (const [stage, id] of [[trackPin, 'tracks'], [pin, 'timeline']] as const) {
           if (!stage) continue;
@@ -546,10 +560,19 @@ function drawLight(canvas: HTMLCanvasElement) {
           const distance = Math.max(stage.from - scrollY, scrollY - stage.from - stage.travel, 0);
           const t = Math.min(1, distance / 120);
           const hold = 1 - t * t * (3 - 2 * t);
-          docFocus += (index + .5 - docFocus) * hold;
+          paletteFocus += (index + .5 - paletteFocus) * hold;
+          if (hold > pinnedWeight) {
+            pinnedWeight = hold;
+            const progress = Math.max(0, Math.min(1, (scrollY - stage.from) / Math.max(1, stage.travel)));
+            // Brighten the whole beam from a faint entry to a lit exit.
+            const easedProgress = progress * progress * (3 - 2 * progress);
+            stageGain = .20 + 1.05 * easedProgress;
+          }
         }
       }
 
+      gl.uniform1f(uPinnedLight, pinnedWeight);
+      gl.uniform1f(uStageGain, stageGain);
       const sectionsCount = palettes.length;
       const headDocY = reducedMotion
         ? sectionsCount + 0.5
@@ -557,7 +580,7 @@ function drawLight(canvas: HTMLCanvasElement) {
 
       // Anchor each section's pure palette at its center (i + 0.5) and transition
       // smoothly across the boundary between sections instead of switching early.
-      const shifted = Math.max(0, Math.min(sectionsCount - 1, docFocus - 0.5));
+      const shifted = Math.max(0, Math.min(sectionsCount - 1, paletteFocus - 0.5));
       const i0 = Math.floor(shifted);
       const i1 = Math.min(sectionsCount - 1, i0 + 1);
       const rawT = shifted - i0;
