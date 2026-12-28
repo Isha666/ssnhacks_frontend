@@ -148,7 +148,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       vec3 col = uBase;
       if (phone > .5 || uSimple) {
         // One low-frequency gradient outside the hero keeps the beam prominent.
-        f = .5 + .22 * sin(docY * 2.4 + vUv.x * 4.0 + t);
+        f = .5 + .22 * mix(sin(docY * 2.4 + vUv.x * 4.0 + t), sin(docY * 2.4 + vUv.x * 4.0), uPinnedLight);
         float ambient = .5 + .5 * cos(vUv.x * 3.14159 - docY * 1.6);
         col += uColorA * ambient * .055;
       } else {
@@ -170,7 +170,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       }
 
       float cx = streamCenterX(docY);
-      float warp = 0.018 * sin(docY * 4.0) + 0.008 * sin(docY * 8.0 + t);
+      float warp = 0.018 * sin(docY * 4.0) + 0.008 * mix(sin(docY * 8.0 + t), sin(docY * 8.0), uPinnedLight);
       float dx = (vUv.x - cx + warp) * aspect.x;
       float dist = abs(dx);
 
@@ -276,13 +276,15 @@ function drawLight(canvas: HTMLCanvasElement) {
                      + vec3(1.0, 0.98, 0.95) * fineCore * 0.18;
 
       streamCol = mix(streamCol, spectrum * (veil * .24 + silkRibbon * .6 + fineCore * .55), heroSpectrum);
-      col += streamCol * reveal * joined;
+      // During pinned scrolling the entire moving curve stays lit. The rocket
+      // supplies the moving highlight; the background does not pulse with it.
+      col += streamCol * mix(reveal, 1.0, uPinnedLight) * joined;
 
       float headX = streamCenterX(uHeadDocY) - 0.018 * sin(uHeadDocY * 4.0) - 0.008 * sin(uHeadDocY * 8.0 + t);
       vec2 headDelta = vec2((vUv.x - headX) * aspect.x, (docY - uHeadDocY) * 0.55);
       float headDist = length(headDelta);
       float headGlow = exp(-headDist * headDist * 260.0) * 0.48 + exp(-headDist * headDist * 45.0) * 0.19;
-      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * smoothstep(.96,1.12,docY)
+      col += mix(uColorB, vec3(1.0), 0.52) * headGlow * (1.0 - uPinnedLight) * smoothstep(.96,1.12,docY)
            * mix(1., smoothstep(1.01,1.13,uHeadDocY), phone);
 
       float vig = 1.0 - smoothstep(0.45, 1.3, length(vUv - 0.5) * 1.35);
@@ -433,8 +435,10 @@ function drawLight(canvas: HTMLCanvasElement) {
       const lowPower = constrained || window.innerWidth < 768;
       viewW = window.innerWidth;
       const scale = (lowPower ? 0.42 : 0.56) * LEVELS[level].backdrop;
-      canvas.width = Math.max(viewW <= 680 ? 128 : 192, Math.floor(window.innerWidth * scale * pressureScale));
-      canvas.height = Math.max(160, Math.floor(drawH * scale * pressureScale));
+      const width = Math.max(viewW <= 680 ? 128 : 192, Math.floor(window.innerWidth * scale * pressureScale));
+      const height = Math.max(160, Math.floor(drawH * scale * pressureScale));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
       gl.viewport(0, 0, canvas.width, canvas.height);
     };
     const resize = () => {
