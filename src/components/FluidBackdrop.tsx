@@ -374,6 +374,7 @@ function drawLight(canvas: HTMLCanvasElement) {
     let maxScroll = 1;
     let centers: number[] = [];
     let palettes = SECTION_PALETTES;
+    let sectionsForLight: string[] = [];
     let route = createBeamRoute([], window.innerWidth, viewH);
     let pxToDocY = route.map;
     let geometryDirty = true;
@@ -410,6 +411,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       if (core) coreY = core.top + window.scrollY + core.height / 2;
       maxScroll = Math.max(1, document.documentElement.scrollHeight - viewH);
       const sections = [...document.querySelectorAll('main > section')];
+      sectionsForLight = sections.map(section => section.id);
       palettes = sections.map(section => SECTION_PALETTES[SECTION_IDS.indexOf(section.id)] ?? SECTION_PALETTES[0]);
       centers = Array.from(sections, (section) => {
         const rect = section.getBoundingClientRect();
@@ -533,7 +535,20 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uPageScroll, drawTop);
       gl.uniform1f(uViewHeight, drawH);
       gl.uniform1f(uRibbonScale, drawH / viewH);
-      const docFocus = pxToDocY(scrollY + viewH * 0.5);
+      let docFocus = pxToDocY(scrollY + viewH * 0.5);
+      // A pinned phone stage stays in one section while its milestones advance.
+      // Hold its light palette and tip steady too, easing into and out of the hold.
+      if (viewW <= 680) {
+        for (const [stage, id] of [[trackPin, 'tracks'], [pin, 'timeline']] as const) {
+          if (!stage) continue;
+          const index = sectionsForLight.indexOf(id);
+          if (index < 0) continue;
+          const distance = Math.max(stage.from - scrollY, scrollY - stage.from - stage.travel, 0);
+          const t = Math.min(1, distance / 120);
+          const hold = 1 - t * t * (3 - 2 * t);
+          docFocus += (index + .5 - docFocus) * hold;
+        }
+      }
 
       const sectionsCount = palettes.length;
       const headDocY = reducedMotion
@@ -567,7 +582,7 @@ function drawLight(canvas: HTMLCanvasElement) {
       gl.uniform1f(uHeadDocY, headDocY);
       // Adaptive buffer resolution must never change the aspect of the phone paths.
       if (viewW <= 680) gl.uniform2f(uRes, Math.max(320, viewW * .42), Math.max(220, viewH * .42));
-      else gl.uniform2f(uRes, viewW * .56, drawH * .56);
+      else gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform3f(uColorA, cA[0], cA[1], cA[2]);
       gl.uniform3f(uColorB, cB[0], cB[1], cB[2]);
       gl.uniform3f(uBase, base[0], base[1], base[2]);
